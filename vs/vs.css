@@ -44,6 +44,11 @@ a{color:inherit;text-decoration:none}img{display:block;max-width:100%;height:aut
 .vs-chip{font-family:var(--font-mono);font-size:10px;font-weight:600;letter-spacing:.03em;color:var(--lime-text);background:var(--lime-soft);border:1px solid var(--border-lime);padding:4px 9px;border-radius:6px}
 .vs-firm .vs-cta{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 16px;background:linear-gradient(180deg,var(--lime-2),var(--lime));color:var(--on-accent);font-size:13.5px;font-weight:700;border-radius:10px;transition:all .15s;margin-top:6px;box-shadow:0 0 0 1px rgba(255,255,255,.08) inset,0 10px 26px -12px rgba(124,92,255,.75)}
 .vs-firm .vs-cta:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.vs-code{font-size:12.5px;color:var(--text-soft);line-height:1.45}
+.vs-code b{font-family:var(--font-mono);font-weight:700;color:var(--text-strong);letter-spacing:.02em}
+.vs-code .faint{color:var(--text-faint)}
+.vs-disclosure{margin-top:14px;font-size:12.5px;line-height:1.5;color:var(--text-faint)}
+.vs-disclosure a{color:var(--text-soft);border-bottom:1px solid var(--border-strong)}
 .vs-badge{align-self:center;font-family:var(--font-display);font-weight:800;font-size:20px;color:var(--text-faint);letter-spacing:-.02em;display:flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:50%;border:1px solid var(--border-strong);background:var(--bg-band);flex-shrink:0}
 
 /* Section nav */
@@ -228,6 +233,9 @@ table.pairs td a:hover{background:rgba(124,92,255,.18);color:var(--text-strong)}
 .hub-card:hover{border-color:var(--border-lime);transform:translateY(-2px)}
 .hub-card b{font-family:var(--font-display);font-weight:700;font-size:15.5px;color:var(--text-strong);letter-spacing:-.01em}
 .hub-card span{font-size:13.5px;line-height:1.55;color:var(--text-soft)}
+.hub-card span.hub-upd{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--text-faint)}
+.hub-group h3 a{color:inherit;border-bottom:1px solid transparent;transition:border-color .15s}
+.hub-group h3 a:hover{border-bottom-color:var(--border-lime)}
 .hub-card.muted{border-style:dashed;background:transparent}
 .hub-card.muted b{color:var(--text-soft)}
 

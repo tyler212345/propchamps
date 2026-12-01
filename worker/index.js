@@ -910,7 +910,8 @@ async function apiChecklist(req, env, ctx) {
 }
 
 // Lead capture for the /start funnel ("your plan"). Stores the email in the owned
-// list (source 'funnel'); NOT gated by the rewards freeze. No email is sent here.
+// list (source 'funnel'); NOT gated by the rewards freeze. No email is sent here: the
+// page also posts the signup to the emailed list (HighLevel, via /subscribe.js).
 async function apiPlan(req, env) {
   const body = await req.json().catch(() => ({}));
   const email = String(body.email || '').trim().toLowerCase().slice(0, 120);
@@ -921,6 +922,7 @@ async function apiPlan(req, env) {
       .bind(email, null, 'funnel', now).run();
   } catch (e) {
     console.error('plan insert failed', String((e && e.message) || e));
+    return json({ error: 'save_failed' }, 500);
   }
   return json({ ok: true });
 }
@@ -1363,10 +1365,10 @@ async function sendWelcome(env, email, name, origin) {
     const body =
       '<p>' + hi + '</p>' +
       "<p>You're entered in the giveaway — the winner gets picked <strong>live on stream</strong>, so keep it on. 🍀</p>" +
-      "<p>While you're here: PropChamps tracks every futures prop firm's rules, payouts, and promo codes so you never overpay or get caught by a rule you didn't know about. Code <strong>CHAMP</strong> gets you the best price at every firm we cover.</p>" +
-      '<p><a href="' + origin + '/deals" style="' + btn + '">See the current best deals →</a></p>' +
+      "<p>While you're here: PropChamps tracks every futures prop firm's rules, payouts, and promo codes so you never overpay or get caught by a rule you didn't know about. Code <strong>CHAMP</strong> is set up at every firm we cover; our deals page shows what it takes off where we've confirmed it, with the date.</p>" +
+      '<p><a href="' + origin + '/deals" style="' + btn + '">See code CHAMP at every firm →</a></p>' +
       '<p style="font-size:13px;color:#6b7280;">Good luck 🍀<br>— The PropChamps team</p>';
-    await sendEmail(env, email, "You're in! 🎯 Plus the best prop firm deals right now", emailShell("You're entered!", body, unsub), [{ name: 'source', value: 'giveaway' }]);
+    await sendEmail(env, email, "You're in! 🎯 Plus code CHAMP at every firm", emailShell("You're entered!", body, unsub), [{ name: 'source', value: 'giveaway' }]);
   } catch (e) {
     /* best-effort */
   }

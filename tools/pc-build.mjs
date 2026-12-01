@@ -56,6 +56,10 @@ const iconHash = (() => {
   h.update(fs.readFileSync(path.join(ROOT, 'favicon.ico')));
   return h.digest('hex').slice(0, 8);
 })();
+/* Share cards are cached by image URL (Discord, X, iMessage, Facebook), so og:image / twitter:image carry the
+   card's content hash; replacing og-image.jpg changes the URL. The page builders emit the same ?v= (OG_IMAGE). */
+const ogHash = crypto.createHash('sha1').update(fs.readFileSync(path.join(ROOT, 'og-image.jpg'))).digest('hex').slice(0, 8);
+const OG_RE = /(<meta (?:property="og:image"|name="twitter:image") content="https:\/\/propchamps\.net\/og-image\.jpg)(?:\?v=[0-9a-f]+)?(?=")/g;
 const ICON_RE = new RegExp(`(["(]/(?:${ICONS.join('|')})\\.png)(?:\\?v=[0-9a-f]+)?(?=[")])`, 'g');
 
 /* ---------- templates ---------- */
@@ -68,31 +72,57 @@ const DC = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><pat
 const YT_URL = 'https://www.youtube.com/@thetradingchamp';
 const DISCORD_URL = 'https://discord.gg/oasisalerts';
 
-/* Ticker: biggest discounts first. Short names keep it scannable. */
+/* Ticker: confirmed CHAMP figures only, straight from data/firms.js promo.discount. A firm whose discount
+   has no number ("See pricing") shows USE CHAMP, never a percentage. Order: biggest % first, then $ amounts,
+   then the firms without a confirmed figure; ties keep this list's order. Short names keep it scannable. */
 const TICKER = [
-  ['apex-trader', 'Apex'], ['top-one-futures', 'Top One'], ['my-funded-futures', 'My Funded Futures'],
-  ['take-profit', 'Take Profit'], ['alpha-futures', 'Alpha Futures'], ['fundednext', 'FundedNext'],
-  ['tradeify', 'Tradeify'], ['lucid-trading', 'Lucid'], ['vest-capital', 'Vest'],
+  ['apex-trader', 'Apex'], ['lucid-trading', 'Lucid'], ['alpha-futures', 'Alpha Futures'], ['tradeify', 'Tradeify'],
+  ['vest-capital', 'Vest'], ['take-profit', 'Take Profit'], ['my-funded-futures', 'My Funded Futures'],
+  ['top-one-futures', 'Top One'], ['fundednext', 'FundedNext'],
 ];
+const discountOf = (f) => String((f && f.promo && f.promo.discount) || '');
+/* Owner rule 3: every CHAMP figure carries its date. The date (and basis) live once, in CHAMP_BASIS in
+   tools/build-content-pages.js; the ticker shows the first date of each line ("Oct 27"). Apex's figure covers
+   evaluations only. */
+const BASIS_SRC = (fs.readFileSync(path.join(ROOT, 'tools/build-content-pages.js'), 'utf8').match(/var CHAMP_BASIS = \{([\s\S]*?)\n\};/) || [])[1] || '';
+const CHAMP_DATE = {};
+for (const m of BASIS_SRC.matchAll(/'([a-z0-9-]+)':\s*'([^\n]*)/g)) {
+  const d = m[2].match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* (\d{1,2}), 20\d\d/);
+  if (d) CHAMP_DATE[m[1]] = d[1] + ' ' + d[2];
+}
+const CHAMP_SCOPE = { 'apex-trader': ' EVALS' };
+// "50% off" -> 50% OFF · "$40 off" -> $40 OFF · anything without a number -> USE CHAMP
 function dealLabel(f) {
-  const d = String((f.promo && f.promo.discount) || '');
-  return /\d+\s*%/.test(d) ? d.toUpperCase() : 'USE CHAMP';
+  const d = discountOf(f);
+  const pct = d.match(/(\d+(?:\.\d+)?)\s*%/), usd = d.match(/\$\s?(\d[\d,]*)/);
+  if (pct) return `${/up to/i.test(d) ? 'UP TO ' : ''}${pct[1]}% OFF${CHAMP_SCOPE[f.slug] || ''}`;
+  if (usd) return `$${usd[1]} OFF${CHAMP_SCOPE[f.slug] || ''}`;
+  return 'USE CHAMP';
+}
+// " <small>Oct 27</small>" after a confirmed figure; a figure with no dated basis stops the build
+function dealDate(f) {
+  if (!/\d/.test(discountOf(f))) return '';
+  if (!CHAMP_DATE[f.slug]) { console.error(`CHAMP DATE GUARD: ${f.slug} shows "${discountOf(f)}" but CHAMP_BASIS in tools/build-content-pages.js has no date for it`); process.exit(1); }
+  return ` <small>${CHAMP_DATE[f.slug]}</small>`;
+}
+function dealRank(f) {
+  const d = discountOf(f), pct = d.match(/(\d+(?:\.\d+)?)\s*%/);
+  if (pct) return 1000 - parseFloat(pct[1]); // 90% first
+  return /\$\s?\d/.test(d) ? 2000 : 3000;   // then $ amounts, then no figure
 }
 // affiliatePending (data/firms.js) = no PropChamps code at the firm yet, so it has no deal to show: it gets a
 // neutral, code-free label (never dealLabel / CHAMP). It switches to its deal label once the owner swaps in
-// its code and deletes the flag.
+// its code and deletes the flag. (promo.referralOnly is no longer used by any firm, so the ticker has no
+// referral-only branch: such a firm would need a numberless discount and would show USE CHAMP.)
 function pendingLabel(f) { return f.assetClass && f.assetClass !== 'futures' ? 'NEW · MULTI-ASSET' : 'NEW'; }
-// promo.referralOnly = CHAMP is only our referral code there, with no confirmed discount (Vest: its Prop Terms
-// allow advertising authorized discounts only), so it has no place in a "Live deals" ticker that opens with
-// "Use code CHAMP": it is left out until the flag is deleted and a discount is set (as the homepage deal lists do).
-const refOnly = (f) => !!(f && f.promo && f.promo.referralOnly);
-const tickerItems = TICKER.filter(([s]) => FIRMS[s] && FIRMS[s].live !== false && !refOnly(FIRMS[s]))
-  .map(([s, short]) => `<span class="pc-tk"><b>${short}</b> <em>${FIRMS[s].affiliatePending ? pendingLabel(FIRMS[s]) : dealLabel(FIRMS[s])}</em></span><span class="pc-tk-sep">✦</span>`)
+const tickerItems = TICKER.filter(([s]) => FIRMS[s] && FIRMS[s].live !== false)
+  .map((t, i) => ({ t, i, r: FIRMS[t[0]].affiliatePending ? 4000 : dealRank(FIRMS[t[0]]) }))
+  .sort((a, b) => a.r - b.r || a.i - b.i)
+  .map(({ t: [s, short] }) => `<span class="pc-tk"><b>${short}</b> <em>${FIRMS[s].affiliatePending ? pendingLabel(FIRMS[s]) : dealLabel(FIRMS[s])}</em>${FIRMS[s].affiliatePending ? '' : dealDate(FIRMS[s])}</span><span class="pc-tk-sep">✦</span>`)
   .join('');
 const tickerGroup = `<span class="pc-tk pc-tk-code">Use code <b>CHAMP</b></span><span class="pc-tk-sep">✦</span>${tickerItems}`;
 // Footer claim about where CHAMP works: "every one" only while no live firm is affiliatePending. While one is,
 // it narrows to "every futures firm" (every pending firm is multi-asset) or "most of them".
-// (A referral-only firm takes the code, so it counts: the claim is about the code, not a discount.)
 const codePending = Object.values(FIRMS).filter((f) => f.live !== false && f.affiliatePending);
 const CODE_REACH = !codePending.length ? 'every one'
   : codePending.every((f) => f.assetClass && f.assetClass !== 'futures') ? 'every futures firm' : 'most of them';
@@ -100,15 +130,18 @@ const CODE_REACH = !codePending.length ? 'every one'
 const NAV = [
   ['firms', '/firms/', 'Firms', 'Every firm we cover, ranked'],
   ['compare', '/compare', 'Compare', 'Rules, payouts &amp; prices side by side'],
-  ['deals', '/deals', 'Deals', 'Every active CHAMP discount'],
+  ['deals', '/deals', 'Deals', 'Code CHAMP at every firm, dated'],
   ['start', '/start/', 'Start', 'Build your funding plan in 30 seconds'],
 ];
 
-// The header and menu CHAMP pills say "Copy discount code CHAMP", except on a referral-only firm's own review page
-// (window.PROPCHAMPS_FIRM), where CHAMP has no confirmed discount: there they say "Copy code CHAMP".
-function codeAria(html) {
-  const slug = (html.match(/window\.PROPCHAMPS_FIRM = "([a-z0-9-]+)"/) || [])[1];
-  return slug && refOnly(FIRMS[slug]) ? 'Copy code CHAMP' : 'Copy discount code CHAMP';
+// The header and menu CHAMP pills say "Copy discount code CHAMP", except on the review page (window.PROPCHAMPS_FIRM)
+// of a firm with no confirmed CHAMP figure (promo.discount has no number), where they say "Copy code CHAMP".
+function codeAria(html, page = '') {
+  // the page's own firm: the review's PROPCHAMPS_FIRM, else the /firms/<firm>/… path (subpages)
+  let slug = (html.match(/window\.PROPCHAMPS_FIRM = "([a-z0-9-]+)"/) || [])[1];
+  const sub = !slug && page.match(/^firms\/([a-z0-9-]+)\//);
+  if (sub) slug = sub[1] === 'take-profit-trader' ? 'take-profit' : sub[1];
+  return slug && FIRMS[slug] && !/\d/.test(discountOf(FIRMS[slug])) ? 'Copy code CHAMP' : 'Copy discount code CHAMP';
 }
 
 function chrome(active, aria = 'Copy discount code CHAMP') {
@@ -118,10 +151,10 @@ function chrome(active, aria = 'Copy discount code CHAMP') {
   const mob = [NAV[3], NAV[0], NAV[1], NAV[2]].map(([k, href, label, sub]) =>
     `<a href="${href}"${cur(k)}><span><b>${label}</b><small>${sub}</small></span>${CHEV}</a>`).join('');
   return `<!-- pc:chrome (generated by tools/pc-build.mjs — do not edit by hand) -->
-<div class="pc-ticker" role="region" aria-label="Active discount codes">
-  <a class="pc-ticker-label" href="/deals"><i aria-hidden="true"></i><span>Live deals</span></a>
+<div class="pc-ticker" role="region" aria-label="Code CHAMP at each firm">
+  <a class="pc-ticker-label" href="/deals"><i aria-hidden="true"></i><span>At each firm</span></a>
   <div class="pc-ticker-viewport">
-    <a class="pc-ticker-track" href="/deals" aria-label="See every active deal"><span class="pc-ticker-group">${tickerGroup}</span><span class="pc-ticker-group" aria-hidden="true">${tickerGroup}</span></a>
+    <a class="pc-ticker-track" href="/deals" aria-label="See code CHAMP at every firm"><span class="pc-ticker-group">${tickerGroup}</span><span class="pc-ticker-group" aria-hidden="true">${tickerGroup}</span></a>
   </div>
 </div>
 <header class="pc-header" id="pcHeader">
@@ -147,7 +180,7 @@ function chrome(active, aria = 'Copy discount code CHAMP') {
 function footer(page) {
   const cta = page.startsWith('start/') ? '' : `
     <div class="pc-foot-cta">
-      <div><p class="pc-foot-h">Not sure which firm fits? <em>Get your plan in 30 seconds.</em></p><p>Three questions. The right account, the right discount, and the toolkit to pass it.</p></div>
+      <div><p class="pc-foot-h">Not sure which firm fits? <em>Get your plan in 30 seconds.</em></p><p>Three questions. The account that fits, code CHAMP and the toolkit to pass it.</p></div>
       <a class="pc-cta" href="/start/">Build my plan ${ARROW}</a>
     </div>`;
   return `<!-- pc:footer (generated by tools/pc-build.mjs — do not edit by hand) -->
@@ -229,6 +262,7 @@ const report = [];
 // PropChamps publishes no star ratings, review counts or numeric scores: fail if one reaches any page
 const RATING_GUARD = [/aggregateRating/, /reviewRating/, /ratingValue/, /reviewCount/, /"@type":\s*"(Review|Rating|AggregateRating)"/, /PropChamps rating/i, /our rating/i, /\b\d\.\d\s*\/\s*5\b/, /[★☆]/];
 const ratingHits = [];
+const BUILT = new Map(); // page -> rebuilt HTML, so the content guards below also judge the new chrome under --check
 for (const page of walk('')) {
   const file = path.join(ROOT, page);
   const before = fs.readFileSync(file, 'utf8');
@@ -238,7 +272,7 @@ for (const page of walk('')) {
 
   // 1) chrome
   if (html.includes('<!-- pc:chrome')) {
-    html = replaceBetween(html, html.slice(html.indexOf('<!-- pc:chrome'), html.indexOf('-->', html.indexOf('<!-- pc:chrome')) + 3), '<!-- /pc:chrome -->', chrome(active, codeAria(html)));
+    html = replaceBetween(html, html.slice(html.indexOf('<!-- pc:chrome'), html.indexOf('-->', html.indexOf('<!-- pc:chrome')) + 3), '<!-- /pc:chrome -->', chrome(active, codeAria(html, page)));
   } else {
     let insertAt = -1;
     for (const [re, tag, label] of [
@@ -259,7 +293,7 @@ for (const page of walk('')) {
       insertAt = b + html.slice(b).indexOf('>') + 1;
       notes.push('chrome inserted after <body>');
     }
-    html = html.slice(0, insertAt) + '\n' + chrome(active, codeAria(html)) + '\n' + html.slice(insertAt);
+    html = html.slice(0, insertAt) + '\n' + chrome(active, codeAria(html, page)) + '\n' + html.slice(insertAt);
   }
 
   // 2) footer
@@ -285,6 +319,7 @@ for (const page of walk('')) {
   html = html.replace(/<style>header\.site nav\.primary a,header\.site \.header-cta\{white-space:nowrap\}[^<]*<\/style>\s*/g, '');
   html = html.replace(/<meta name="theme-color" content="[^"]*">/i, '<meta name="theme-color" content="#0b0b12">');
   html = html.replace(ICON_RE, `$1?v=${iconHash}`);
+  html = html.replace(OG_RE, `$1?v=${ogHash}`);
   html = html.replace(/\/logos\/propchamps\.png/g, '/logos/pc-logo.png').replace(/\/logos\/propchamps-icon\.png/g, '/logos/pc-icon.png');
   // Small square logo slots (blog author box) need the mark, not the wide wordmark.
   html = html.replace(/(class="ab-logo"[^>]*src=")\/logos\/pc-logo\.png/g, '$1/logos/pc-mark.png');
@@ -298,6 +333,7 @@ for (const page of walk('')) {
   html = reskin(html);
 
   for (const re of RATING_GUARD) if (re.test(html)) ratingHits.push(`${page}: rating markup (${re.source})`);
+  BUILT.set(page, html);
 
   if (html !== before) {
     if (!CHECK) fs.writeFileSync(file, html);
@@ -345,3 +381,134 @@ for (const f of walk('')) {
   if (m) spaceLinks.push(`${f}: ${[...new Set(m)].join(', ')}`);
 }
 if (spaceLinks.length) { console.error('\nLINK GUARD — links to files with spaces (sync duplicates?):\n  ' + spaceLinks.join('\n  ')); process.exit(1); }
+
+/* ---------- owner rule: only code CHAMP, and only confirmed CHAMP figures ---------- */
+// Everything the site serves as text: pages, scripts, data files and llms.txt.
+const SERVED_TEXT = [...new Set(served.concat(scripts, ['data/firms.js', 'data/changelog.js', 'checklist/checklist-data.js', 'llms.txt', 'robots.txt']))]
+  .filter((f) => fs.existsSync(path.join(ROOT, f)));
+const decode = (s) => s.replace(/&nbsp;|&#160;/g, ' ').replace(/&#8209;|&#8211;|&ndash;/g, '-').replace(/&amp;/g, '&')
+  .replace(/&quot;/g, '"').replace(/&#39;|&rsquo;|&#8217;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#\d+;|&[a-z]+;/g, ' ');
+// Page text with block-level tags turned into line breaks, so a table cell or list item is its own clause.
+function pageText(html) {
+  return decode(html.replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<\/?(?:td|th|tr|li|p|div|h[1-6]|br|section|article|summary|details|ul|ol|table|thead|tbody|header|footer|nav|main|aside|option|dt|dd|script|button|label)\b[^>]*>/gi, '\n')
+    .replace(/<[^>]+>/g, ''));
+}
+
+// PUBLIC-CODE GUARD. Firms' own public, monthly and sale codes seen during our checks. The owner publishes only
+// CHAMP, so none of these may appear on a served page, script, data file or llms.txt. Matching is case-sensitive
+// and whole-word. Codes that are also ordinary words or plan names (RAPID, EOD, NOV, BOGO…) count only when they
+// sit next to code / coupon / promo wording. Add each new public code here when a firm starts one.
+const PUBLIC_CODES = {
+  anywhere: ['NOFEE40', 'NOFEE50', 'MYALPHA40', 'MYALPHA50', 'ALPHA40', 'ALPHA50', 'BOGO40', 'BOGO50', 'FNFLEX', 'FNDIRECT',
+    'BLACKFRIDAY', 'CYBERMONDAY', 'CYBER', 'SAVENOW', 'VAULT', 'GEMS', 'CLUB', 'MYSTERY', 'LAUNCHPAD', 'FORTYOFF', 'FIFTYOFF', 'UNCAPPED'],
+  inCodeContext: ['RAPID', 'EOD', 'NOV', 'BOGO', 'BUILDER', '30M', 'DGT', 'LUMI'],
+};
+const CODE_WORD = '(?:[Cc]odes?|CODES?|[Cc]oupons?|COUPONS?|[Pp]romos?|PROMOS?)';
+const codeRes = [
+  ...PUBLIC_CODES.anywhere.map((c) => [c, new RegExp(`(?<![A-Za-z0-9_])${c}(?![A-Za-z0-9_])`, 'g')]),
+  ...PUBLIC_CODES.inCodeContext.map((c) => [c, new RegExp(`${CODE_WORD}(?:\\s+(?:is|was|of))?[\\s:"'“”‘’(]{1,3}${c}(?![A-Za-z0-9_])|(?<![A-Za-z0-9_$])${c}["'”’)]?\\s+${CODE_WORD}\\b`, 'g')]),
+];
+const servedText = (f) => BUILT.get(f) ?? fs.readFileSync(path.join(ROOT, f), 'utf8');
+const codeHits = [];
+for (const f of SERVED_TEXT) {
+  const lines = servedText(f).split('\n');
+  lines.forEach((line, i) => {
+    for (const [c, re] of codeRes) {
+      re.lastIndex = 0;
+      const m = re.exec(line);
+      if (m) codeHits.push(`${f}:${i + 1}: ${c}  …${line.slice(Math.max(0, m.index - 50), m.index + m[0].length + 30).replace(/\s+/g, ' ').trim()}…`);
+    }
+  });
+}
+if (codeHits.length) { console.error('\nPUBLIC-CODE GUARD — only code CHAMP may be named; remove these:\n  ' + codeHits.join('\n  ')); process.exit(1); }
+
+// CHAMP-% GUARD. A % or $ discount may sit next to CHAMP only for a firm whose firms.js promo.discount carries a
+// number (a confirmed figure). For the others ("See pricing") the site says "use code CHAMP" and nothing more.
+// How it decides, to avoid false positives:
+//   · text is cut into clauses (sentence ends, table cells, list items, ";", "·", "|", "✦"); figures are only
+//     compared with CHAMP inside one clause, within 90 characters;
+//   · a "figure" is a discount (N% off, $N off, save N) or a CHAMP price ("$X with CHAMP", "CHAMP … from $X to $Y");
+//     plain prices, consistency percentages and account sizes ($50K) are not figures;
+//   · the figure belongs to the firm named nearest to it in the clause, else to the page's own firm
+//     (/firms/<slug>…), else to nobody (no hit);
+//   · a label such as "Top One 60% OFF" (a no-figure firm's name followed by a discount) is a hit with or
+//     without CHAMP, because that is how the site labels CHAMP deals;
+//   · data/firms.js is checked per firm: every string inside a no-figure firm's entry;
+//   · ALLOW holds the owner-approved exceptions (the dated MFF checkout observation, rule 3).
+const hasFigure = (f) => !!f && !f.affiliatePending && !(f.promo && f.promo.referralOnly) && /\d/.test(discountOf(f));
+const NOFIG = new Set(Object.keys(FIRMS).filter((s) => FIRMS[s].live !== false && !hasFigure(FIRMS[s])));
+const ALIASES = {
+  'apex-trader': ['Apex Trader Funding', 'Apex'], 'lucid-trading': ['Lucid Trading', 'Lucid'], tradeify: ['Tradeify'],
+  'take-profit': ['Take Profit Trader', 'Take Profit', 'TPT'], 'alpha-futures': ['Alpha Futures', 'Alpha'],
+  'vest-capital': ['Vest Capital', 'Vest'], 'my-funded-futures': ['My Funded Futures', 'MyFundedFutures', 'MFFU', 'MFF'],
+  'top-one-futures': ['Top One Futures', 'Top One', 'TopOne'], fundednext: ['FundedNext', 'Funded Next'],
+};
+for (const s of Object.keys(FIRMS)) if (!ALIASES[s]) ALIASES[s] = [FIRMS[s].name];
+const PAGE_SLUG = { 'take-profit-trader': 'take-profit' };
+const ALLOW = [
+  { file: /^firms\/my-funded-futures(?:\/promo-code)?\.html$/, clause: /Nov 30, 2026 checkout test, entering CHAMP took the \$50K Rapid from \$209 to \$104\.50/ },
+];
+const FIG_RES = [
+  /\b\d{1,3}(?:\.\d+)?\s?%\s?(?:off|OFF|Off|discount)\b/g,
+  /\$\s?\d[\d,]*(?:\.\d{1,2})?(?![\dKkMm])\s?(?:off|OFF|Off)\b/g,
+  /\b(?:[Ss]aves?|SAVES?|[Ss]aving)\s+(?:up to\s+)?(?:\$\s?\d|\d{1,3}\s?%)/g,
+  /CHAMP\W{0,8}\$\s?\d[\d,]*(?:\.\d{1,2})?(?![\dKkMm])/g,
+  /\$\s?\d[\d,]*(?:\.\d{1,2})?(?![\dKkMm])\s?(?:with|w\/)\s+(?:code\s+)?CHAMP/g,
+  /CHAMP[^\n]{0,60}?\bfrom \$\s?\d[\d,.]*(?![KkMm])\s?(?:to|→|->)\s?\$\s?\d/g,
+];
+const aliasRe = Object.entries(ALIASES).flatMap(([s, list]) => list.map((a) => [s, new RegExp(`(?<![A-Za-z])${a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![A-Za-z])`, 'g')]));
+// The firm a figure belongs to: a firm right after it behind "at / on / for" ("50% off at MFF") wins; then a
+// firm named just before it (within 40 characters, as in "Apex 90% off" or "Alpha Direct is $209.40 with CHAMP");
+// otherwise the firm named nearest to it on either side.
+function nearestFirm(clause, at, end) {
+  let before = null, beforeGap = Infinity, best = null, dist = Infinity, after = null;
+  for (const [s, re] of aliasRe) {
+    re.lastIndex = 0; let m;
+    while ((m = re.exec(clause))) {
+      const aEnd = m.index + m[0].length;
+      const d = aEnd <= at ? at - aEnd : m.index >= end ? m.index - end : 0;
+      if (aEnd <= at && d < beforeGap) { beforeGap = d; before = s; }
+      if (m.index >= end && /^\s*(?:off\s+)?(?:at|on|for)\s+(?:the\s+)?$/i.test(clause.slice(end, m.index))) after = s;
+      if (d < dist) { dist = d; best = s; }
+    }
+  }
+  return after || (beforeGap <= 40 ? before : best);
+}
+const labelRes = [...NOFIG].flatMap((s) => ALIASES[s].map((a) => new RegExp(`(?<![A-Za-z])${a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:'s)?\\s*(?:[:\\-–—]\\s*)?(?:up to\\s+|UP TO\\s+)?(?:\\d{1,3}(?:\\.\\d+)?\\s?%|\\$\\s?\\d[\\d,]*)\\s?(?:off|OFF|Off)\\b`, 'g')));
+function champFigureHits(text, file, pageFirm) {
+  const out = [];
+  for (const clause of text.split(/\n|\||✦|·|•|;|\.(?=\s|$)|[!?](?=\s|$)/)) {
+    if (ALLOW.some((a) => a.file.test(file) && a.clause.test(clause))) continue;
+    const c = clause.replace(/\s+/g, ' ').trim();
+    if (!c) continue;
+    for (const re of labelRes) { re.lastIndex = 0; if (re.test(c)) { out.push(c); break; } }
+    if (out[out.length - 1] === c || !/\bCHAMP\b/.test(c)) continue;
+    const champAt = [...c.matchAll(/\bCHAMP\b/g)].map((m) => m.index);
+    let hit = false;
+    for (const re of FIG_RES) {
+      re.lastIndex = 0; let m;
+      while (!hit && (m = re.exec(c))) {
+        if (!champAt.some((i) => Math.abs(i - m.index) <= 90)) continue;
+        const firm = nearestFirm(c, m.index, m.index + m[0].length) || pageFirm;
+        if (firm && NOFIG.has(firm)) hit = true;
+      }
+      if (hit) break;
+    }
+    if (hit) out.push(c);
+  }
+  return out.map((c) => `${file}: …${c.slice(0, 220)}…`);
+}
+const figHits = [];
+for (const f of SERVED_TEXT) {
+  const raw = servedText(f);
+  if (f === 'data/firms.js') { // per firm: every string in a no-figure firm's entry belongs to that firm
+    const strings = (o, acc = []) => { if (typeof o === 'string') acc.push(o); else if (o && typeof o === 'object') Object.values(o).forEach((v) => strings(v, acc)); return acc; };
+    for (const s of NOFIG) figHits.push(...champFigureHits(strings(FIRMS[s]).join('\n'), `${f} (${s})`, s));
+    continue;
+  }
+  const m = f.match(/^firms\/([a-z0-9-]+)(?:\/[a-z0-9-]+)?\.html$/);
+  const pageFirm = m ? (PAGE_SLUG[m[1]] || m[1]) : (raw.match(/window\.PROPCHAMPS_FIRM = "([a-z0-9-]+)"/) || [])[1] || null;
+  figHits.push(...champFigureHits(/\.html$/.test(f) ? pageText(raw) : decode(raw), f, FIRMS[pageFirm] ? pageFirm : null));
+}
+if (figHits.length) { console.error(`\nCHAMP-% GUARD — a CHAMP figure for a firm without a confirmed one (${[...NOFIG].join(', ')}):\n  ` + [...new Set(figHits)].join('\n  ')); process.exit(1); }

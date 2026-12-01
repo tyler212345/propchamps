@@ -18,16 +18,16 @@
 <meta property="og:description" content="Compare 8 futures prop firms and 1 multi-asset firm side by side, with code CHAMP set up at every firm and up to 90% off Apex. Plan in 30 seconds.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://propchamps.net/">
-<meta property="og:image" content="https://propchamps.net/og-image.jpg">
+<meta property="og:image" content="https://propchamps.net/og-image.jpg?v=19cabf70">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="PropChamps — futures prop firm deals and comparison">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://propchamps.net/og-image.jpg">
+<meta name="twitter:image" content="https://propchamps.net/og-image.jpg?v=19cabf70">
 <meta name="twitter:title" content="PropChamps: Futures Prop Firm Discounts &amp; Comparison">
 <meta name="twitter:description" content="Compare 8 futures prop firms and 1 multi-asset firm side by side, with code CHAMP set up at every firm and up to 90% off Apex. Plan in 30 seconds.">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://propchamps.net/#organization","name":"PropChamps","url":"https://propchamps.net","logo":{"@type":"ImageObject","url":"https://propchamps.net/logos/pc-logo.png"},"image":"https://propchamps.net/og-image.jpg","description":"Futures prop firm comparison and discount codes — rules, payouts, prices and the CHAMP discount at every futures firm we cover.","foundingDate":"2025","email":"hello@propchamps.net","sameAs":["https://www.youtube.com/@thetradingchamp"],"knowsAbout":["Futures trading","Prop trading firms","Trading rules","Payouts"]},{"@type":"WebSite","@id":"https://propchamps.net/#website","url":"https://propchamps.net/","name":"PropChamps","description":"Compare rules, payouts, and active discounts across futures prop firms.","publisher":{"@id":"https://propchamps.net/#organization"},"potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://propchamps.net/compare?search={search_term_string}"},"query-input":"required name=search_term_string"}}]}
+{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://propchamps.net/#organization","name":"PropChamps","url":"https://propchamps.net","logo":{"@type":"ImageObject","url":"https://propchamps.net/logos/pc-logo.png"},"image":"https://propchamps.net/og-image.jpg","description":"Futures prop firm comparison and discount codes: rules, payouts, prices and code CHAMP at every firm we cover.","foundingDate":"2025","email":"hello@propchamps.net","sameAs":["https://www.youtube.com/@thetradingchamp"],"knowsAbout":["Futures trading","Prop trading firms","Trading rules","Payouts"]},{"@type":"WebSite","@id":"https://propchamps.net/#website","url":"https://propchamps.net/","name":"PropChamps","description":"Compare rules, payouts, and active discounts across futures prop firms.","publisher":{"@id":"https://propchamps.net/#organization"},"potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://propchamps.net/compare?search={search_term_string}"},"query-input":"required name=search_term_string"}}]}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -129,7 +129,7 @@ html.hp-loading{overflow:hidden}
 .hp-chips-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 0;font-family:var(--pc-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--pc-faint)}
 .hp-chips-head b{color:var(--pc-gold);font-weight:700}
 .hp-chips-head .pc-link{white-space:nowrap;flex-shrink:0}
-.hp-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:14px 0 20px}
+.hp-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:14px 0 20px}
 .hp-chip{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:1px solid var(--pc-line);background:var(--pc-surface);transition:border-color .15s,transform .15s,background .15s;min-width:0}
 .hp-chip:hover{border-color:var(--pc-line-v);transform:translateY(-2px);background:var(--pc-surface-2)}
 .hp-chip img{width:34px;height:34px;border-radius:9px;object-fit:contain;flex-shrink:0;background:#0d0c14}
@@ -203,6 +203,7 @@ html.hp-loading{overflow:hidden}
 .hp-off small{font-size:9.5px;font-weight:700;letter-spacing:.14em;opacity:.85;margin:3px 0}
 .hp-off.code{background:linear-gradient(160deg,rgba(124,92,255,.16),rgba(124,92,255,.03));border-color:var(--pc-line-v);color:var(--pc-violet-lt)}
 .hp-off.code b{font-size:17px;letter-spacing:.06em}
+.hp-when{color:var(--pc-gold);opacity:.85}
 .hp-firm{display:flex;align-items:center;gap:14px;min-width:0}
 .hp-firm img{width:46px;height:46px;border-radius:12px;object-fit:contain;flex-shrink:0;background:#0d0c14;border:1px solid var(--pc-line)}
 .hp-firm h3{font-size:17px;font-weight:750;letter-spacing:-.02em;color:#fff;line-height:1.25}
@@ -214,7 +215,7 @@ html.hp-loading{overflow:hidden}
 .hp-go{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:11px;background:linear-gradient(180deg,var(--pc-violet-2),var(--pc-violet));color:#fff;font-size:14px;font-weight:700;white-space:nowrap;box-shadow:0 10px 24px -12px rgba(124,92,255,.8);transition:transform .15s,filter .15s}
 .hp-go:hover{transform:translateY(-1px);filter:brightness(1.08)}
 .hp-go svg{width:14px;height:14px}
-.hp-deals-foot{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-top:22px;font-size:13px;color:var(--pc-faint)}
+.hp-deals-foot{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap;margin:0 0 18px;font-size:13px;color:var(--pc-faint)}
 
 /* ---------- How it works ---------- */
 .hp-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;counter-reset:s}
@@ -289,6 +290,8 @@ a.hp-tr:hover .hp-arr{color:var(--pc-violet-lt);transform:translateX(3px)}
 .hp-news-fine{font-family:var(--pc-mono);font-size:11px;color:var(--pc-faint);margin-top:12px;letter-spacing:.03em}
 .hp-news-ok{display:none;align-items:center;gap:12px;padding:16px 18px;border-radius:13px;background:rgba(61,220,151,.08);border:1px solid rgba(61,220,151,.3);color:var(--pc-text);font-size:15px}
 .hp-news-ok.show{display:flex}
+.hp-news-err{display:none;margin-top:10px;font-size:13px;color:var(--pc-neg,#f87171)}
+.hp-news-err.show{display:block}
 .hp-news-ok i{width:28px;height:28px;border-radius:50%;background:var(--pc-pos);color:#04110a;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;flex-shrink:0}
 
 /* ---------- Mobile sticky bar ---------- */
@@ -306,7 +309,6 @@ a.hp-tr:hover .hp-arr{color:var(--pc-violet-lt);transform:translateX(3px)}
 @media (max-width:1060px){
   .hp-hero-grid{grid-template-columns:1fr;gap:44px}
   .hp-plan{max-width:560px}
-  .hp-chips{grid-template-columns:repeat(2,minmax(0,1fr))}
   .hp-live-grid{grid-template-columns:1fr}
   .hp-deal{grid-template-columns:96px minmax(0,1fr) auto;gap:16px}
   .hp-deal .hp-codebtn{display:none}
@@ -363,7 +365,7 @@ a.hp-tr:hover .hp-arr{color:var(--pc-violet-lt);transform:translateX(3px)}
   .hp-tf img{display:none}
 }
 </style>
-<!-- pc:head --><link rel="stylesheet" href="/assets/pc.css?v=a4d7ac8e"><script src="/assets/pc.js?v=a4d7ac8e" defer></script><!-- /pc:head -->
+<!-- pc:head --><link rel="stylesheet" href="/assets/pc.css?v=9fb2c5d4"><script src="/assets/pc.js?v=9fb2c5d4" defer></script><!-- /pc:head -->
 </head>
 <body>
 
@@ -394,10 +396,10 @@ a.hp-tr:hover .hp-arr{color:var(--pc-violet-lt);transform:translateX(3px)}
 </script>
 
 <!-- pc:chrome (generated by tools/pc-build.mjs — do not edit by hand) -->
-<div class="pc-ticker" role="region" aria-label="Active discount codes">
-  <a class="pc-ticker-label" href="/deals"><i aria-hidden="true"></i><span>Live deals</span></a>
+<div class="pc-ticker" role="region" aria-label="Code CHAMP at each firm">
+  <a class="pc-ticker-label" href="/deals"><i aria-hidden="true"></i><span>At each firm</span></a>
   <div class="pc-ticker-viewport">
-    <a class="pc-ticker-track" href="/deals" aria-label="See every active deal"><span class="pc-ticker-group"><span class="pc-tk pc-tk-code">Use code <b>CHAMP</b></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Apex</b> <em>90% OFF</em></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Top One</b> <em>60% OFF</em></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>My Funded Futures</b> <em>UP TO 50% OFF</em></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Take Profit</b> <em>USE CHAMP</em></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Alpha Futures</b> <em>40% OFF</em></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>FundedNext</b> <em>USE CHAMP</em></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Tradeify</b> <em>USE CHAMP</em></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Lucid</b> <em>USE CHAMP</em></span><span class="pc-tk-sep">✦</span></span><span class="pc-ticker-group" aria-hidden="true"><span class="pc-tk pc-tk-code">Use code <b>CHAMP</b></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Apex</b> <em>90% OFF</em></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Top One</b> <em>60% OFF</em></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>My Funded Futures</b> <em>UP TO 50% OFF</em></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Take Profit</b> <em>USE CHAMP</em></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Alpha Futures</b> <em>40% OFF</em></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>FundedNext</b> <em>USE CHAMP</em></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Tradeify</b> <em>USE CHAMP</em></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Lucid</b> <em>USE CHAMP</em></span><span class="pc-tk-sep">✦</span></span></a>
+    <a class="pc-ticker-track" href="/deals" aria-label="See code CHAMP at every firm"><span class="pc-ticker-group"><span class="pc-tk pc-tk-code">Use code <b>CHAMP</b></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Apex</b> <em>90% OFF EVALS</em> <small>Oct 27</small></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Lucid</b> <em>50% OFF</em> <small>Nov 30</small></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Alpha Futures</b> <em>40% OFF</em> <small>Oct 27</small></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Tradeify</b> <em>30% OFF</em> <small>Nov 30</small></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Vest</b> <em>5% OFF</em> <small>Nov 30</small></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Take Profit</b> <em>$40 OFF</em> <small>Nov 30</small></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>My Funded Futures</b> <em>USE CHAMP</em></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Top One</b> <em>USE CHAMP</em></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>FundedNext</b> <em>USE CHAMP</em></span><span class="pc-tk-sep">✦</span></span><span class="pc-ticker-group" aria-hidden="true"><span class="pc-tk pc-tk-code">Use code <b>CHAMP</b></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Apex</b> <em>90% OFF EVALS</em> <small>Oct 27</small></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Lucid</b> <em>50% OFF</em> <small>Nov 30</small></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Alpha Futures</b> <em>40% OFF</em> <small>Oct 27</small></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Tradeify</b> <em>30% OFF</em> <small>Nov 30</small></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Vest</b> <em>5% OFF</em> <small>Nov 30</small></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Take Profit</b> <em>$40 OFF</em> <small>Nov 30</small></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>My Funded Futures</b> <em>USE CHAMP</em></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Top One</b> <em>USE CHAMP</em></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>FundedNext</b> <em>USE CHAMP</em></span><span class="pc-tk-sep">✦</span></span></a>
   </div>
 </div>
 <header class="pc-header" id="pcHeader">
@@ -412,7 +414,7 @@ a.hp-tr:hover .hp-arr{color:var(--pc-violet-lt);transform:translateX(3px)}
   </div>
 </header>
 <div class="pc-menu" id="pcMenu" aria-hidden="true" inert>
-  <nav class="pc-menu-main" aria-label="Mobile"><a href="/start/"><span><b>Start</b><small>Build your funding plan in 30 seconds</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a><a href="/firms/"><span><b>Firms</b><small>Every firm we cover, ranked</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a><a href="/compare"><span><b>Compare</b><small>Rules, payouts &amp; prices side by side</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a><a href="/deals"><span><b>Deals</b><small>Every active CHAMP discount</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></nav>
+  <nav class="pc-menu-main" aria-label="Mobile"><a href="/start/"><span><b>Start</b><small>Build your funding plan in 30 seconds</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a><a href="/firms/"><span><b>Firms</b><small>Every firm we cover, ranked</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a><a href="/compare"><span><b>Compare</b><small>Rules, payouts &amp; prices side by side</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a><a href="/deals"><span><b>Deals</b><small>Code CHAMP at every firm, dated</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></nav>
   <div class="pc-menu-label">Learn</div>
   <div class="pc-menu-sub"><a href="/blog/">Blog</a><a href="/best/">Best-of guides</a><a href="/vs/">Head-to-heads</a><a href="/tools/">Free tools</a><a href="/payouts">Payouts</a><a href="/guide">Beginner's guide</a><a href="/methodology">How we audit</a></div>
   <div class="pc-menu-cta"><a class="pc-cta" href="/start/">Build my funding plan <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a><button type="button" class="pc-code" data-copy="CHAMP" aria-label="Copy discount code CHAMP"><span>Code</span><b>CHAMP</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div>
@@ -428,15 +430,15 @@ a.hp-tr:hover .hp-arr{color:var(--pc-violet-lt);transform:translateX(3px)}
     <div class="hp-hero-copy">
       <a class="hp-pill" href="#live" id="hpPill"><span class="dot-off" id="hpPillDot"></span><span id="hpPillText">Champ trades it live on YouTube</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 4l4 4-4 4"/></svg></a>
       <h1>Pay less to get funded. <em>Trade it live with Champ.</em></h1>
-      <p class="hp-sub">Eight futures prop firms and one multi-asset firm, compared straight. Code <b>CHAMP</b> is set up at every firm, with up to 90% off on file at Apex — and Champ trades the session live on YouTube, red days included.</p>
+      <p class="hp-sub">Eight futures prop firms and one multi-asset firm, compared straight. Code <b>CHAMP</b> is set up at every firm we cover and takes 90% off Apex evaluations (confirmed at checkout Oct 27, 2026). Champ trades the session live on YouTube, red days included.</p>
       <div class="hp-ctas">
         <a class="pc-btn pc-btn-v" href="/start/">Build my funding plan <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
         <a class="pc-btn pc-btn-ghost" href="/compare">Compare all <!--g:hpFirms-->9<!--/g:hpFirms--> firms</a>
       </div>
       <div class="hp-proof">
         <div><b><!--g:hpFirms2-->9<!--/g:hpFirms2--></b><span>Firms compared</span></div>
-        <div><b class="gold">90%</b><span>Max off with CHAMP</span></div>
-        <div><b><!--g:hpPlans-->30<!--/g:hpPlans--></b><span>Plans tracked</span></div>
+        <div><b class="gold">90%</b><span>Off Apex evals with CHAMP</span></div>
+        <div><b><!--g:hpPlans-->33<!--/g:hpPlans--></b><span>Plans tracked</span></div>
       </div>
     </div>
 
@@ -456,7 +458,7 @@ a.hp-tr:hover .hp-arr{color:var(--pc-violet-lt);transform:translateX(3px)}
       <button class="pc-btn pc-btn-v" type="submit">Continue <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
       <div class="hp-plan-gets">
         <span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3 3 7-7"/></svg>The account that fits</span>
-        <span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3 3 7-7"/></svg>Max discount</span>
+        <span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3 3 7-7"/></svg>Code CHAMP</span>
         <span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3 3 7-7"/></svg>Your toolkit</span>
       </div>
     </form>
@@ -464,7 +466,7 @@ a.hp-tr:hover .hp-arr{color:var(--pc-violet-lt);transform:translateX(3px)}
 
   <div class="hp-chips-wrap">
     <div class="pc-wrap">
-      <div class="hp-chips-head"><span>Active discounts · code <b>CHAMP</b></span><a class="pc-link" href="/deals" style="font-family:var(--pc-font);letter-spacing:0;text-transform:none;font-size:13px">All deals →</a></div>
+      <div class="hp-chips-head"><span>With code <b>CHAMP</b></span><a class="pc-link" href="/deals" style="font-family:var(--pc-font);letter-spacing:0;text-transform:none;font-size:13px">How each was confirmed →</a></div>
       <div class="hp-chips" id="hpChips"></div>
     </div>
   </div>
@@ -520,16 +522,16 @@ a.hp-tr:hover .hp-arr{color:var(--pc-violet-lt);transform:translateX(3px)}
   <div class="pc-wrap">
     <div class="pc-sec-head" data-pc-reveal>
       <div>
-        <div class="pc-eyebrow gold">One code · every deal</div>
-        <h2 class="pc-h2">Today’s best deals. <em>One code.</em></h2>
-        <p class="pc-lede">CHAMP is set up at every firm below — open the firm through our link and enter CHAMP at checkout. Each firm shows the discount on file; the final price appears at checkout.</p>
+        <div class="pc-eyebrow gold">One code · every firm</div>
+        <h2 class="pc-h2">Every firm. <em>One code.</em></h2>
+        <p class="pc-lede">CHAMP is set up at every firm below: open the firm through our link and enter CHAMP at checkout. A figure appears only where we’ve confirmed what it takes off, with the date; everywhere else the total shows at checkout.</p>
       </div>
-      <a class="pc-link" href="/deals">Every deal &amp; plan price →</a>
+      <a class="pc-link" href="/deals">Every code &amp; plan price →</a>
     </div>
+    <div class="hp-deals-foot"><span>PropChamps earns a commission when you buy through our links or with code&nbsp;CHAMP. It never changes our rankings.</span><a class="pc-link" href="/methodology#disclosure">How we make money →</a></div>
     <div class="hp-deals" id="hpDeals" data-pc-reveal>
-      <noscript><p style="color:var(--pc-soft)">See every active discount on the <a class="pc-link" href="/deals">deals page →</a></p></noscript>
+      <noscript><p style="color:var(--pc-soft)">See every firm’s code on the <a class="pc-link" href="/deals">deals page →</a></p></noscript>
     </div>
-    <div class="hp-deals-foot"><span>Affiliate links — PropChamps earns a commission on purchases made through our links or with code CHAMP, and it never changes our rankings.</span><a class="pc-link" href="/methodology#disclosure">How we make money →</a></div>
   </div>
 </section>
 
@@ -552,7 +554,7 @@ a.hp-tr:hover .hp-arr{color:var(--pc-violet-lt);transform:translateX(3px)}
       <article class="hp-step" data-pc-reveal>
         <div class="hp-step-n">02</div>
         <h3>Get matched to the right account</h3>
-        <p>We point you to the firm and account size that fit — with any CHAMP discount on file there and the list price, so you know the cost before you start.</p>
+        <p>We point you to the firm and account size that fit, with the list price and what code CHAMP takes off there where we’ve confirmed it, so you know the cost before you start.</p>
         <a class="pc-link" href="/compare">See how firms compare →</a>
       </article>
       <article class="hp-step" data-pc-reveal>
@@ -577,9 +579,9 @@ a.hp-tr:hover .hp-arr{color:var(--pc-violet-lt);transform:translateX(3px)}
       <a class="pc-link" href="/compare">Open the full compare →</a>
     </div>
     <div class="hp-table" id="hpTable" data-pc-reveal role="table" aria-label="Prop firms compared">
-      <div class="hp-tr hp-th" role="row"><span role="columnheader">Firm</span><span role="columnheader" class="c-max">Max account</span><span role="columnheader" class="c-pay">Paid out*</span><span role="columnheader" class="c-speed">Median payout (est.)</span><span role="columnheader" id="hpDealTh">CHAMP deal</span><span></span></div>
+      <div class="hp-tr hp-th" role="row"><span role="columnheader">Firm</span><span role="columnheader" class="c-max">Max account</span><span role="columnheader" class="c-pay">Paid out*</span><span role="columnheader" class="c-speed">Payout time†</span><span role="columnheader" id="hpDealTh">With CHAMP</span><span></span></div>
     </div>
-    <p class="hp-table-note" id="hpTableNote">*Paid out is each firm’s own published total (FundedNext’s covers all of its programs; Take Profit Trader’s hasn’t been re-checked on its site; Lucid’s is under review; Vest Capital publishes none). Median payout time is a PropChamps estimate, except Vest Capital’s, which is Vest’s own stated claim processing time. Vest Capital is multi-asset (USDC perpetuals on its own venue, not CME futures); its figures are from Vest’s site, Nov 5, 2026. <a href="/methodology#estimates">How we label data →</a></p>
+    <p class="hp-table-note" id="hpTableNote">*Paid out is each firm’s own published total, read on its site Nov 30, 2026 (FundedNext’s covers all of its programs; Take Profit Trader’s is an older report we couldn’t find on its site that day; Lucid’s is under review; Vest Capital publishes none). †Payout time is each firm’s own stated figure, read on its site or help center Nov 30, 2026 (My Funded Futures’ is its manual-review time; it says 75%+ of payouts are auto-approved). With CHAMP shows a figure only where it’s confirmed, with its date on the deals page. Vest Capital is multi-asset (USDC perpetuals on its own venue, not CME futures). <a href="/methodology#estimates">How we label data →</a></p>
     <div class="hp-vs" data-pc-reveal>
       <span class="hp-vs-lbl">Head to head</span>
       <!--g:hpVs--><a href="/vs/alpha-futures-vs-lucid-trading">Alpha Futures vs Lucid Trading</a><a href="/vs/alpha-futures-vs-tradeify">Alpha Futures vs Tradeify</a><a href="/vs/apex-trader-funding-vs-alpha-futures">Apex vs Alpha Futures</a><a href="/vs/apex-trader-funding-vs-lucid-trading">Apex vs Lucid Trading</a><a href="/vs/apex-trader-funding-vs-my-funded-futures">Apex vs My Funded Futures</a><a href="/vs/apex-trader-funding-vs-take-profit-trader">Apex vs Take Profit Trader</a><a href="/vs/apex-trader-funding-vs-tradeify">Apex vs Tradeify</a><a href="/vs/fundednext-vs-lucid-trading">FundedNext vs Lucid Trading</a><a href="/vs/fundednext-vs-my-funded-futures">FundedNext vs My Funded Futures</a><a href="/vs/lucid-trading-vs-my-funded-futures">Lucid Trading vs My Funded Futures</a><a href="/vs/lucid-trading-vs-take-profit-trader">Lucid Trading vs Take Profit Trader</a><a href="/vs/lucid-trading-vs-tradeify">Lucid Trading vs Tradeify</a><a href="/vs/take-profit-trader-vs-my-funded-futures">Take Profit Trader vs My Funded Futures</a><a href="/vs/tradeify-vs-my-funded-futures">Tradeify vs My Funded Futures</a><a href="/vs/tradeify-vs-take-profit-trader">Tradeify vs Take Profit Trader</a><a class="hp-vs-all" href="/vs/">All comparisons →</a><!--/g:hpVs-->
@@ -651,7 +653,7 @@ a.hp-tr:hover .hp-arr{color:var(--pc-violet-lt);transform:translateX(3px)}
         <span class="pc-link">See the proof →</span>
       </a>
     </div>
-    <div class="hp-explore" data-pc-reveal><!--g:hpExplore--><div class="hp-ex-col"><h3>Rules explained</h3><ul><li><a href="/blog/how-prop-firm-payouts-work">How prop firm payouts work</a></li><li><a href="/blog/what-is-a-daily-loss-limit">What is a daily loss limit?</a></li><li><a href="/blog/prop-firm-consistency-rules">Consistency rules, firm by firm</a></li><li><a href="/blog/prop-firm-news-trading-rules">News trading rules by firm</a></li><li><a href="/blog/how-much-do-prop-firm-challenges-cost">What a challenge really costs</a></li><li><a class="hp-ex-all" href="/blog/">All guides →</a></li></ul></div><div class="hp-ex-col"><h3>Best-of lists</h3><ul><li><a href="/best/best-instant-funding-futures-prop-firms">Best Instant Funding Futures &amp; Multi-Asset Prop Firms</a></li><li><a href="/best/best-prop-firm-for-beginners">Best Futures Prop Firm for Beginners</a></li><li><a href="/best/best-prop-firms-fast-payouts">Fastest Payout Futures &amp; Multi-Asset Prop Firms</a></li><li><a href="/best/best-prop-firms-no-consistency-rule">Futures Prop Firms With No Consistency Rule</a></li><li><a href="/best/best-prop-firms-no-daily-loss-limit">Futures Prop Firms With No Daily Loss Limit</a></li><li><a href="/best/cheapest-prop-firm-challenges">Cheapest Futures Prop Firm Challenges</a></li><li><a href="/best/">All best-of lists</a></li></ul></div><div class="hp-ex-col"><h3>Firm deep dives</h3><ul><li><a href="/firms/tradeify/payout-rules">Tradeify Payout Rules</a></li><li><a href="/firms/lucid-trading/payout-rules">Lucid Trading Payout Rules</a></li><li><a href="/firms/lucid-trading/which-account-is-best">Lucid Flex vs Pro vs Daily vs Direct</a></li><li><a href="/firms/alpha-futures/payout-rules">Alpha Futures Payout Rules</a></li><li><a href="/firms/alpha-futures/promo-code">Alpha Futures Promo Code</a></li><li><a href="/firms/apex-trader/payout-rules">Apex Trader Funding Payout Rules</a></li><li><a href="/firms/apex-trader/promo-code">Apex Trader Funding Coupon Code</a></li><li><a href="/firms/top-one-futures/payout-rules">Top One Futures Payout Rules</a></li></ul></div><div class="hp-ex-col"><h3>Free tools</h3><ul><li><a href="/tools/prop-firm-consistency-calculator">Prop Firm Consistency Rule Calculator</a></li><li><a href="/tools/prop-firm-drawdown-calculator">Prop Firm Drawdown Calculator</a></li><li><a href="/tools/">All tools</a></li></ul></div><!--/g:hpExplore--></div>
+    <div class="hp-explore" data-pc-reveal><!--g:hpExplore--><div class="hp-ex-col"><h3>Rules explained</h3><ul><li><a href="/blog/how-prop-firm-payouts-work">How prop firm payouts work</a></li><li><a href="/blog/what-is-a-daily-loss-limit">What is a daily loss limit?</a></li><li><a href="/blog/prop-firm-consistency-rules">Consistency rules, firm by firm</a></li><li><a href="/blog/prop-firm-news-trading-rules">News trading rules by firm</a></li><li><a href="/blog/how-much-do-prop-firm-challenges-cost">What a challenge really costs</a></li><li><a class="hp-ex-all" href="/blog/">All guides →</a></li></ul></div><div class="hp-ex-col"><h3>Best-of lists</h3><ul><li><a href="/best/best-instant-funding-futures-prop-firms">Instant Funding Prop Firms</a></li><li><a href="/best/best-prop-firm-for-beginners">Best Futures Prop Firm for Beginners</a></li><li><a href="/best/best-prop-firms-fast-payouts">Fastest Payout Prop Firms</a></li><li><a href="/best/best-prop-firms-no-consistency-rule">No Consistency Rule Futures Prop Firms</a></li><li><a href="/best/best-prop-firms-no-daily-loss-limit">Futures Prop Firms With No Daily Loss Limit</a></li><li><a href="/best/cheapest-prop-firm-challenges">Cheapest Futures Prop Firm Challenges</a></li><li><a href="/best/">All best-of lists</a></li></ul></div><div class="hp-ex-col"><h3>Firm deep dives</h3><ul><li><a href="/firms/tradeify/payout-rules">Tradeify Payout Rules</a></li><li><a href="/firms/tradeify/promo-code">Tradeify Promo Code</a></li><li><a href="/firms/lucid-trading/payout-rules">Lucid Trading Payout Rules</a></li><li><a href="/firms/lucid-trading/promo-code">Lucid Trading Discount Code</a></li><li><a href="/firms/lucid-trading/which-account-is-best">Lucid Flex vs Pro vs Daily vs Direct</a></li><li><a href="/firms/alpha-futures/payout-rules">Alpha Futures Payout Rules</a></li><li><a href="/firms/alpha-futures/promo-code">Alpha Futures Promo Code</a></li><li><a href="/firms/apex-trader/payout-rules">Apex Payout Rules</a></li><li><a href="/firms/apex-trader/promo-code">Apex Trader Funding Coupon Code</a></li><li><a href="/firms/take-profit-trader/promo-code">Take Profit Trader Promo Code</a></li><li><a href="/firms/top-one-futures/payout-rules">Top One Futures Payout Rules</a></li><li><a href="/firms/top-one-futures/promo-code">Top One Futures Promo Code</a></li><li><a href="/firms/my-funded-futures/promo-code">My Funded Futures Promo Code</a></li><li><a href="/firms/fundednext/promo-code">FundedNext Futures Promo Code</a></li><li><a href="/firms/vest-capital/promo-code">Vest Capital Promo Code</a></li></ul></div><div class="hp-ex-col"><h3>Free tools</h3><ul><li><a href="/tools/prop-firm-consistency-calculator">Prop Firm Consistency Calculator</a></li><li><a href="/tools/prop-firm-drawdown-calculator">Prop Firm Drawdown Calculator</a></li><li><a href="/tools/">All tools</a></li></ul></div><!--/g:hpExplore--></div>
   </div>
 </section>
 
@@ -661,14 +663,15 @@ a.hp-tr:hover .hp-arr{color:var(--pc-violet-lt);transform:translateX(3px)}
     <div class="hp-news" data-pc-reveal>
       <div>
         <div class="pc-eyebrow gold">The weekly drop</div>
-        <h2>New codes before <em>anyone else.</em></h2>
-        <p>Price drops, new discounts and every rule change we catch — one email a week, straight from the audit.</p>
+        <h2>Every rate we confirm. <em>Every rule change.</em></h2>
+        <p>New CHAMP figures once we’ve confirmed them at checkout, price changes and every rule change we catch: one email a week, straight from the audit.</p>
       </div>
       <div>
         <form id="hpNews" novalidate>
           <input type="email" id="hpNewsEmail" placeholder="you@email.com" autocomplete="email" inputmode="email" required aria-label="Email address">
-          <button class="pc-btn pc-btn-v" type="submit" id="hpNewsBtn">Get the deals</button>
+          <button class="pc-btn pc-btn-v" type="submit" id="hpNewsBtn">Join the list</button>
         </form>
+        <div class="hp-news-err" id="hpNewsErr" role="alert">That didn’t go through. Check your connection and try again.</div>
         <div class="hp-news-ok" id="hpNewsOk"><i>✓</i><div><b style="color:#fff">You’re on the list.</b> Next drop hits Monday.</div></div>
         <div class="hp-news-fine">No spam. Unsubscribe anytime. We never share your email.</div>
       </div>
@@ -682,7 +685,7 @@ a.hp-tr:hover .hp-arr{color:var(--pc-violet-lt);transform:translateX(3px)}
 <footer class="pc-footer">
   <div class="pc-wrap">
     <div class="pc-foot-cta">
-      <div><p class="pc-foot-h">Not sure which firm fits? <em>Get your plan in 30 seconds.</em></p><p>Three questions. The right account, the right discount, and the toolkit to pass it.</p></div>
+      <div><p class="pc-foot-h">Not sure which firm fits? <em>Get your plan in 30 seconds.</em></p><p>Three questions. The account that fits, code CHAMP and the toolkit to pass it.</p></div>
       <a class="pc-cta" href="/start/">Build my plan <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
     </div>
     <div class="pc-foot-grid">
@@ -726,41 +729,49 @@ a.hp-tr:hover .hp-arr{color:var(--pc-violet-lt);transform:translateX(3px)}
   goal.addEventListener('input',upd); upd();
 
   /* ---- Deals data ---- */
-  var ORDER=['apex-trader','top-one-futures','my-funded-futures','take-profit','alpha-futures','fundednext','tradeify','lucid-trading','vest-capital'];
   var SHORT={'apex-trader':'Apex','top-one-futures':'Top One','my-funded-futures':'My Funded Futures','take-profit':'Take Profit','alpha-futures':'Alpha Futures','fundednext':'FundedNext','tradeify':'Tradeify','lucid-trading':'Lucid','vest-capital':'Vest Capital'};
   var PAGE={'apex-trader':'apex-trader','top-one-futures':'top-one-futures','my-funded-futures':'my-funded-futures','take-profit':'take-profit-trader','alpha-futures':'alpha-futures','fundednext':'fundednext','tradeify':'tradeify','lucid-trading':'lucid-trading','vest-capital':'vest-capital'};
   var LOGO={'apex-trader':'apex','top-one-futures':'topone','my-funded-futures':'myfunded','take-profit':'takeprofit','alpha-futures':'alpha','fundednext':'fundednext','tradeify':'tradify','lucid-trading':'lucid','vest-capital':'vest'};
+  /* Facts from data/firms.js (Nov 30, 2026). No CHAMP amounts here: those come from promo.discount */
   var BLURB={
-    'apex-trader':'The biggest CHAMP discount we track. One-time fee, Intraday or EOD trail, up to 20 funded accounts.',
-    'top-one-futures':'Four ways in — including instant sim funding — and a flat 90% split.',
-    'my-funded-futures':'No daily loss limit on Rapid and Pro, and no activation fee on any plan.',
-    'take-profit':'No daily loss limit at any size and a clean Test → PRO → PRO+ ladder.',
-    'alpha-futures':'40% off on file with CHAMP on Zero, Standard, Advanced and Direct, and $0 activation.',
-    'fundednext':'Up to a 95% split, daily payouts on Rapid Daily, and a 1-day pass on Rapid.',
-    'tradeify':'Three funding paths, one-time pricing with no activation fee, and a daily-payout option.',
-    'lucid-trading':'Four funding paths, a 1-day Pro pass and free activation.',
-    'vest-capital':'Multi-asset USDC perpetuals, not CME futures: Instant, 1-Step and 2-Step paths, no consistency rule, profit claims any time. Accounts are simulated; US and UK eligibility is unconfirmed.'
+    'apex-trader':'One-time evaluation, Intraday or EOD trail, up to 20 funded accounts and 100% of payouts. Coupon codes don’t cover resets or activation fees.',
+    'top-one-futures':'Four ways in, including instant sim funding, and a flat 90% split on sim-funded accounts.',
+    'my-funded-futures':'Five one-time plans with no activation fee, and no daily loss limit by default on Rapid, Rapid EOD and Pro.',
+    'take-profit':'Intraday, Classic and EOD plans: no daily loss limit on Intraday and Classic, and a Test → PRO → PRO+ ladder.',
+    'alpha-futures':'Zero, Standard, Advanced and Direct, with $0 activation on every plan.',
+    'fundednext':'Up to a 95% split, daily payouts on Rapid Daily and a 1-day pass on Rapid.',
+    'tradeify':'Growth, Select and Lightning, all one-time with no activation fee, plus a daily-payout Select path.',
+    'lucid-trading':'Pro, Flex, Daily and Direct, all one-time fees, with a 1-day Pro pass and free activation on Pro, Flex and Daily.',
+    'vest-capital':'Multi-asset USDC perpetuals, not CME futures: Instant and 1-Step paths, no consistency rule, profit claims any time. Accounts are simulated; US and UK eligibility is unconfirmed.'
   };
+  /* When each CHAMP figure was confirmed (keep in step with CHAMP_BASIS in tools/build-content-pages.js, which
+     /deals prints in full). A firm with a figure but no date here shows the figure without one. */
+  var CONFIRMED={'apex-trader':'at checkout Oct 27, 2026','lucid-trading':'at checkout Nov 30, 2026','alpha-futures':'at checkout Oct 27, 2026','tradeify':'at checkout Nov 30, 2026','take-profit':'on its site Nov 30, 2026','vest-capital':'on its site Nov 30, 2026'};
+  /* payoutMedianTime is a PropChamps estimate except where the firm states its own (same list as /payouts) */
+  var STATED={'apex-trader':'Apex-stated','alpha-futures':'Alpha-stated','tradeify':'Tradeify-stated','fundednext':'FundedNext-stated','vest-capital':'Vest-stated','lucid-trading':'Lucid-stated','take-profit':'TPT-stated','my-funded-futures':'MFF-stated, manual review','top-one-futures':'Top One-stated average'};
   function codeOf(f){return (f.promo&&f.promo.code)||'CHAMP'}
-  /* promo.referralOnly (data/firms.js) = CHAMP is our referral code there and no discount from it is confirmed */
-  function refOnly(f){return !!(f&&f.promo&&f.promo.referralOnly)}
+  /* A confirmed CHAMP figure = promo.discount holds a number ("50% off", "$40 off"). Without one the firm gets
+     the code alone and a "Visit" link, never deal / discount / % off wording (owner rule, Nov 30, 2026).
+     promo.referralOnly (unused since Nov 30, 2026) still counts as no figure. */
   function off(f){
-    var d=String((f.promo&&f.promo.discount)||''), m=d.match(/(\d+)\s*%/);
-    if(!m) return {code:true};
-    return {pct:m[1], upto:/up to/i.test(d)};
+    if(f.affiliatePending||(f.promo&&f.promo.referralOnly)) return {code:true};
+    var d=String((f.promo&&f.promo.discount)||''), p=d.match(/(\d+)\s*%/), u=d.match(/\$\s*(\d+)/);
+    if(p) return {big:p[1]+'%',label:p[1]+'% off',rank:1000+(+p[1])};
+    if(u) return {big:'$'+u[1],label:'$'+u[1]+' off',rank:500+(+u[1])/1000};
+    return {code:true,rank:0};
   }
-  var live=ORDER.filter(function(s){return F[s]&&F[s].live!==false});
+  /* largest confirmed figure first (percentages, then dollar amounts), code-only firms after, in data order */
+  var all=Object.keys(F).filter(function(s){return F[s]&&F[s].live!==false&&SHORT[s]});
+  var live=all.slice().sort(function(a,b){return (off(F[b]).rank||0)-(off(F[a]).rank||0)||all.indexOf(a)-all.indexOf(b)});
   /* Deal chips/rows list only firms with a code: affiliatePending (data/firms.js) = no code there yet */
-  var coded=live.filter(function(s){return !F[s].affiliatePending});
-  /* ...and only where CHAMP takes a discount: a referralOnly firm has no deal to show, so it stays out of
-     "Active discounts" and "Today's best deals" (it keeps its row in the compare table below) */
-  var deals=coded.filter(function(s){return !refOnly(F[s])});
+  var deals=live.filter(function(s){return !F[s].affiliatePending});
 
-  /* chips */
+  /* chips: each figure with the date it was confirmed ("· Oct 27"), from CONFIRMED */
+  function chipDate(s){ var m=(CONFIRMED[s]||'').match(/([A-Z][a-z]{2}) (\d{1,2}), \d{4}/); return m?' · '+m[1]+' '+m[2]:''; }
   $('hpChips').innerHTML=deals.map(function(s){
     var f=F[s], o=off(f);
     return '<a class="hp-chip" href="/firms/'+PAGE[s]+'"><img src="/logos/sm/'+LOGO[s]+'.png" alt="" width="34" height="34" loading="lazy"><span class="hp-chip-t"><b>'+esc(SHORT[s])+'</b>'+
-      (o.code?'<span class="soft">Use '+esc(codeOf(f))+'</span>':'<span>'+(o.upto?'Up to ':'')+o.pct+'% off</span>')+'</span></a>';
+      (o.code?'<span class="soft">Code '+esc(codeOf(f))+'</span>':'<span>'+o.label+(s==='apex-trader'?' evals':'')+chipDate(s)+'</span>')+'</span></a>';
   }).join('');
 
   /* deal rows */
@@ -768,14 +779,14 @@ a.hp-tr:hover .hp-arr{color:var(--pc-violet-lt);transform:translateX(3px)}
     var f=F[s], o=off(f);
     var code=esc(codeOf(f));
     var offHtml=o.code?'<div class="hp-off code"><small>Code</small><b>'+code+'</b><small>at checkout</small></div>'
-      :'<div class="hp-off">'+(o.upto?'<small>Up to</small>':'')+'<b>'+o.pct+'%</b><small>off</small></div>';
+      :'<div class="hp-off"><b>'+o.big+'</b><small>off</small></div>';
     return '<article class="hp-deal">'+offHtml+
-      '<div class="hp-firm"><img src="/logos/sm/'+LOGO[s]+'.png" alt="" width="46" height="46" loading="lazy"><div><h3><a href="/firms/'+PAGE[s]+'">'+esc(f.name)+'</a></h3><p>'+esc(BLURB[s]||f.tagline||'')+'</p></div></div>'+
+      '<div class="hp-firm"><img src="/logos/sm/'+LOGO[s]+'.png" alt="" width="46" height="46" loading="lazy"><div><h3><a href="/firms/'+PAGE[s]+'">'+esc(f.name)+'</a></h3><p>'+esc(BLURB[s]||f.tagline||'')+(!o.code&&CONFIRMED[s]?' <span class="hp-when">CHAMP figure confirmed '+CONFIRMED[s]+'.</span>':'')+'</p></div></div>'+
       '<button type="button" class="hp-codebtn" data-copy="'+code+'" aria-label="Copy code '+code+'">'+code+' '+COPY+'</button>'+
-      '<a class="hp-go" href="'+esc(f.affiliateUrl)+'" target="_blank" rel="sponsored noopener" data-firm="'+esc(SHORT[s])+'" data-code="'+code+'">Get the deal '+ARROW+'</a>'+
+      '<a class="hp-go" href="'+esc(f.affiliateUrl)+'" target="_blank" rel="sponsored noopener" data-firm="'+esc(SHORT[s])+'" data-code="'+code+'">'+(o.code?'Visit '+esc(SHORT[s]):'Get the deal')+' '+ARROW+'</a>'+
     '</article>';
   }).join('');
-  /* "Get the deal" also copies the firm's code (CHAMP) so it's ready to paste at checkout */
+  /* The firm link also copies the code (CHAMP) so it's ready to paste at checkout */
   $('hpDeals').addEventListener('click',function(e){
     var a=e.target.closest('.hp-go'); if(!a) return;
     var c=a.getAttribute('data-code')||'CHAMP';
@@ -792,17 +803,10 @@ a.hp-tr:hover .hp-arr{color:var(--pc-violet-lt);transform:translateX(3px)}
         (f.assetClass==='multi-asset'?'<span class="hp-tf-name"><b>'+esc(f.name)+'</b><span class="hp-tag">Multi-asset · <span style="white-space:nowrap">not futures</span></span></span>':'<b>'+esc(f.name)+'</b>')+'</span>'+
       '<span class="hp-td c-max" role="cell">'+esc(f.maxAllocation||'—')+'</span>'+
       '<span class="hp-td c-pay" role="cell">'+(s==='lucid-trading'?'Under review':f.payoutTotal?esc(f.payoutTotal):'Not published')+'</span>'+
-      '<span class="hp-td c-speed" role="cell">'+esc(f.payoutMedianTime||'—')+(s==='vest-capital'?' (Vest&#8209;stated)':'')+'</span>'+
-      '<span class="hp-td deal" role="cell">'+(f.affiliatePending?'No code yet':refOnly(f)?esc(codeOf(f))+'<br><small style="letter-spacing:0">no discount confirmed</small>':o.code?'Use '+esc(codeOf(f)):(o.upto?'Up to ':'')+o.pct+'% off')+'</span>'+
+      '<span class="hp-td c-speed" role="cell">'+esc(f.payoutMedianTime||'—')+(STATED[s]?' <small style="letter-spacing:0">('+STATED[s].replace(/-/g,'&#8209;')+')</small>':'')+'</span>'+
+      '<span class="hp-td deal" role="cell">'+(f.affiliatePending?'No code yet':o.code?'Code '+esc(codeOf(f)):o.label)+'</span>'+
       '<span class="hp-arr" aria-hidden="true">→</span></a>';
   }).join(''));
-  /* "CHAMP deal" can't head a referralOnly firm's cell (no confirmed discount): neutral header while one is live,
-     and the table note carries the commission line for its code (Vest Prop Terms §6B(e)) */
-  var refRow=coded.filter(function(s){return refOnly(F[s])})[0];
-  if(refRow){
-    $('hpDealTh').textContent='With CHAMP';
-    $('hpTableNote').querySelector('a').insertAdjacentHTML('beforebegin','PropChamps earns a commission on purchases made through our link or with code&nbsp;'+esc(codeOf(F[refRow]))+'. ');
-  }
 
   /* ---- Watch live ----------------------------------------------------------
      Normal: the latest YouTube video (click = play inline).
@@ -904,9 +908,11 @@ a.hp-tr:hover .hp-arr{color:var(--pc-violet-lt);transform:translateX(3px)}
     e.preventDefault();
     var em=$('hpNewsEmail').value.trim(), btn=$('hpNewsBtn');
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){ $('hpNewsEmail').focus(); $('hpNewsEmail').style.borderColor='var(--pc-neg)'; return; }
-    btn.disabled=true; btn.textContent='Adding you…';
+    btn.disabled=true; btn.textContent='Adding you…'; $('hpNewsErr').classList.remove('show');
     var done=function(){ nf.style.display='none'; $('hpNewsOk').classList.add('show'); };
-    (window.PROPCHAMPS_subscribe?window.PROPCHAMPS_subscribe(em,'homepage'):Promise.resolve()).then(done,done);
+    /* a failed signup says so instead of showing the success message */
+    var fail=function(){ btn.disabled=false; btn.textContent='Join the list'; $('hpNewsErr').classList.add('show'); };
+    (window.PROPCHAMPS_subscribe?window.PROPCHAMPS_subscribe(em,'homepage'):Promise.resolve()).then(function(r){ if(r&&r.ok===false) fail(); else done(); },fail);
   });
 
   /* ---- Mobile dock: show after the hero ---- */

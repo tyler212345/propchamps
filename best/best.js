@@ -13,11 +13,26 @@
   // firms.js fields that are PropChamps estimates, never firm-published
   var ESTIMATE = {payoutMedianTime:1, payoutCount:1, payoutAvg:1, payoutLargest:1};
   // ...except where the firm itself states the figure: label it as the firm's, never "est."
-  // (Vest's '24 hours' is its own stated claim-processing time, not our estimate)
-  var STATED = {'vest-capital': {payoutMedianTime:'Vest-stated'}};
-  // promo.referralOnly (firms.js): CHAMP is our referral code at the firm and no discount from it is confirmed,
-  // so its CTA and promo cells never say "deal" or "discount" (Vest Prop Terms §6B)
-  function refOnly(f){ return !!(f && f.promo && f.promo.referralOnly); }
+  // (each of these payoutMedianTime values is the firm's own published timing, read Nov 30, 2026)
+  var STATED = {
+    'vest-capital': {payoutMedianTime:'Vest-stated'},
+    'alpha-futures': {payoutMedianTime:'Alpha-stated'},
+    'apex-trader': {payoutMedianTime:'Apex-stated'},
+    'tradeify': {payoutMedianTime:'Tradeify-stated, after approval'},
+    'fundednext': {payoutMedianTime:'FundedNext-stated'},
+    'lucid-trading': {payoutMedianTime:'Lucid-stated'},
+    'take-profit': {payoutMedianTime:'TPT-stated'},
+    'my-funded-futures': {payoutMedianTime:'MFF-stated, manual review'},
+    'top-one-futures': {payoutMedianTime:'Top One-stated average'}
+  };
+  // A CHAMP figure is shown only when firms.js promo.discount carries a number ("50% off", "$40 off"), i.e. the
+  // owner has confirmed it. Otherwise (e.g. "See pricing") nothing here says "deal" or "discount": the CTA says
+  // "Visit <firm>" and promo cells say "Use code CHAMP". affiliatePending firms have no code at all.
+  function figure(f){
+    if (!f || f.affiliatePending || !f.promo || f.promo.referralOnly) return '';
+    var d = String(f.promo.discount || '');
+    return /\d/.test(d) ? d : '';
+  }
 
   /* (header, mobile menu and ticker are handled site-wide by /assets/pc.js) */
 
@@ -34,11 +49,13 @@
     }
     var cta = card.querySelector('.rank-cta');
     if (cta){
-      // affiliate links: always rel="sponsored noopener". While f.affiliatePending is set, affiliateUrl is
-      // the firm's plain landing page and no code is confirmed, so the button says "Visit", not "deal"; a
-      // referralOnly firm has our link but no confirmed discount, so it says "Visit" too (rel stays sponsored).
+      // affiliate links: always target="_blank" rel="sponsored noopener" (tools/build-best-tools.mjs writes the
+      // same markup into the static HTML). While f.affiliatePending is set, affiliateUrl is the firm's plain
+      // landing page, so rel drops "sponsored" and the button says "Visit".
       if (f.affiliateUrl){ cta.href = f.affiliateUrl; cta.target = '_blank'; cta.rel = f.affiliatePending ? 'noopener' : 'sponsored noopener'; }
-      cta.innerHTML = (f.affiliatePending || refOnly(f) ? 'Visit ' + f.name : 'Get ' + f.name + ' deal') + ' <svg width="13" height="13" viewbox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
+      // data-cta="visit" on a card: its product isn't covered by the confirmed figure, so no "deal" wording
+      var visitOnly = card.getAttribute('data-cta') === 'visit';
+      cta.innerHTML = (figure(f) && !visitOnly ? 'Get ' + f.name + ' deal' : 'Visit ' + f.name) + ' <svg width="13" height="13" viewbox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
     }
     var review = card.querySelector('.rank-review');
     if (review && PAGE[slug]){ review.href = PAGE[slug]; }
@@ -53,13 +70,12 @@
     el.textContent = String(f[k]) + (stated ? ' (' + stated + ')' : ESTIMATE[k] ? ' (est.)' : '');
   });
 
-  /* promo cells: <td data-firm="slug" data-promo>—</td>. Shows firms.js promo.discount only once the
-     firm's code is confirmed (no affiliatePending), so a code is never claimed before it's live. A referralOnly
-     firm's discount field isn't a discount ("None confirmed"), so the cell says what the code is instead. */
+  /* promo cells: <td data-firm="slug" data-promo>…</td>. The confirmed CHAMP figure from firms.js, or
+     "Use code CHAMP" where none is confirmed; left alone for a firm with no code yet (affiliatePending). */
   document.querySelectorAll('[data-firm][data-promo]').forEach(function(el){
     var f = F[el.getAttribute('data-firm')];
-    if (!f || f.affiliatePending || !f.promo || !f.promo.discount) return;
-    el.textContent = refOnly(f) ? 'Referral code; no discount confirmed' : f.promo.discount;
+    if (!f || f.affiliatePending) return;
+    el.textContent = figure(f) || 'Use code CHAMP';
   });
 
   /* filter chips: <div class="chips" data-filter-for="tableId"> <button class="chip" data-tag="x"> …

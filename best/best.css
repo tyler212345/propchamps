@@ -87,6 +87,14 @@ section.block[id]{scroll-margin-top:calc(var(--pc-header-h,68px) + 100px)}
 .rank-caveat b{flex-shrink:0;font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--pc-gold,#f5c14e);padding-top:1px}
 /* narrow screens: label above the text, so the caveat gets the card's full width */
 @media(max-width:520px){.rank-caveat{flex-direction:column;gap:4px}.rank-caveat b{padding-top:0}}
+/* "Code CHAMP" line on each ranked card (written by tools/build-best-tools.mjs from data/firms.js):
+   the confirmed figure with its basis and date, or "use it at checkout" where none is confirmed */
+.rank-code{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;font-size:13px;line-height:1.5;color:var(--text-soft);margin:-6px 0 16px}
+.rank-code b{font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--lime-text);background:rgba(124,92,255,.12);border:1px solid var(--border-lime);border-radius:6px;padding:3px 8px}
+.rank-code span{min-width:0}
+/* commission disclosure above each ranked list (owner rule: visible near the CTAs) */
+.rank-disclose{font-size:13px;line-height:1.5;color:var(--text-soft);margin:-4px 0 14px}
+.rank-card-disc{font-size:12px;line-height:1.45;color:var(--text-faint);margin:10px 0 0}
 
 /* Honorable / not-listed note */
 .note-card{margin-top:20px;padding:20px 24px;background:var(--bg-card);border:1px dashed var(--border-strong);border-radius:14px;font-size:14.5px;color:var(--text-soft);line-height:1.6}

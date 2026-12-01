@@ -90,6 +90,7 @@ body{background-color:var(--pc-bg)}
 .pc-tk{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;padding:0 4px}
 .pc-tk b{color:var(--pc-strong);font-weight:700}
 .pc-tk em{font-style:normal;color:var(--pc-gold);font-weight:700}
+.pc-tk small{font-size:.88em;font-weight:500;color:var(--pc-soft);letter-spacing:.02em}
 .pc-tk-sep{color:var(--pc-violet);opacity:.75;padding:0 14px;font-size:9px}
 .pc-tk-code{color:var(--pc-gold)}
 .pc-tk-code b{color:var(--pc-gold);background:var(--pc-gold-soft);border:1px solid var(--pc-gold-line);border-radius:5px;padding:2px 6px;letter-spacing:.1em}

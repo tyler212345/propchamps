@@ -48,6 +48,9 @@
  *     data-needs="/path" get `hidden` until /path exists; retired URLs (REDIRECTS) are rewritten to
  *     their target; ".html" internal links are cleaned. Safe to re-run; pages released in waves stay
  *     link-clean as long as relink runs after files are added or removed.
+ *   • Each post's JSON-LD follows the page: FAQPage from the visible FAQ, Article headline and the
+ *     BreadcrumbList name from the H1, Article description from the meta description. So a hand-edited
+ *     post only needs its HTML changed; --relink brings the schema in line.
  *   • blog/index.html: its Blog JSON-LD blogPost list is rebuilt from the live post cards.
  *
  * WRITES: blog/<slug>.html for each draft, plus blog/_cards.html (post-card
@@ -60,6 +63,9 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const BLOG_DIR = path.join(ROOT, 'blog');
 const SITE = 'https://propchamps.net';
+// Share cards are cached by image URL, so og:image / twitter:image carry the card's content hash
+// (tools/pc-build.mjs writes the same ?v= on every page).
+const OG_IMAGE = SITE + '/og-image.jpg?v=' + require('crypto').createHash('sha1').update(fs.readFileSync(path.join(ROOT, 'og-image.jpg'))).digest('hex').slice(0, 8);
 const ARGV = process.argv.slice(2);
 const DATE_ARG = ARGV.find(a => /^--date=/.test(a));
 const DATE = DATE_ARG ? DATE_ARG.slice(7) : new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD (local)
@@ -108,7 +114,7 @@ const HUBS = {
   drawdown: [['/tools/prop-firm-drawdown-calculator', 'Tool', 'Drawdown calculator']],
   apex: [['/firms/apex-trader/payout-rules', 'Rules', 'Apex payout rules'], ['/tools/prop-firm-drawdown-calculator', 'Tool', 'Drawdown calculator']],
   dll: [['/best/best-prop-firms-no-daily-loss-limit', 'List', 'Firms with no daily loss limit']],
-  cost: [['/best/cheapest-prop-firm-challenges', 'List', 'Cheapest prop firm challenges'], ['/deals', 'Deals', 'Every active CHAMP discount']],
+  cost: [['/best/cheapest-prop-firm-challenges', 'List', 'Cheapest prop firm challenges'], ['/deals', 'Deals', 'Code CHAMP at every firm']],
   instant: [['/best/best-instant-funding-futures-prop-firms', 'List', 'Best instant funding prop firms']],
   beginner: [['/best/best-prop-firm-for-beginners', 'List', 'Best prop firms for beginners']],
   trust: [['/payouts', 'Data', 'Payout tracker'], ['/audit-log', 'Data', 'Rule-change audit log']],
@@ -291,6 +297,29 @@ function relinkContent(html){
   });
   return html;
 }
+// Plain text of a visible HTML fragment: blocks are separated by a space, tags dropped, entities decoded.
+function visibleText(h){
+  return String(h||'').replace(/<\/(p|li|h[1-6]|div|tr|td|th)>/g,' </$1>').replace(/<br\s*\/?>/g,' ').replace(/<[^>]+>/g,'')
+    .replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
+}
+// Keep the JSON-LD in step with what readers see: FAQPage = the visible FAQ (question and answer text),
+// Article headline + BreadcrumbList name = the H1, Article description = the meta description.
+// Hand-edited posts can't drift from their schema as long as --relink runs after the edit.
+function syncPostSchema(html){
+  const faqs=[]; const re=/<details class="faq-item"><summary class="faq-q">([\s\S]*?)<span class="faq-toggle-icon">\+<\/span><\/summary><div class="faq-a">([\s\S]*?)<\/div><\/details>/g; let m;
+  while((m=re.exec(html))) faqs.push({'@type':'Question',name:visibleText(m[1]),acceptedAnswer:{'@type':'Answer',text:visibleText(m[2])}});
+  const h1m=html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/), h1=h1m?visibleText(h1m[1]):null;
+  const dm=html.match(/<meta name="description" content="([^"]*)">/), desc=dm?visibleText(dm[1]):null;
+  return html.replace(/(<script type="application\/ld\+json">\s*)([\s\S]*?)(\s*<\/script>)/, function(all,open,json,close){
+    let d; try { d=JSON.parse(json); } catch(e){ return all; }
+    for(const g of (d['@graph']||[])){
+      if(g['@type']==='Article'){ if(h1) g.headline=h1; if(desc) g.description=desc; }
+      if(g['@type']==='BreadcrumbList' && h1 && g.itemListElement && g.itemListElement[2]) g.itemListElement[2].name=h1;
+      if(g['@type']==='FAQPage' && faqs.length) g.mainEntity=faqs;
+    }
+    return open+JSON.stringify(d)+close;
+  });
+}
 function contentBounds(html){
   const a=html.indexOf('<!-- /pc:chrome -->'), b=html.search(/<!-- pc:footer/);
   return { start: a<0?0:a, end: b<0?html.length:b };
@@ -310,7 +339,7 @@ function relinkPost(slug){
       mid=mid.slice(0,gs)+'\n      '+REL_OPEN+'\n      '+relatedHtml(slug)+'\n      '+REL_CLOSE+'\n    '+mid.slice(ge); }
   }
   mid=relinkContent(mid);
-  const after=before.slice(0,start)+mid+before.slice(end);
+  const after=syncPostSchema(before.slice(0,start)+mid+before.slice(end));
   if(after!==before) fs.writeFileSync(file,after);
   return after!==before;
 }
@@ -425,12 +454,12 @@ function build(article){
 <meta property="og:description" content="${attr(metaDesc)}">
 <meta property="og:type" content="article">
 <meta property="og:url" content="${url}">
-<meta property="og:image" content="${SITE}/og-image.jpg">
+<meta property="og:image" content="${OG_IMAGE}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="PropChamps — Independent prop firm research">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="${SITE}/og-image.jpg">
+<meta name="twitter:image" content="${OG_IMAGE}">
 <meta name="twitter:title" content="${attr(shareTitle)}">
 <meta name="twitter:description" content="${attr(metaDesc)}">
 <script type="application/ld+json">
@@ -477,7 +506,7 @@ ${faqSection}
   <img class="ab-logo" src="/logos/pc-mark.png" alt="PropChamps">
   <div>
     <h4>PropChamps Research</h4>
-    <p>We independently track rules, drawdown methods, payouts, and promo codes across every major futures prop firm, and re-verify them weekly against each firm's own documentation. See <a href="/methodology">how we audit</a>.</p>
+    <p>We independently track rules, drawdown methods, payouts and promo codes across every major futures prop firm, re-check them against each firm's own documentation and date every figure. See <a href="/methodology">how we audit</a>.</p>
   </div>
 </div>
 
@@ -485,12 +514,12 @@ ${faqSection}
   <div class="container">
     <div class="cta-card" data-reveal>
       <h2>Compare every futures prop firm</h2>
-      <p>Rules, drawdown method, payout split, and price — side by side, in one table, checked against each firm’s own help center.</p>
+      <p>Rules, drawdown method, payout split and price, side by side in one table, checked against each firm’s own help center.</p>
       <div class="cta-row">
         <a class="btn-primary" href="/compare">Compare firms
           <svg width="14" height="14" viewbox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
         </a>
-        <a class="btn-ghost" href="/deals">See active deals</a>
+        <a class="btn-ghost" href="/deals">Code CHAMP by firm</a>
       </div>
     </div>
   </div>
@@ -525,7 +554,7 @@ ${faqSection}
   return { html, slug:article.slug, displayTitle, dek, readMin, tag:cfg.tag, faqCount:faq.length, navCount:nav.length, titleTag, metaDesc };
 }
 
-module.exports = { build, renderFragment, relinkAll, relinkContent, relatedHtml, fileExists, plain, CONFIG, HUBS, REDIRECTS, DATE, YEAR, DATE_LONG };
+module.exports = { build, renderFragment, relinkAll, relinkContent, relatedHtml, syncPostSchema, fileExists, plain, CONFIG, HUBS, REDIRECTS, DATE, YEAR, DATE_LONG };
 
 // ---- run ----
 if (require.main === module) {

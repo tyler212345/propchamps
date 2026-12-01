@@ -25,9 +25,17 @@
      2. <a|span data-g-href="/clean/url">text</a|span> becomes a link when the
         target file exists and plain text when it doesn't.
      3. Any element with data-g-requires="/clean/url" is hidden until that file exists.
+     4. Every ranked card on the /best/ pages (<article class="rank-card" data-firm="slug">) gets its
+        logo, affiliate CTA and a "Code CHAMP" line written from data/firms.js, and every
+        <td data-firm="slug" data-promo> cell gets the firm's CHAMP figure, so the static HTML that
+        crawlers, link previews and no-JS readers see matches what best/best.js renders. A confirmed
+        figure (promo.discount with a number) shows with its basis and date (CHAMP_BASIS below); any
+        other firm gets "Visit <firm>" and "Use code CHAMP", never deal or discount wording. One
+        commission line sits above each ranked list.
    ============================================================ */
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 
 const args = process.argv.slice(2);
 const CHECK = args.includes('--check');
@@ -108,6 +116,60 @@ const FIRMS = [
   ['vest-capital', 'Vest Capital'],
 ];
 
+/* ---------- firm data for the ranked cards ---------- */
+let FIRM_DATA = {};
+try { const sb = { window: {} }; vm.runInNewContext(read('data/firms.js'), sb); FIRM_DATA = sb.window.FIRMS || {}; }
+catch (e) { console.warn('! data/firms.js did not load, so rank cards and promo cells are left as they are: ' + e.message); }
+// A CHAMP figure counts only when promo.discount carries a number (owner-confirmed); see data/firms.js.
+const figureOf = (f) => (!f || f.affiliatePending || !f.promo || f.promo.referralOnly ? '' : /\d/.test(String(f.promo.discount || '')) ? String(f.promo.discount) : '');
+// Basis and date for each confirmed figure (owner rule 3). Shown only while firms.js still carries a figure
+// that starts with the same number; a mismatch prints a warning and shows the bare figure.
+const CHAMP_BASIS = {
+  'apex-trader': ['90%', 'evaluations, confirmed at checkout Oct 27, 2026 (not resets or PA activation fees)'],
+  'lucid-trading': ['50%', 'every Lucid account, confirmed at checkout Nov 30, 2026'],
+  'alpha-futures': ['40%', 'confirmed at checkout Oct 27, 2026'],
+  'tradeify': ['30%', "Tradeify's checkout, Nov 30, 2026 (25K plan $219 to $153.30)"],
+  'take-profit': ['$40', "Take Profit Trader's own site banner, Nov 30, 2026"],
+  'vest-capital': ['5%', "Vest's own page, Nov 30, 2026 ($1,000 to $950)"],
+};
+// Firms with no confirmed figure: what we can honestly say next to the code.
+const NO_FIGURE_NOTE = {
+  'fundednext': 'use it at checkout; FundedNext\'s help center says partner codes match “the best available official FundedNext discount”',
+  'top-one-futures': 'use it at checkout; we couldn\'t confirm the amount it takes off without opening an account',
+};
+const DISCLOSE = 'PropChamps earns a commission when you buy through our links or with code CHAMP.';
+const CTA_ARROW = '<svg width="13" height="13" viewbox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
+const warned = new Set();
+function champLine(slug, f) {
+  const fig = figureOf(f), basis = CHAMP_BASIS[slug];
+  if (fig) {
+    if (basis && fig.startsWith(basis[0])) return `${esc(fig)} · ${esc(basis[1])}`;
+    if (!warned.has(slug)) { warned.add(slug); console.warn(`! ${slug}: CHAMP figure "${fig}" has no matching basis in CHAMP_BASIS, so it shows without a date`); }
+    return esc(fig);
+  }
+  return esc(NO_FIGURE_NOTE[slug] || 'use it at checkout; we haven\'t confirmed the amount it takes off');
+}
+// visitOnly: the card's own product isn't covered by the confirmed figure (data-cta="visit" on the <article>),
+// so its button says "Visit" even though the firm has a CHAMP figure
+function rankCard(slug, inner, visitOnly) {
+  const f = FIRM_DATA[slug];
+  if (!f) return inner;
+  if (f.logo) inner = inner.replace(/<img class="rank-logo"[^>]*>/, () => `<img class="rank-logo" src="${esc(f.logo)}" alt="${esc(f.name)} logo" loading="lazy">`);
+  if (f.affiliateUrl) {
+    const rel = f.affiliatePending ? 'noopener' : 'sponsored noopener';
+    const label = figureOf(f) && !visitOnly ? `Get ${f.name} deal` : `Visit ${f.name}`;
+    inner = inner.replace(/<a class="rank-cta"[^>]*>[\s\S]*?<\/a>/, () => `<a class="rank-cta" href="${esc(f.affiliateUrl)}" target="_blank" rel="${rel}">${esc(label)} ${CTA_ARROW}</a>`);
+  }
+  inner = inner.replace(/\s*<p class="rank-code">[\s\S]*?<\/p>/, '');
+  // function replacers throughout: the text holds "$" amounts, which a replacement string would read as $1, $2…
+  if (!f.affiliatePending) { const line = `<p class="rank-code"><b>Code CHAMP</b><span>${champLine(slug, f)}</span></p>`; inner = inner.replace(/(\n[ \t]*)<div class="rank-foot">/, (m, ws) => `${ws}${line}${ws}<div class="rank-foot">`); }
+  // owner rule 6: the commission line sits under each card's affiliate button (one per card, so it is never far
+  // from a CTA on a long list); a firm with no code yet links its plain site, so it gets none
+  inner = inner.replace(/\s*<p class="rank-card-disc">[\s\S]*?<\/p>/, '');
+  if (!f.affiliatePending && f.affiliateUrl) inner = inner.replace(/(\n([ \t]*)<div class="rank-foot">[^\n]*?<\/div>)/, (m, all, ws) => `${all}\n${ws}<p class="rank-card-disc">${DISCLOSE}</p>`);
+  return inner;
+}
+
 /* ---------- block renderers ---------- */
 const card = (url, label) => `<a class="more-card" href="${url}"><span>${esc(label)}</span>${ARR}</a>`;
 const grid = (cards, cls = 'more-grid') => (cards.length ? `<div class="${cls}">${cards.join('')}</div>` : '');
@@ -174,6 +236,17 @@ function build(rel, html) {
     const attrs = (pre + post).replace(/\s(href|target|rel)="[^"]*"/g, '');
     return urlExists(url) ? `<a href="${url}" data-g-href="${url}"${attrs}>${inner}</a>` : `<span data-g-href="${url}"${attrs}>${inner}</span>`;
   });
+  // ranked cards: logo, affiliate CTA and the Code CHAMP line from data/firms.js
+  if (Object.keys(FIRM_DATA).length) {
+    html = html.replace(/<article class="rank-card([^"]*)" data-firm="([a-z0-9-]+)"([^>]*)>([\s\S]*?)<\/article>/g,
+      (m, cls, slug, attrs, inner) => `<article class="rank-card${cls}" data-firm="${slug}"${attrs}>${rankCard(slug, inner, /data-cta="visit"/.test(attrs))}</article>`);
+    html = html.replace(/(<td\b[^>]*\bdata-firm="([a-z0-9-]+)"[^>]*\bdata-promo\b[^>]*>)([\s\S]*?)(<\/td>)/g, (m, open, slug, inner, close) => {
+      const f = FIRM_DATA[slug];
+      return f && !f.affiliatePending ? open + esc(figureOf(f) || 'Use code CHAMP') + close : m;
+    });
+    // the commission line now sits under each card's CTA (rankCard); drop the old single line above the list
+    html = html.replace(/[ \t]*<p class="rank-disclose">[\s\S]*?<\/p>\n?/g, '');
+  }
   // elements that require a page
   html = html.replace(/<([a-z][a-z0-9]*)((?:\s[^>]*?)?)\sdata-g-requires="([^"]+)"([^>]*)>/g, (m, tag, pre, url, post) => {
     const attrs = ((pre || '') + (post || '')).replace(/\shidden(?:="")?(?=\s|$)/g, '').replace(/\s+$/, '');
