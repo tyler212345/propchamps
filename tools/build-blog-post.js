@@ -75,7 +75,7 @@ const DATE_LONG = new Date(DATE + 'T12:00:00Z').toLocaleDateString('en-US', { mo
 const TITLE_SUFFIX = ' | PropChamps';
 const SUFFIX_MAX_BASE = 47; // 47 + 13 = 60 chars, the most a SERP title shows
 
-// Retired post URLs: the file may stay on disk, but the URL 301s, so nothing should link to it.
+// Retired post URLs: the file is deleted and the URL 301s (_redirects), so nothing should link to it.
 const REDIRECTS = {
   '/blog/fastest-payout-prop-firms': '/best/best-prop-firms-fast-payouts',
 };
@@ -101,7 +101,6 @@ const CONFIG = {
   'how-many-prop-firm-accounts-can-you-have': { eyebrow: 'Prop firm rules · Account limits', tag: 'Explainer', short: 'How many prop firm accounts you can have', topics: ['accounts', 'rules', 'platforms'] },
   'prop-firm-taxes-explained': { eyebrow: 'Prop firm guide · Taxes', tag: 'Guide', short: 'Prop firm taxes explained', topics: ['taxes', 'payouts', 'trust'] },
   'best-platforms-tradovate-vs-ninjatrader-vs-tradingview': { eyebrow: 'Prop firm guide · Platforms', tag: 'Guide', short: 'Tradovate vs NinjaTrader vs TradingView', topics: ['platforms', 'accounts', 'beginner'] },
-  'fastest-payout-prop-firms': { eyebrow: 'Prop firm data · Payouts', tag: 'Data', short: 'Fastest-paying firms', topics: ['payouts'] }, // retired → REDIRECTS
 };
 const DEFAULT_CFG = { eyebrow: 'Prop firm guide', tag: 'Guide', topics: ['rules'] };
 
