@@ -64,28 +64,49 @@ function isPending(f) { return !!f && !!f.affiliatePending; }
 // confirmed figure: code wording only, never deal/discount/% off.
 function refOnly(f) { return !!(f && f.promo && f.promo.referralOnly); }
 function promoCode(f) { return (f.promo && f.promo.code) || 'CHAMP'; }
-// CONFIRMED CHAMP FIGURE (owner rule, Nov 30, 2026): a firm has one only when promo.discount holds a number
-// ("50% off", "$40 off"). "See pricing" = no confirmed figure: the firm gets "Code CHAMP" / "Visit <firm>"
-// wording and never "deal", "discount", "% off", "save" or "Active offer" for CHAMP.
+// CONFIRMED CHAMP FIGURE (owner rule, Nov 30, 2026; figures re-checked Dec 29, 2026): a firm has one only when
+// promo.discount holds a number ("50% off", "40–50% off"). "See pricing" = no site-wide figure: the firm gets
+// "Code CHAMP" / "Visit <firm>" wording and never "deal", "discount", "% off", "save" or "Active offer" for CHAMP.
 function hasFigure(f) { return !!f && !isPending(f) && !refOnly(f) && /\d/.test(String((f.promo && f.promo.discount) || '')); }
-// "50% off" / "$40 off" exactly as the data states it (never turns a dollar amount into a percentage)
+// "50% off" / "40–50% off" exactly as the data states it (a range stays a range; a dollar amount never becomes a %)
 function figure(f) { return hasFigure(f) ? String(f.promo.discount).replace(/\s+/g, ' ').trim() : ''; }
-// How and when each CHAMP figure was confirmed (owner rule 3: every published figure carries its basis and date).
-// A firm with a number in promo.discount but no line here gets a build warning and a generic "on file" line.
+// How and when each CHAMP figure was checked (owner rule 3: every published figure carries its basis and date).
+// One line per firm, slug and text on the same line: tools/pc-build.mjs reads the first date of each line for the
+// ticker. A firm with a number in promo.discount but no line here gets a build warning and a generic "on file" line.
 var CHAMP_BASIS = {
-  'apex-trader': 'owner-confirmed at checkout on Oct 27, 2026; Apex\'s own pricing showed 90% coupon pricing on Nov 30, 2026',
+  'apex-trader': 'owner-confirmed at checkout on Oct 27, 2026',
   'lucid-trading': 'owner-confirmed at checkout on Nov 30, 2026, on Pro, Flex, Daily and Direct',
-  'alpha-futures': 'owner-confirmed at checkout on Oct 27, 2026',
-  'tradeify': 'tested at Tradeify\'s checkout on Nov 30, 2026: a 25K plan went from $219 to $153.30',
-  'take-profit': 'shown on Take Profit Trader\'s own site banner, opened through our link on Nov 30, 2026',
-  'vest-capital': 'applied by Vest\'s own page to code CHAMP on Nov 30, 2026: $1,000 became $950 and $2,000 became $1,900'
+  'alpha-futures': 'shown in Alpha\'s own checkout price quote on Dec 29, 2026: 50% off Standard, Advanced, Direct and OPS 003, 40% off Zero and OPS 002, and add-ons are never discounted',
+  'tradeify': 'shown in Tradeify\'s own checkout price preview, before sign-up, on Dec 29, 2026: Select 50K went from $174 to $121.80',
+  'take-profit': 'Take Profit Trader\'s own price list, loaded through our link on Dec 29, 2026: an Intraday 50K Test went from $150 to $90 a month',
+  'vest-capital': 'applied automatically by Vest\'s own checkout through our link on Dec 29, 2026: 10% off every evaluation, 5% off Instant'
 };
-// Firms with no confirmed figure: what we can honestly say instead (no amount, no deal wording)
+// The same basis in a few words, for cards, chips and table rows ("Owner checkout, Oct 27, 2026"): champVia() adds the
+// date from CHAMP_BASIS. compare.html (CONF_ON) and index.html (CHAMP_VIA) carry the same strings in their runtime
+// scripts; the build stops if they drift.
+var CHAMP_VIA = {
+  'apex-trader': 'owner checkout',
+  'lucid-trading': 'owner checkout',
+  'alpha-futures': 'Alpha checkout quote',
+  'tradeify': 'Tradeify checkout preview',
+  'take-profit': 'TPT price list via our link',
+  'vest-capital': 'Vest checkout via our link'
+};
+// Firms with no site-wide figure: what we can honestly say instead (no amount, no deal wording). The dated MFF and
+// Top One checkout observations live only on their promo-code pages and review promo sections (owner rule 3).
 var CHAMP_NONE = {
-  'top-one-futures': 'We couldn\'t confirm the amount it takes off without opening an account.',
-  'my-funded-futures': 'We haven\'t confirmed the amount it takes off.',
-  'fundednext': 'We haven\'t confirmed the amount at checkout. <a href="https://helpfutures.fundednext.com/en/articles/16927573-referral-codes-links-campaigns" target="_blank" rel="noopener">FundedNext\'s help center</a> tells partners that a partner code like CHAMP &ldquo;matches the best available official FundedNext discount.&rdquo;'
+  'top-one-futures': 'Top One\'s checkout shows the price with CHAMP before you open an account, so you can check the total before you pay. We don\'t publish a site-wide figure for it.',
+  'my-funded-futures': 'Through our link, MFF fills in CHAMP for you at checkout. We don\'t publish a site-wide figure for it, so check the total there before you pay.',
+  'fundednext': 'We haven\'t confirmed the amount at checkout. <a href="https://helpfutures.fundednext.com/en/articles/16927573-referral-codes-links-campaigns" target="_blank" rel="noopener">FundedNext\'s help center</a> tells partners that a partner code like CHAMP &ldquo;matches the best available official FundedNext discount,&rdquo; and <a href="https://helpfutures.fundednext.com/en/articles/15834431-what-is-fundednext-futures-flex-discount-offer" target="_blank" rel="noopener">its Flex offer article</a> (Dec 15, 2026) says the Flex offer price (47% for a new futures user\'s first purchase, 40% after) applies with &ldquo;either an official coupon or a partner coupon.&rdquo;'
 };
+// Firms whose link applies CHAMP by itself: Vest's Prop Terms §6B(i) (Dec 28, 2026) need a clear referral and
+// commission label next to every button that sends a reader there, before the click.
+var REF_NOTE = {
+  'vest-capital': 'Champ’s referral link: Vest applies code CHAMP automatically.'
+};
+/* Firms whose checkout fills in CHAMP itself when opened through our link (Dec 29, 2026 checks). */
+var AUTO_FILL = { 'vest-capital': true, 'my-funded-futures': true };
+function refNote(f) { return REF_NOTE[f.slug] || ''; }
 LIVE_CHECK_BASIS();
 function LIVE_CHECK_BASIS() {
   Object.keys(FIRMS).forEach(function (s) {
@@ -96,6 +117,14 @@ function LIVE_CHECK_BASIS() {
 function champBasis(f) { return CHAMP_BASIS[f.slug] || 'on file in our firm data'; }
 // Short date of the basis ("Oct 27, 2026"): the first date in the basis line
 function basisDate(f) { var m = champBasis(f).match(/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \d{1,2}, 20\d\d/); return m ? m[0] : ''; }
+// "owner checkout, Oct 27, 2026" / "TPT price list via our link, Dec 29, 2026" ('' without a figure)
+function champVia(f) {
+  if (!hasFigure(f)) return '';
+  var via = CHAMP_VIA[f.slug] || '', d = basisDate(f);
+  return via && d ? via + ', ' + d : via || d;
+}
+function cap1(s) { return String(s).charAt(0).toUpperCase() + String(s).slice(1); }
+function numWord(n) { return ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'][n] || String(n); }
 // Owner rule 6: one visible line near every block of firm CTAs (&nbsp;: the code never wraps alone)
 var COMMISSION = 'PropChamps earns a commission when you buy through our links or with code&nbsp;CHAMP.';
 function commissionLine() { return COMMISSION; }
@@ -110,7 +139,7 @@ const PLAN_COUNT = LIVE.reduce(function (s, f) { return s + (f.plansSummary || [
 const FUTURES = LIVE.filter(function (f) { return !isMulti(f); });
 const MULTI = LIVE.filter(isMulti);
 const PENDING = LIVE.filter(isPending);
-// Firms with a code but no confirmed CHAMP figure (MFF, Top One, FundedNext on Nov 30, 2026)
+// Firms with a code but no site-wide CHAMP figure (MFF, Top One, FundedNext on Dec 29, 2026)
 const NOFIG = LIVE.filter(function (f) { return !isPending(f) && !hasFigure(f); });
 const FIGS = LIVE.filter(hasFigure);
 // "My Funded Futures, Top One Futures and FundedNext" (names of firms with no confirmed figure)
@@ -168,9 +197,11 @@ const PROMO_MONTH = (function () {
 })();
 
 // When each firm's code + prices were last read on its own site, with a note when part of the
-// check was blocked. Firms not listed were read on DATA_DATE (Nov 30, 2026: every firm's site,
-// help center and terms loaded, so no firm has a note today).
-var FIRM_CHECKED = {};
+// check was blocked. Firms not listed were read on DATA_DATE (Dec 28-29, 2026 pass: every site loaded
+// except Apex's, which was in maintenance during our check).
+var FIRM_CHECKED = {
+  'apex-trader': { note: 'Apex\'s site was down for maintenance during our Dec 29, 2026 check, so its prices and fees here come from archived copies of its own site, Dec 26-29, 2026.' }
+};
 function firmChecked(slug) { var c = FIRM_CHECKED[slug] || {}; return { date: c.date || DATA_DATE, note: c.note || '' }; }
 // Firms read after the newest futures pass (Vest Capital, Nov 5) — named next to "data as of" dates.
 const LATER = LIVE.filter(function (f) { return firmChecked(f.slug).date > DATA_DATE; });
@@ -179,31 +210,32 @@ function laterNote() {
   return ' (' + LATER.map(function (f) { var d = firmChecked(f.slug).date; return esc(shortName(f)) + ': <time datetime="' + d + '">' + fmtDate(d) + '</time>'; }).join('; ') + ')';
 }
 
-// How each payoutTotal may be labelled. Only totals re-read on the firm's own site
-// are "firm-published" (all read Nov 30, 2026). FundedNext's figure covers all of its
-// programs (not futures-only). TPT's $60M+ is an older report we couldn't find on TPT's
-// own site at the Nov 30 check ("notfound"); Lucid's is under review (the figure on file
-// doesn't match Lucid's own "$700M+ earned by traders" claim) and is never displayed;
-// Vest Capital publishes no total at all ("none").
+// How each payoutTotal may be labelled. Only totals re-read on the firm's own site are "firm-published"
+// (all read Dec 29, 2026). FundedNext's figure covers all of its programs (not futures-only). Apex's site was in
+// maintenance during our Dec 29 check, so its counter was read on an archived copy of its homepage captured that
+// morning ("archived"). Take Profit Trader and Vest Capital publish no total ("none": TPT's own pages say only
+// "millions of dollars in payouts"). Lucid's total is under review and never displayed: the figure on file is out of
+// date, and Lucid's homepage claim ("claim", read Dec 29, 2026; $700M+ until mid-December) is "earned by traders",
+// not a payout total, so it isn't ranked next to the payout totals.
 var TOTAL_STATUS = {
-  'apex-trader': { kind: 'published', checked: '2026-11-30' },
-  'fundednext': { kind: 'published', checked: '2026-11-30', allPrograms: true },
-  'tradeify': { kind: 'published', checked: '2026-11-30' },
-  'my-funded-futures': { kind: 'published', checked: '2026-11-30' },
-  'alpha-futures': { kind: 'published', checked: '2026-11-30' },
-  'top-one-futures': { kind: 'published', checked: '2026-11-30' },
-  'take-profit': { kind: 'notfound', checked: '2026-11-30' },
-  'lucid-trading': { kind: 'review' },
-  'vest-capital': { kind: 'none', checked: '2026-11-30' }
+  'apex-trader': { kind: 'published', checked: '2026-12-29', archived: true },
+  'fundednext': { kind: 'published', checked: '2026-12-29', allPrograms: true },
+  'tradeify': { kind: 'published', checked: '2026-12-29' },
+  'my-funded-futures': { kind: 'published', checked: '2026-12-29' },
+  'alpha-futures': { kind: 'published', checked: '2026-12-29' },
+  'top-one-futures': { kind: 'published', checked: '2026-12-29' },
+  'take-profit': { kind: 'none', checked: '2026-12-29' },
+  'lucid-trading': { kind: 'review', claim: '$1B+ earned by traders', checked: '2026-12-29' },
+  'vest-capital': { kind: 'none', checked: '2026-12-29' }
 };
 function totalStatus(slug) { return TOTAL_STATUS[slug] || { kind: 'unconfirmed' }; }
 // payoutMedianTime is a PropChamps estimate, except where the firm states the time itself (each read on the
-// firm's own site or help center, Nov 30, 2026). Firms measure it differently: Apex from request to receipt,
-// Alpha, Tradeify and Vest from approval or claim to processed, Lucid to disbursement, Take Profit Trader to
+// firm's own site or help center in the Dec 28-29, 2026 pass). Firms measure it differently: Apex from request to
+// receipt, Alpha, Tradeify and Vest from approval or request to paid, Lucid to disbursement, Take Profit Trader to
 // processed, MFF its manual-review time (75%+ are auto-approved) and Top One its homepage average.
 var STATED_TIME = { 'apex-trader': 'Apex-stated', 'alpha-futures': 'Alpha-stated', 'tradeify': 'Tradeify-stated', 'fundednext': 'FundedNext-stated', 'vest-capital': 'Vest-stated', 'lucid-trading': 'Lucid-stated', 'take-profit': 'TPT-stated', 'my-funded-futures': 'MFF-stated, manual review', 'top-one-futures': 'Top One-stated average' };
-// Payout FAQ line for each multi-asset firm (Vest: Nov 30, 2026 read)
-var PAYOUT_NOTE = { 'vest-capital': 'Vest Capital, the one multi-asset firm we track (USDC perpetuals, not CME futures), lets you claim profit any time on every plan. Vest says claims are processed in 24 hours into your Vest Primary Account; you then withdraw USDC to a crypto wallet.' };
+// Payout FAQ line for each multi-asset firm (Vest: Dec 29, 2026 read; "Request Payout" since Dec 20, 2026)
+var PAYOUT_NOTE = { 'vest-capital': 'Vest Capital, the one multi-asset firm we track (USDC perpetuals, not CME futures), lets you request a payout any time on every plan, from an account with no open positions or orders ($1 minimum). Vest says payouts are usually paid within 24 hours into a Payout Balance inside your Vest Primary Account; you then withdraw USDC on Base or Arbitrum One to a crypto wallet, a second step with its own processing time.' };
 
 // ---------- shared, idempotent injection ----------
 function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
@@ -328,7 +360,7 @@ function smLogo(f) {
 function onDisk(list) { return list.filter(function (x) { return exists(x[0]); }); }
 
 // ---------- data helpers ----------
-var ACRONYM = { EOD: 1, DLL: 1, 'PRO+': 1, MFF: 1 };
+var ACRONYM = { EOD: 1, DLL: 1, 'PRO+': 1, MFF: 1, OPS: 1 };
 function prettyPlan(name) {
   return String(name).split(/(\s+)/).map(function (w) {
     if (/^\s+$/.test(w) || ACRONYM[w]) return w;
@@ -357,16 +389,26 @@ function splitByPlan(f) {
   });
   return order.map(function (n) { return n + '% ' + groups[n].join(', '); }).join(' · ');
 }
-// Percentage figure (0 when the figure is a dollar amount or there's none): only for sorting and "up to N%" maxima
-function discountPct(f) { if (!hasFigure(f)) return 0; var m = String(f.promo.discount).match(/(\d+)\s*%/); return m ? +m[1] : 0; }
+// Percentage range of a figure: "90% off" -> {lo:90, hi:90}; "40–50% off" -> {lo:40, hi:50}; null without one
+function pctRange(f) {
+  if (!hasFigure(f)) return null;
+  var d = String(f.promo.discount);
+  var m = d.match(/(\d+(?:\.\d+)?)\s*%?\s*(?:–|-|to)\s*(\d+(?:\.\d+)?)\s*%/) || d.match(/(\d+(?:\.\d+)?)\s*%/);
+  if (!m) return null;
+  var lo = +m[1], hi = m[2] ? +m[2] : lo;
+  return { lo: Math.min(lo, hi), hi: Math.max(lo, hi) };
+}
+// Largest percentage (0 when the figure is a dollar amount or there's none): only for sorting and "up to N%" maxima
+function discountPct(f) { var r = pctRange(f); return r ? r.hi : 0; }
 // Dollar figure ($40 off -> 40), 0 otherwise
-function discountUsd(f) { if (!hasFigure(f)) return 0; var m = String(f.promo.discount).match(/\$\s*(\d+(?:\.\d+)?)/); return m ? +m[1] : 0; }
-// "90% off" / "$40 off" / "Not confirmed" (never "Shown at checkout", which implied a discount)
-function discountLabel(f) { return hasFigure(f) ? figure(f) : 'Not confirmed'; }
-// "90%" or "$40" (the big number on cards), '' when there's no figure
-function figureBig(f) { var p = discountPct(f), u = discountUsd(f); return p ? p + '%' : u ? '$' + u : ''; }
-// Sort: percentages first (biggest first), then dollar figures, then firms with no figure
-function figureRank(f) { var p = discountPct(f); return p ? 1000 + p : discountUsd(f) ? 500 + discountUsd(f) / 1000 : 0; }
+function discountUsd(f) { if (!hasFigure(f) || pctRange(f)) return 0; var m = String(f.promo.discount).match(/\$\s*(\d+(?:\.\d+)?)/); return m ? +m[1] : 0; }
+// "90% off" / "40–50% off" / "Not published" (never "Shown at checkout", which implied a discount)
+function discountLabel(f) { return hasFigure(f) ? figure(f) : 'Not published'; }
+// "90%", "40–50%" or "$40" (the big number on cards), '' when there's no figure
+function figureBig(f) { var r = pctRange(f), u = discountUsd(f); return r ? (r.lo === r.hi ? r.hi + '%' : r.lo + '–' + r.hi + '%') : u ? '$' + u : ''; }
+// Sort: percentages first (biggest top figure first; a flat figure before a range with the same top), then dollar
+// figures, then firms with no figure
+function figureRank(f) { var r = pctRange(f), u = discountUsd(f); return r ? 1000 + r.hi + r.lo / 1000 : u ? 500 + u / 1000 : 0; }
 function isDaily(freq) { return /^daily\b/i.test(String(freq || '').trim()); }
 function dailyPlans() {
   var out = [];
@@ -394,68 +436,84 @@ var SITE = 'https://propchamps.net';
 function crumbs(name, url) { return { '@type': 'BreadcrumbList', 'itemListElement': [{ '@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': SITE + '/' }, { '@type': 'ListItem', 'position': 2, 'name': name, 'item': SITE + url }] }; }
 
 // ============================ /deals ============================
-// "90% OFF" / "$40 OFF" from offerLine; "Use Code CHAMP" -> CHAMP. Byte-identical to deals.html's parseOffer.
+// "90% OFF" / "UP TO 50% OFF" / "$40 OFF" from offerLine (an "UP TO" stays with its figure); "Use Code CHAMP" -> CHAMP.
+// Byte-identical to deals.html's parseOffer.
 function parseOffer(f) {
   var line = (f.offerLine || '').trim();
-  var m = line.match(/(\$?\d+%?|FREE)\s*OFF/i);
+  var m = line.match(/((?:UP TO\s+)?\$?\d+%?|FREE)\s*OFF/i);
   if (m) { return { big: m[1].toUpperCase() + ' OFF', rest: line.replace(m[0], '').replace(/^\s*[\(]|[\)]\s*$/g, '').trim() }; }
   if (/code\s+champ/i.test(line)) { return { big: 'CHAMP', rest: line.replace(/Use\s*Code\s*CHAMP/i, '').trim() }; }
   return { big: line || 'CHAMP', rest: '' };
 }
 // The search each firm's section answers (the phrasing autocomplete shows most).
 var DEAL_QUERY = { 'apex-trader': 'Apex Trader Funding coupon code', 'tradeify': 'Tradeify promo code', 'lucid-trading': 'Lucid Trading discount code', 'alpha-futures': 'Alpha Futures discount code', 'take-profit': 'Take Profit Trader promo code', 'top-one-futures': 'Top One Futures promo code', 'my-funded-futures': 'My Funded Futures promo code', 'fundednext': 'FundedNext Futures promo code', 'vest-capital': 'Vest Capital promo code' };
-// What a confirmed figure covers, after "Code CHAMP takes 90% off" (firms.js summaries, Nov 30, 2026)
-var TAKES_WHAT = { 'apex-trader': ' the evaluation', 'lucid-trading': ' every account', 'alpha-futures': '' };
-// Firm-specific copy, from data/firms.js (Nov 30, 2026 verification). No CHAMP amount here: dealSection
+// What a figure covers, after "Code CHAMP takes 90% off" (firms.js summaries, Dec 29, 2026). Alpha and Vest have
+// none: their basis line says which plans get which rate.
+var TAKES_WHAT = { 'apex-trader': ' the evaluation', 'lucid-trading': ' every account', 'tradeify': ' every plan', 'take-profit': ' every Test' };
+// Firm-specific copy, from data/firms.js (Dec 29, 2026 verification). No CHAMP amount here: dealSection
 // adds the code line from firms.js + CHAMP_BASIS / CHAMP_NONE, so a code change is one data edit. Owner rule:
 // no other firm's code, public promo or sale is named or recommended anywhere in this copy.
 var DEAL_COPY = {
   'apex-trader': {
-    body: 'Every Apex evaluation comes in two builds: <strong>Standard</strong> (lowest evaluation price, plus a one-time PA activation fee when you pass) or <strong>No-Activation-Fee</strong> (higher evaluation price, $0 activation). The evaluation is a <strong>one-time fee</strong> with no rebill, active for 30 days. Per Apex\'s help center, coupon codes don\'t cover resets or PA activation fees. Apex\'s site showed a $69 activation fee at every size on Nov 30, 2026, and Apex says discounted activation fees end with its promotion, so check the fee on the day you buy.',
+    body: 'Every Apex evaluation comes in two builds: <strong>Standard</strong> (lowest evaluation price, plus a one-time PA activation fee when you pass) or <strong>No-Activation-Fee</strong> (higher evaluation price, $0 activation). The evaluation is a <strong>one-time fee</strong> with no rebill, active for 30 days. Per Apex\'s help center, coupon codes don\'t cover resets or PA activation fees. From Dec 21 to 27, 2026 Apex charged a $79 activation fee on Intraday Trail and $99 on EOD Trail at every size. Apex runs frequent site-wide sales, and its evaluation prices and activation fees change with them (during its Dec 28-30, 2026 sale most EOD activation fees went up), so check both on the day you buy. The table shows Apex\'s between-sales list prices from Dec 26-27, 2026.',
     fix: 'CHAMP comes off the evaluation, not the PA activation fee. If you want $0 activation, pick the No-Activation-Fee build before you enter the code.'
   },
   'lucid-trading': {
-    body: 'Lucid runs four paths: <strong>Pro</strong>, <strong>Flex</strong>, <strong>Daily</strong> (priced by the options you pick) and <strong>Direct</strong> (straight to funded). Every Lucid account is a <strong>one-time fee</strong>, and activation is free on Pro, Flex and Daily. The daily loss limit is a choice at purchase: on is Lucid\'s default and the cheaper build. Resets aren\'t coupon-discounted. The table shows Lucid\'s list prices with the DLL on and the same prices at 50% off.',
+    body: 'Lucid runs four paths: <strong>Pro</strong>, <strong>Flex</strong>, <strong>Daily</strong> (priced by the options you pick) and <strong>Direct</strong> (straight to funded). Every Lucid account is a <strong>one-time fee</strong>, and activation is free on Pro, Flex and Daily. The daily loss limit is a choice at purchase: on is Lucid\'s default and the cheaper build. Lucid raised its Pro, Flex and Daily prices on Dec 15-16, 2026. Resets aren\'t coupon-discounted. The table shows Lucid\'s list prices with the DLL on (Dec 29, 2026) and the same prices at 50% off, which is our arithmetic, so check the total at checkout.',
     fix: 'Daily\'s price changes with the drawdown, DLL and consistency options you pick, so re-check the total after changing them.'
   },
   'alpha-futures': {
-    body: 'Zero, Standard and Advanced bill <strong>monthly</strong> until you pass; Direct is a <strong>one-time</strong> payment that goes straight to funded. Activation is <strong>$0 on every plan</strong>. Zero 50K now lists at $169 a month (it was $139), with a $149 evaluation reset, and Standard has an optional add-on (+$70 / +$90 / +$110) that removes the qualified consistency rule.',
-    fix: 'We haven\'t confirmed whether the 40% also applies to monthly renewals or to the Standard add-on, so check both lines at checkout.'
+    body: 'Zero, Standard and Advanced bill <strong>monthly</strong> until you pass; Direct and the limited <strong>OPS 003 Static</strong> and <strong>OPS 002 Alpha Daily</strong> releases are <strong>one-time</strong> payments. Activation is <strong>$0 on every plan</strong>. Standard went up to $149 / $249 / $349 a month on Dec 18-19, 2026, so a 50K Standard now lists below a 50K Zero ($169). Zero has an optional add-on that removes its Daily Loss Guard, and Standard one that removes the qualified consistency rule. The table shows Alpha\'s list prices and its own checkout quote with CHAMP for the first charge (Dec 29, 2026).',
+    fix: 'Add-ons are never discounted, and we haven\'t confirmed whether CHAMP also applies to monthly renewals or resets, so check each line at checkout.'
   },
   'tradeify': {
-    body: 'Tradeify sells Growth, Select and Lightning as <strong>one-time payments</strong> with <strong>no activation fee</strong> on any plan, plus a permanent Select 300K tier. Select now offers a 30% consistency option next to the default 40% and the 50% add-on. Tradeify\'s help center says promo codes don\'t apply to resets, and traders it moves to Elite-Only Mode get no discounts.',
-    fix: 'Make sure the cart shows the plan and consistency option you want before you enter CHAMP.'
+    body: 'Tradeify sells four paths as <strong>one-time payments</strong> with <strong>no activation fee</strong>: the <strong>Growth Gauntlet</strong> (launched Dec 20, 2026 in place of the Growth evaluation: 10K-150K, a payout every 3 days and at most 5 payouts), <strong>Select</strong> (a 30%, 40% or 50% consistency build, then a Daily or Flex funded path, plus a permanent 300K tier), <strong>Lightning</strong> (straight to funded) and <strong>Miami Plan V3</strong> (10K-50K, micros only, with the target, split and DLL chosen at purchase). Tradeify\'s help center says promo codes don\'t apply to resets, and traders it moves to Elite-Only Mode get no discounts.',
+    fix: 'Make sure the cart shows the plan and consistency build you want before you enter CHAMP.'
   },
   'take-profit': {
     body: 'Since Nov 23, 2026 Take Profit Trader sells three plans, each in 25K, 50K and 150K: <strong>Intraday</strong> (the cheapest, intraday trailing drawdown at every stage), <strong>Classic</strong> (end-of-day in the Test, intraday in PRO) and <strong>EOD</strong> (end-of-day at every stage plus a daily loss limit). You buy the Test, which bills <strong>monthly</strong> until you pass, then pay a one-time <strong>$130 PRO activation fee</strong>. Intraday and Classic have no daily loss limit; EOD has a $500 / $1,000 / $2,500 limit.',
-    fix: 'We haven\'t confirmed whether the $40 repeats on monthly renewals or touches the $130 PRO activation, which is charged later, when you pass.'
+    fix: 'TPT\'s site banner can show a flat dollar figure that doesn\'t match its own price list, so go by the total at checkout. We haven\'t confirmed whether the 40% repeats on monthly renewals or touches the $130 PRO activation, which is charged later, when you pass.'
   },
   'top-one-futures': {
-    body: 'Top One sells four paths. <strong>Elite Access</strong> is a $39 one-time evaluation at every size, followed by a $139 / $189 / $259 / $359 activation fee after you pass. <strong>Elite Daily</strong> pays daily; on Nov 30, 2026 Top One\'s site sold it as a one-time fee while its help center still described monthly billing, so check the billing line at checkout. <strong>Instant Sim Funded</strong> and <strong>Ignite</strong> skip the evaluation for a one-time fee.',
-    fix: 'Elite Access is priced in two steps ($39 now, activation after you pass), so check which line the code applies to before you pay.'
+    body: 'Top One sells five paths. <strong>Elite Access</strong> is a one-time evaluation that Top One\'s help center and homepage list at $39 at every size, followed by a $139 / $189 / $259 / $359 activation fee after you pass; on Dec 29, 2026 its checkout showed $139 / $189 / $259 / $359 for the evaluation before any code was entered, so check the total. <strong>Elite Daily</strong> pays daily; on Dec 29, 2026 Top One\'s checkout sold it as a one-time fee by default while its help center still described monthly billing. <strong>Instant Sim Funded</strong>, <strong>Ignite</strong> and the limited <strong>LaunchPad X-ZERO</strong> skip the evaluation for a one-time fee.',
+    fix: 'Elite Access is priced in two steps (the evaluation now, activation after you pass), so check which line the code applies to before you pay.'
   },
   'my-funded-futures': {
-    body: 'Every MFF plan is a <strong>one-time purchase</strong> with <strong>no activation fee</strong>: Rapid, Rapid EOD, Pro, Builder and Signature (formerly Studio). Rapid, Rapid EOD and Pro have no daily loss limit by default, and Builder has a soft daily pause. Pro was redesigned on Nov 23, 2026, with one sim-funded Pro per size.',
-    fix: 'Check that the cart shows the plan and size you picked before you enter CHAMP.'
+    body: 'Every MFF plan is a <strong>one-time purchase</strong> with <strong>no activation fee</strong>: Rapid, Rapid EOD, Pro, Builder and Signature (formerly Studio). Rapid, Rapid EOD and Pro have no daily loss limit by default; since December 2026 Rapid and Rapid EOD also come in a lower-priced version with a daily loss limit, and Builder has a soft daily pause. Signature is sold on Hyperprop or, for a platform fee, on Tradovate. Since Dec 23, 2026 MFF\'s Blue Row Desk invites sim-funded traders at their 10th payout; after that, every sim-funded account closes and only Eval to Live plans can be bought.',
+    fix: 'Check that the cart shows the plan, size and platform you picked before you pay.'
   },
   'fundednext': {
-    body: 'FundedNext Futures charges a <strong>one-time fee</strong> with <strong>no activation fee</strong> on Flex, Rapid and Direct; Legacy is no longer sold. Its offer prices apply to first purchases only (Flex: your first 2; Rapid and Direct: your first), so later purchases cost more. The table shows the offer, later and list prices from its help center (Nov 24-25, 2026).',
-    fix: 'Offer prices depend on whether it\'s your first purchase, so compare the checkout total with the table above.'
+    body: 'FundedNext Futures charges a <strong>one-time fee</strong> with <strong>no activation fee</strong> on Flex, Rapid and Direct; Legacy is no longer listed for sale. Its offer prices apply to a new futures user\'s first purchase (its Flex offer article says first purchase, while its price table still says the first 2), so later purchases cost more. Direct was repriced on Dec 18, 2026. The table shows the offer, later and list prices from its help center (articles dated Dec 15-18, 2026).',
+    fix: 'Offer prices depend on whether it\'s your first futures purchase, so compare the checkout total with the table above.'
   },
-  // Facts only from the Nov 30, 2026 Vest read. Keep every disclosure: not futures, simulated, US and UK
+  // Facts only from the Dec 29, 2026 Vest read. Keep every disclosure: not futures, simulated, US and UK
   // eligibility unconfirmed, the two operators, USDC-only payouts, refund terms.
   'vest-capital': {
-    body: 'Vest Capital is <strong>multi-asset, not a futures firm</strong>: every market is a USDC-settled perpetual contract on Vest\'s own venue, including ES and NQ perps that track the index futures. Since Nov 23, 2026 it sells <strong>Instant</strong> accounts ($500 to $100K, no evaluation) and a <strong>1-Step</strong> evaluation (prebuilt $5K-$50K cards or a custom build from $1K to $100K); the 2-Step was withdrawn. Every product is a one-time fee with no activation fee. Vest\'s Prop Trading Terms say every account, Instant included, is <strong>simulated</strong>, and payouts are compensation from Vest\'s own funds. Profit claims can be made any time, and Vest says they are processed in 24 hours into your Vest Primary Account; you then withdraw USDC to a crypto wallet, and no fiat payout is documented. <strong>US and UK eligibility is unconfirmed</strong>: the Prop Terms don\'t list either as prohibited, but the Exchange Terms bar both, and Vest\'s site geo-blocks the Primary Account for US IP addresses. The prop program is run by Vest Labs Inc., a Delaware corporation; the exchange and the Primary Account are run by Vest Exchange Inc., a Panama company. Refunds are possible only within 3 days of purchase, only if you haven\'t placed a trade and only for card, Apple Pay or Google Pay purchases.',
-    fix: 'Vest\'s custom 1-Step builder prices every combination separately, so check the total for the exact options you picked.'
+    body: 'Vest Capital is <strong>multi-asset, not a futures firm</strong>: every market is a USDC-settled perpetual contract on Vest\'s own venue, including SP500-PERP and NAS100-PERP, which track the S&amp;P 500 and the Nasdaq 100. Since Nov 23, 2026 it sells <strong>Instant</strong> accounts ($500 to $100K, no evaluation) and a <strong>1-Step</strong> evaluation (prebuilt $5K-$50K cards or a custom build from $1K to $100K); the 2-Step was withdrawn. Every product is a one-time fee with no activation fee. Vest\'s Prop Trading Terms (updated Dec 28, 2026) say every account, Instant included, is <strong>simulated</strong>, and payouts are compensation from Vest\'s own funds. You can request a payout any time from an account with no open positions; Vest says payouts are usually paid within 24 hours into a Payout Balance inside your Vest Primary Account, which you then withdraw as USDC on Base or Arbitrum One to a crypto wallet, and no fiat payout is documented. <strong>US and UK eligibility is unconfirmed</strong>: the Prop Terms don\'t list either as prohibited, but Vest\'s Exchange Terms bar US and UK persons from the site where the Payout Balance sits, and Vest hasn\'t confirmed eligibility in writing. The prop program is run by Vest Labs Inc., a Delaware corporation; the exchange and the Primary Account are run by Vest Exchange Inc., a Panama company. Refunds are possible only within 3 days of purchase and only if you haven\'t placed a trade (crypto and Vest-balance purchases are final).',
+    fix: 'Vest calls the 10% evaluation rate a limited-time offer with no end date, and its custom 1-Step builder prices every combination separately, so check the total for the exact options you picked.'
   }
 };
-function priceLabel(f, l) {
-  if (/w\/\s*CHAMP|with CHAMP/i.test(l)) return 'With CHAMP (' + discountLabel(f) + ')';
+// The CHAMP rate a price row carries: "(5% off)" in its label or "40% off at checkout: …" at the start of its value
+// (Vest and Alpha price plans at different rates), else the firm's figure
+function rowPct(f, l, v) {
+  var m = String(l).match(/\((\d+(?:\.\d+)?%\s*off)\)/i) || String(v).match(/^(\d+(?:\.\d+)?%\s*off)\b/i);
+  return m ? m[1].replace(/\s+/g, ' ') : discountLabel(f);
+}
+function priceLabel(f, l, v) {
+  if (/w\/\s*CHAMP|with CHAMP/i.test(l)) return 'With CHAMP (' + rowPct(f, l, v) + ')';
   if (/no-activation/i.test(l)) return 'No-Activation-Fee build (list)';
+  if (/tradovate/i.test(l)) return (/^eval/i.test(l) ? 'Evaluation on Tradovate' : 'On Tradovate') + ' (list)';
+  if (/^dll version/i.test(l)) return 'With a daily loss limit (list)';
+  if (/^checkout before a code$/i.test(l)) return 'Checkout before a code';
   if (/^price range$/i.test(l)) return 'Custom builder range';
   if (/default build/i.test(l)) return 'Default build (list)';
-  // Top One's Elite Daily: its site and help center disagree on monthly vs one-time billing (Nov 30, 2026)
+  // Tradeify Select's consistency builds: "One-Time Payment, 30% option (list)"
+  var opt = String(l).match(/,\s*(\d+% (?:option|add-on))/i);
+  if (opt) return 'One-time, ' + opt[1] + ' (list)';
+  // Top One: Elite Daily's site and help center disagree on monthly vs one-time billing, and Elite Access's $39 is
+  // its help center's and homepage's figure, not its checkout's (Dec 29, 2026)
   if (f.slug === 'top-one-futures' && /monthly/i.test(l)) return 'List price';
+  if (f.slug === 'top-one-futures' && /^evaluation fee$/i.test(l)) return 'Evaluation (help center)';
   if (/monthly/i.test(l)) return 'Monthly (list)';
   if (/^eval(uation)?\s+(price|fee)/i.test(l)) return 'Evaluation (list)';
   if (/one-time fee/i.test(l)) return 'One-time (offer price)';
@@ -467,11 +525,14 @@ function priceRows(f) {
   var rows = [];
   (f.plansDetailed || []).forEach(function (p) {
     var sizes = ((p.rules || []).find(function (r) { return /^account sizes$/i.test(r[0]); }) || [])[1] || '';
-    // list prices first, the with-CHAMP row after; "CHAMP Price Basis" is an explanation, not a price
-    var pr = (p.rules || []).filter(function (r) { return /price|payment|one-time fee|evaluation fee/i.test(r[0]) && !/reset|activation fee|basis/i.test(r[0]); });
+    // list prices first, the with-CHAMP rows after; "CHAMP Price Basis" is an explanation and "Prices Dated" a date,
+    // not prices
+    var pr = (p.rules || []).filter(function (r) { return /price|payment|one-time fee|evaluation fee|with champ|w\/\s*champ|^checkout before a code$|^dll version/i.test(r[0]) && !/reset|activation fee|basis|dated/i.test(r[0]); });
     pr = pr.filter(function (r) { return !/champ/i.test(r[0]); }).concat(pr.filter(function (r) { return /champ/i.test(r[0]); }));
     pr.forEach(function (r, i) {
-      rows.push({ plan: i === 0 ? prettyPlan(p.name) : '', sizes: i === 0 ? sizes : '', label: priceLabel(f, r[0]), value: String(r[1]).replace(/\s*·\s*site shows .*$/i, '') });
+      var v = String(r[1]).replace(/\s*·\s*site shows .*$/i, '');
+      if (/champ/i.test(r[0])) v = v.replace(/^\d+(?:\.\d+)?%\s*off at checkout:\s*/i, '');
+      rows.push({ plan: i === 0 ? prettyPlan(p.name) : '', sizes: i === 0 ? sizes : '', label: priceLabel(f, r[0], r[1]), value: v });
     });
   });
   if (!rows.length) { // a firm with no price rows in plansDetailed: monthly list prices in plansSummary's Activation Fee field
@@ -487,7 +548,7 @@ function champLine(f) {
   var code = esc(promoCode(f)), name = esc(shortName(f));
   if (isPending(f)) return 'We don\'t have a PropChamps code at ' + name + ' yet, so the prices below are its list prices. ';
   if (hasFigure(f)) return '<strong>Code ' + code + ' takes ' + esc(figure(f)) + (TAKES_WHAT[f.slug] || '') + '</strong> (' + esc(champBasis(f)) + '). ';
-  return '<strong>Use code ' + code + ' at checkout.</strong> ' + (CHAMP_NONE[f.slug] || 'We haven\'t confirmed the amount it takes off.') + ' ';
+  return '<strong>Use code ' + code + ' at checkout.</strong> ' + (CHAMP_NONE[f.slug] || 'We don\'t publish a figure for it, so check the total at checkout.') + ' ';
 }
 // Affiliate CTA: deal wording only where a figure is confirmed (owner rule 3); "Visit <firm>" otherwise
 function goLabel(f) { return hasFigure(f) ? 'Open ' + esc(shortName(f)) + ' with ' + esc(promoCode(f)) : 'Visit ' + esc(shortName(f)); }
@@ -507,6 +568,8 @@ function dealSection(f) {
   var codeCell = pending ? 'None yet' : '<button type="button" class="fd-code js-copy-champ"' + codeAttr(f) + ' aria-label="Copy code ' + escAttr(code) + '">' + esc(code) + '</button>';
   var fix = pending
     ? '<div class="fd-fix"><strong>No code yet.</strong> We don\'t have a PropChamps code at ' + name + ', and we haven\'t tested the codes other sites post for it, so pay the price shown at checkout and compare it with the table above. ' + copy.fix + ' Questions? Email <a href="mailto:hello@propchamps.net">hello@propchamps.net</a>.</div>'
+    : AUTO_FILL[f.slug]
+    ? '<div class="fd-fix"><strong>Code not working?</strong> Open ' + name + ' through our link: it fills in ' + esc(code) + ' for you. If the code box is empty, type ' + esc(code) + ' in capitals with no spaces, then check the total before you pay. ' + copy.fix + ' Still stuck? Email <a href="mailto:hello@propchamps.net">hello@propchamps.net</a> and we\'ll re-check it.</div>'
     : '<div class="fd-fix"><strong>Code not working?</strong> Open ' + name + ' through our link so the referral is attached, then type ' + esc(code) + ' in capitals with no spaces in the code box and check the total before you pay. ' + copy.fix + ' Still stuck? Email <a href="mailto:hello@propchamps.net">hello@propchamps.net</a> and we\'ll re-check it.</div>';
   var go = pending
     ? '<a class="fd-go" href="' + escAttr(f.affiliateUrl || firmUrl(f.slug)) + '" target="_blank" rel="noopener">Visit ' + name + ' <span aria-hidden="true">→</span></a>'
@@ -526,7 +589,8 @@ function dealSection(f) {
     '<div class="fd-links">' + go +
       (promo ? '<a class="fd-link" href="' + promo.url + '">' + esc(promo.label) + ' →</a>' : '') +
       '<a class="fd-link" href="' + firmUrl(f.slug) + '">' + esc(f.name) + ' review →</a></div>' +
-    (pending ? '' : '<p class="fd-disc">' + COMMISSION + '</p>') +
+    // a firm whose terms need a referral label (Vest) gets it in the same line, right under its button
+    (pending ? '' : '<p class="fd-disc">' + (refNote(f) ? '<span class="fd-ref">' + esc(refNote(f)) + '</span> ' : '') + COMMISSION + '</p>') +
     '</section>';
 }
 // One deal card. Byte-identical to the deals.html JS renderer (it re-renders the grid).
@@ -535,7 +599,7 @@ function dealCard(f) {
   var code = f.promo && f.promo.code || 'CHAMP';
   // no confirmed figure: the big line is the code itself, never a deal
   var offer = pending ? { big: 'List price', rest: '' } : fig ? parseOffer(f) : { big: code, rest: '' };
-  var when = fig ? basisDate(f) : '';
+  var when = fig ? cap1(champVia(f)) : '';
   var tags = (f.tags || f.filters || []).slice(0, 3).map(function (t) { return '<span class="deal-card-tag">' + t.replace(/-/g, ' ') + '</span>'; }).join('');
   var chip = pending ? '<span class="deal-code-chip deal-code-none">NO CODE YET</span>'
     : '<span class="deal-code-chip js-copy-champ"' + (code !== 'CHAMP' ? ' data-code="' + code + '"' : '') + '>' + code + ' · COPY</span>';
@@ -544,7 +608,7 @@ function dealCard(f) {
     '<div><div class="deal-card-firm">' + f.name + '</div><div class="deal-card-tagline">' + (f.tagline || f.type || '') + '</div></div></div>' +
     // "% OFF"/"$ OFF" offers render gold, exactly like the page JS (/OFF$/i)
     '<div class="deal-card-offer"><span class="accent' + (/OFF$/i.test(offer.big) ? ' gold' : '') + '">' + offer.big + '</span>' +
-      (pending ? '' : '<small class="deal-card-ref">' + (fig ? (when ? 'Confirmed ' + when : 'With code ' + code) : 'Code only · amount not confirmed') + '</small>') + '</div>' +
+      (pending ? '' : '<small class="deal-card-ref">' + (fig ? (when || 'With code ' + code) : 'Code only · total shows at checkout') + '</small>') + '</div>' +
     (offer.rest || f.offerSub ? '<div class="deal-card-offersub">' + (offer.rest || f.offerSub || '') + '</div>' : '') +
     (tags ? '<div class="deal-card-tags">' + tags + '</div>' : '') +
     '<div class="deal-card-foot">' + chip +
@@ -554,10 +618,22 @@ function dealCard(f) {
 // FAQ on /deals (visible + FAQPage, same text)
 function dealsFaq() {
   var figs = LIVE.filter(hasFigure).sort(function (a, b) { return figureRank(b) - figureRank(a); });
+  var has = function (slug) { return NOFIG.some(function (f) { return f.slug === slug; }); };
   var items = [];
-  if (figs.length) items.push({ q: 'Which firms have a confirmed CHAMP discount?', a: 'As of ' + fmtDate(DATA_DATE) + ': ' + figs.map(function (f) { return esc(f.name) + (isMulti(f) ? ' (multi-asset, not futures)' : '') + ', ' + esc(figure(f)) + (TAKES_WHAT[f.slug] || '') + (basisDate(f) ? ' (confirmed ' + basisDate(f) + ')' : ''); }).join('; ') + '. Each firm\'s section above says how its figure was confirmed.' + (NOFIG.length ? ' At ' + noFigNames() + ' we haven\'t confirmed a figure, so we show the code without one.' : '') });
-  items.push({ q: 'Does code CHAMP cover resets and activation fees?', a: 'Not at every firm. Per Apex\'s help center, its coupon codes don\'t cover resets or PA activation fees. Lucid\'s resets aren\'t coupon-discounted, and Tradeify\'s help center says promo codes don\'t apply to resets. At Take Profit Trader we haven\'t confirmed whether CHAMP touches the $130 PRO activation fee. Alpha, MFF, Tradeify, FundedNext and Vest Capital charge no activation fee, and Lucid charges none on Pro, Flex and Daily.' });
-  if (NOFIG.length) items.push({ q: 'Why don\'t some firms show a figure?', a: 'We publish what CHAMP takes off only after it has been seen at checkout or on the firm\'s own page, and we date it. At ' + noFigNames() + ' we haven\'t confirmed it yet, so we list the code without a number: enter CHAMP at checkout and the total shows there.' + (NOFIG.some(function (f) { return f.slug === 'fundednext'; }) ? ' For FundedNext, its help center tells partners that a partner code like CHAMP &ldquo;matches the best available official FundedNext discount.&rdquo;' : '') });
+  if (figs.length) items.push({ q: 'Which firms have a published CHAMP discount?', a: 'As of ' + fmtDate(DATA_DATE) + ': ' + figs.map(function (f) { return esc(f.name) + (isMulti(f) ? ' (multi-asset, not futures)' : '') + ', ' + esc(figure(f)) + (TAKES_WHAT[f.slug] || '') + (champVia(f) ? ' (' + esc(champVia(f)) + ')' : ''); }).join('; ') + '. Each firm\'s section above says how and when its figure was checked.' + (NOFIG.length ? ' At ' + noFigNames() + ' we don\'t publish a figure, so we show the code without one.' : '') });
+  items.push({ q: 'Does code CHAMP cover resets and activation fees?', a: 'Not at every firm. Per Apex\'s help center, its coupon codes don\'t cover resets or PA activation fees. Lucid\'s resets aren\'t coupon-discounted, and Tradeify\'s help center says promo codes don\'t apply to resets. Alpha never discounts add-ons, and we haven\'t confirmed whether CHAMP covers its resets or monthly renewals. At Take Profit Trader we haven\'t confirmed whether CHAMP touches the $130 PRO activation fee. Alpha, MFF, Tradeify, FundedNext and Vest Capital charge no activation fee, and Lucid charges none on Pro, Flex and Daily.' });
+  if (NOFIG.length) {
+    var seen = NOFIG.filter(function (f) { return f.slug === 'my-funded-futures' || f.slug === 'top-one-futures'; });
+    var seenLinks = seen.map(function (f) { var l = promoLink(f); return l ? '<a href="' + l.url + '">' + esc(shortName(f)) + '</a>' : esc(shortName(f)); });
+    items.push({ q: 'Why don\'t some firms show a figure?', a: 'We publish a CHAMP figure only once we\'ve seen it at checkout, in the firm\'s own checkout preview or in its own price list, and we date it. At ' + noFigNames() + ' we don\'t publish one, so we list the code without a number: enter CHAMP at checkout and the total shows there before you pay.' +
+      // per firm: what its own checkout showed for CHAMP on our last check (no figure, no code names)
+      (seen.length ? seen.map(function (f) {
+        return f.slug === 'top-one-futures'
+          ? ' At ' + esc(shortName(f)) + ', its checkout preview priced CHAMP the same as Top One\'s own holiday sale (through Dec 31, 2026) on Dec 29, 2026; some of its other promotions previewed lower prices on some plans.'
+          : ' At ' + esc(shortName(f)) + ', CHAMP priced the same as MFF\'s own public offers on our last check (Dec 29, 2026), and those change often.';
+      }).join('') + ' The ' + joinList(seenLinks) + ' promo-code page' + (seen.length === 1 ? ' gives' : 's give') + ' the dated details.' : '') +
+      (has('fundednext') ? ' For FundedNext, its help center tells partners that a partner code like CHAMP &ldquo;matches the best available official FundedNext discount.&rdquo;' : '') });
+  }
   items.push({ q: 'Does PropChamps earn money from code CHAMP?', a: 'Yes. ' + COMMISSION + ' CHAMP is The Trading Champ\'s code. The commission never changes our rankings; <a href="/methodology#disclosure">how we make money</a> explains the arrangement.' });
   return items;
 }
@@ -587,8 +663,8 @@ function buildDeals() {
   }).join('') + '</nav>';
   html = injectInner(html, 'dealsByFirm', jump + order.map(dealSection).join(''));
   html = injectInner(html, 'dealsByFirmH2', 'Code CHAMP at each firm.');
-  html = injectInner(html, 'dealsByFirmRef', NOFIG.length ? ' (none is confirmed yet at ' + noFigNames() + ')' : '');
-  html = injectInner(html, 'dealsByFirmOrder', 'Largest confirmed figure first' + (NOFIG.length ? ' · code-only firms last' : ''));
+  html = injectInner(html, 'dealsByFirmRef', NOFIG.length ? ' (we don\'t publish one for ' + noFigNames() + ')' : '');
+  html = injectInner(html, 'dealsByFirmOrder', 'Largest figure first' + (NOFIG.length ? ' · code-only firms last' : ''));
   html = injectInner(html, 'dealsAllJump', 'All codes at a glance');
   html = injectInner(html, 'dealsAllEyebrow', 'All codes at a glance');
   var coded = LIVE.filter(function (f) { return !isPending(f); });
@@ -599,7 +675,9 @@ function buildDeals() {
   html = injectInner(html, 'dealsShown', String(LIVE.length));
   html = injectInner(html, 'dealsChecked', fmtDate(DATA_DATE).replace(/, \d{4}$/, ''));
 
-  // Featured Apex card points, from the Apex plan data
+  // Featured Apex card points, from the Apex plan data. Apex's PA activation fee differs by evaluation type
+  // ($79 Intraday / $99 EOD at every size from Dec 21 to 27, 2026) and changes with its sales, so each type's fee is
+  // read from its own row.
   var apex = FIRMS['apex-trader'];
   if (apex) {
     var pd = function (name) { return (apex.plansDetailed || []).find(function (p) { return new RegExp(name, 'i').test(p.name); }); };
@@ -607,11 +685,16 @@ function buildDeals() {
     var at = function (s, i) { return String(s).split(/\s*\/\s*/)[i] || ''; };
     var intra = pd('intraday'), eod = pd('eod');
     var sizes = get(intra, /^account sizes$/i).split(/\s*\/\s*/); var i50 = sizes.indexOf('50K');
+    var dated = (get(intra, /^prices dated$/i).match(/[A-Z][a-z]{2} \d{1,2}(?:-\d{1,2})?, 20\d\d/) || [])[0] || '';
+    var tvo = at(get(intra, /^eval price on tradovate/i), i50);
     var pts = [];
-    if (i50 > -1) pts.push('50K list price: ' + at(get(intra, /^eval price/i), i50) + ' Intraday Trail or ' + at(get(eod, /^eval price/i), i50) + ' EOD Trail (Standard builds); ' + at(get(intra, /no-activation/i), i50) + ' / ' + at(get(eod, /no-activation/i), i50) + ' for the No-Activation-Fee builds.' + (hasFigure(apex) ? ' CHAMP takes ' + figure(apex) + ' the evaluation at checkout.' : ''));
+    if (i50 > -1) pts.push('50K list price' + (dated ? ' between Apex\'s sales (' + dated + ')' : '') + ': ' + at(get(intra, /^eval price/i), i50) + ' Intraday Trail' + (tvo && tvo !== at(get(intra, /^eval price/i), i50) ? ' (' + tvo + ' on Tradovate)' : '') + ' or ' + at(get(eod, /^eval price/i), i50) + ' EOD Trail (Standard builds); ' + at(get(intra, /no-activation/i), i50) + ' / ' + at(get(eod, /no-activation/i), i50) + ' for the No-Activation-Fee builds.' + (hasFigure(apex) ? ' CHAMP takes ' + figure(apex) + ' the evaluation at checkout.' : ''));
     if (apex.rules && apex.rules[1]) pts.push(apex.rules[1].replace(/,\s*/g, ', ') + '.');
-    var act = get(intra, /^pa activation fee/i).match(/^\$\d+[^(]*\(([^;)]*)/);
-    if (act) pts.push('Standard builds add a one-time PA activation fee when you pass: ' + get(intra, /^pa activation fee/i).split(/\s+one-time/)[0] + ' at every size (' + act[1].trim() + '). Coupon codes don\'t cover it.');
+    // "$79 one-time at every size from Dec 21 to 27, 2026; …during its sale"
+    var feeOf = function (p) { var m = get(p, /^pa activation fee/i).match(/^(\$\d[\d,]*) one-time at every size from ([A-Z][a-z]{2} \d{1,2} to \d{1,2}, 20\d\d)/); return m ? { fee: m[1], when: m[2] } : null; };
+    var fi = feeOf(intra), fe = feeOf(eod);
+    if (fi && fe) pts.push('Standard builds add a one-time PA activation fee when you pass: ' + (fi.fee === fe.fee ? fi.fee + ' on both types' : fi.fee + ' on Intraday Trail and ' + fe.fee + ' on EOD Trail') + ' at every size from ' + fi.when + (fe.when !== fi.when ? ' (EOD: ' + fe.when + ')' : '') + '. The fee changes with Apex\'s sale calendar, and coupon codes don\'t cover it.');
+    else console.warn('  ! Apex PA activation fee rows aren\'t in the "$N one-time at every size from <Mon> <d> to <d>, <yyyy>" form; featured fee point skipped');
     if (i50 > -1) pts.push('Daily loss limit on 50K: ' + at(get(eod, /^daily loss limit$/i), i50) + ' on EOD Trail and ' + get(intra, /^daily loss limit$/i).toLowerCase() + ' on Intraday Trail during the evaluation; funded PAs on both use a tiered, soft limit.');
     pts.push('Funded: ' + (get(eod, /^payout split$/i).split(/\s*[—(]/)[0].trim() || '100%') + ' payouts ' + get(eod, /^payout frequency$/i).replace(/^after/i, 'after') + '.');
     html = injectInner(html, 'dealsFeatured', pts.map(function (t) { return '<li class="featured-point">' + esc(t) + '</li>'; }).join(''));
@@ -637,7 +720,7 @@ function buildDeals() {
 }
 
 // ============================ /payouts ============================
-// "Read on its site Nov 30, 2026" for a payout-total status
+// "Read on its site Dec 29, 2026" for a payout-total status
 function totalRead(st) { return st.checked ? fmtDate(st.checked) : ''; }
 function buildPayouts() {
   var file = path.join(ROOT, 'payouts.html'); var before = read('payouts.html'); var html = before;
@@ -665,8 +748,8 @@ function buildPayouts() {
   var statedFut = stated.filter(function (f) { return !isMulti(f) && f._t < 9999 && !/average/i.test(STATED_TIME[f.slug]); });
   var fastest = statedFut.reduce(function (min, f) { return !min || f._t < min._t ? f : min; }, null);
   var stats = [
-    ['Biggest published total', esc(top.payoutTotal), esc(top.name) + ' · of the ' + LIVE.length + ' firms we track · read ' + esc(fmtDate(totalStatus(top.slug).checked).replace(/, \d{4}$/, '')), true],
-    ['Futures plans with daily payouts', dailyFut.length + '<small> of ' + futPlans + '</small>', 'Across ' + Object.keys(dailyFirms).length + ' of ' + FUTURES.length + ' futures firms' + (multiDaily.length ? ' · ' + esc(multiDaily.map(shortName).join(', ')) + ': claims any time' : ''), false],
+    ['Biggest published total', esc(top.payoutTotal), esc(top.name) + ' · of the ' + LIVE.length + ' firms we track · read ' + esc(fmtDate(totalStatus(top.slug).checked).replace(/, \d{4}$/, '')) + (totalStatus(top.slug).archived ? ' on an archived copy' : ''), true],
+    ['Futures plans with daily payouts', dailyFut.length + '<small> of ' + futPlans + '</small>', 'Across ' + Object.keys(dailyFirms).length + ' of ' + FUTURES.length + ' futures firms' + (multiDaily.length ? ' · ' + esc(multiDaily.map(shortName).join(', ')) + ': payouts any time' : ''), false],
     ['Highest payout split', splitMax + '%', esc(splitMaxFirm ? splitMaxFirm.name : '') + (splitMax === 100 ? ' (no split)' : ''), false],
     fastest ? ['Fastest stated payout time', esc(fastest.payoutMedianTime), esc(fastest.name) + ' · <span class="est-tag">' + esc(STATED_TIME[fastest.slug]) + '</span>', false] : null
   ].filter(Boolean);
@@ -678,11 +761,11 @@ function buildPayouts() {
   // --- rules + published totals table ---
   function totalCell(f) {
     var st = totalStatus(f.slug);
-    if (st.kind === 'review') return '<div class="p-value p-muted">Under review</div><div class="p-badge p-badge-warn">Not shown</div>';
+    if (st.kind === 'review') return '<div class="p-value p-muted">Under review</div><div class="p-badge p-badge-warn">Not ranked · see note</div>';
     if (st.kind === 'none') return '<div class="p-value p-muted">Not published</div><div class="p-badge p-badge-none">No firm total</div>';
     if (st.kind === 'notfound') return '<div class="p-value">' + esc(f.payoutTotal || '—') + '</div><div class="p-badge p-badge-warn">Reported · not on its site ' + fmtDate(st.checked).replace(/, \d{4}$/, '') + '</div>';
     if (st.kind === 'unconfirmed') return '<div class="p-value">' + esc(f.payoutTotal || '—') + '</div><div class="p-badge p-badge-warn">Reported · not re-checked</div>';
-    return '<div class="p-value lime">' + esc(f.payoutTotal || '—') + (st.allPrograms ? '<sup class="p-fn">*</sup>' : '') + '</div><div class="p-badge">Firm-published · ' + fmtDate(st.checked).replace(/, \d{4}$/, '') + '</div>';
+    return '<div class="p-value lime">' + esc(f.payoutTotal || '—') + (st.allPrograms ? '<sup class="p-fn">*</sup>' : '') + (st.archived ? '<sup class="p-fn">†</sup>' : '') + '</div><div class="p-badge">Firm-published · ' + fmtDate(st.checked).replace(/, \d{4}$/, '') + '</div>';
   }
   var rows = firms.map(function (f) {
     var flag = FLAGS[f.country] || '';
@@ -706,11 +789,12 @@ function buildPayouts() {
   // footnotes under the table, from TOTAL_STATUS
   var fn = [];
   published.filter(function (f) { return totalStatus(f.slug).allPrograms; }).forEach(function (f) { fn.push('<b>*</b> ' + esc(f.name) + '\'s total covers all of its programs, not just futures.'); });
+  published.filter(function (f) { return totalStatus(f.slug).archived; }).forEach(function (f) { fn.push('<b>†</b> ' + esc(f.name) + '\'s site was down for maintenance during our ' + fmtDate(totalStatus(f.slug).checked) + ' check, so we read its counter on an archived copy of its homepage captured that morning.'); });
   firms.forEach(function (f) {
     var st = totalStatus(f.slug);
     if (st.kind === 'notfound') fn.push(esc(f.name) + '\'s ' + esc(f.payoutTotal) + ' is an older report: we couldn\'t find a payout total on its own site at our ' + fmtDate(st.checked) + ' check, so it isn\'t marked firm-published.');
     if (st.kind === 'unconfirmed') fn.push(esc(f.name) + '\'s figure hasn\'t been re-read on its site since we added it.');
-    if (st.kind === 'review') fn.push(esc(f.name) + '\'s total is under review: the figure on file doesn\'t match what ' + esc(shortName(f)) + ' advertises, so we don\'t show it.');
+    if (st.kind === 'review') fn.push(esc(f.name) + '\'s total is under review' + (st.claim ? ': its homepage says &ldquo;' + esc(st.claim) + '&rdquo; (read ' + fmtDate(st.checked) + '), which the firm doesn\'t present as a payout total, so we don\'t rank it next to the totals above.' : ', so we don\'t show it.'));
     if (st.kind === 'none') fn.push(esc(f.name) + (isMulti(f) ? ', the one multi-asset firm here (USDC perpetuals, not CME futures),' : '') + ' publishes no total.');
   });
   fn.push('Splits are the trader\'s share across the firm\'s plans.');
@@ -721,16 +805,21 @@ function buildPayouts() {
   var maxTime = Math.max.apply(null, firms.filter(function (f) { return f._t < 9999; }).map(function (f) { return f._t; }));
   function timeBarPct(t) { if (t >= 9999) return 0; if (maxTime === minTime) return 50; return Math.max(8, Math.round(100 * (1 - (t - minTime) / (maxTime - minTime)))); }
   function timeBarClass(t) { var oneDay = 60 * 24; if (t <= 6 * 60) return 'time-fill-fast'; if (t <= oneDay) return 'time-fill-medium'; if (t <= 3 * oneDay) return 'time-fill-slow'; return 'time-fill-slowest'; }
+  // A firm whose total is under review keeps its count / average / largest estimates out of the table too: they
+  // were worked out from the same out-of-date total (Lucid's: 800+ payouts next to a $1B+ homepage claim).
   var est = firms.map(function (f) {
+    var review = totalStatus(f.slug).kind === 'review';
     var has = function (x) { return x && x !== '—'; };
     var v = function (x) { return has(x) ? esc(x) : '<span class="p-muted">Not estimated</span>'; };
     var sub = function (x) { return has(x) ? '<div class="p-value-sub">est.</div>' : ''; };
+    var ev = function (x) { return review ? '<span class="p-muted">Under review</span>' : v(x); };
+    var es = function (x) { return review ? '' : sub(x); };
     var timeTag = STATED_TIME[f.slug] ? esc(STATED_TIME[f.slug]) : 'est.';
     return '<tr data-href="' + firmUrl(f.slug) + '">' +
       '<td class="col-firm"><div class="p-firm"><div class="p-firm-logo"><img src="' + f.logo + '" alt="' + escAttr(f.name) + '"></div><div><a class="p-firm-name" href="' + firmUrl(f.slug) + '">' + esc(f.name) + '</a></div></div></td>' +
-      '<td class="col-count"><div class="p-value">' + v(f.payoutCount) + '</div>' + sub(f.payoutCount) + '</td>' +
-      '<td class="col-avg"><div class="p-value">' + v(f.payoutAvg) + '</div>' + sub(f.payoutAvg) + '</td>' +
-      '<td class="col-largest"><div class="p-value">' + v(f.payoutLargest) + '</div>' + sub(f.payoutLargest) + '</td>' +
+      '<td class="col-count"><div class="p-value">' + ev(f.payoutCount) + '</div>' + es(f.payoutCount) + '</td>' +
+      '<td class="col-avg"><div class="p-value">' + ev(f.payoutAvg) + '</div>' + es(f.payoutAvg) + '</td>' +
+      '<td class="col-largest"><div class="p-value">' + ev(f.payoutLargest) + '</div>' + es(f.payoutLargest) + '</td>' +
       // a firm-stated time isn't our estimate: its phone card gets its own label (payouts.html CSS)
       '<td class="col-time"' + (STATED_TIME[f.slug] ? ' data-label="Stated payout time"' : '') + '><div class="time-bar"><div class="time-bar-label"><span>' + v(f.payoutMedianTime) + '</span><em>' + timeTag + '</em></div>' +
       '<div class="time-bar-rail"><div class="time-bar-fill ' + timeBarClass(f._t) + '" style="width:' + timeBarPct(f._t) + '%"></div></div>' +
@@ -747,20 +836,23 @@ function buildPayouts() {
   var review = firms.filter(function (f) { return totalStatus(f.slug).kind === 'review'; });
   var noTotal = firms.filter(function (f) { return totalStatus(f.slug).kind === 'none'; });
   // Group plans by the split of their first funded stage (TPT: PRO 80/20; its live PRO+ pays 90/10)
-  var splitGroups = {}; LIVE.forEach(function (f) { (f.plansSummary || []).forEach(function (p) { var n = splitPcts(rule(p, 'Payout Split'))[0]; if (n) (splitGroups[n] = splitGroups[n] || []).push(shortName(f) + ' ' + planLabel(f, p)); }); });
+  // A plan whose split is the trader's choice at purchase (Tradeify's Miami Plan V3: 70%, 80% or 90%) is named apart
+  var splitGroups = {}, chosen = []; LIVE.forEach(function (f) { (f.plansSummary || []).forEach(function (p) { var raw = rule(p, 'Payout Split'), n = splitPcts(raw)[0]; if (/chosen at purchase|your choice/i.test(raw)) { chosen.push({ name: shortName(f) + ' ' + planLabel(f, p), pcts: splitPcts(raw) }); return; } if (n) (splitGroups[n] = splitGroups[n] || []).push(shortName(f) + ' ' + planLabel(f, p)); }); });
   var pcts = Object.keys(splitGroups).map(Number).sort(function (a, b) { return b - a; });
   var common = pcts.slice().sort(function (a, b) { return splitGroups[b].length - splitGroups[a].length; })[0];
   var splitText = pcts.filter(function (n) { return n !== common; }).map(function (n) { return n + '% on ' + joinList(splitGroups[n].map(esc)); });
-  var mostAnswer = 'Of the ' + LIVE.length + ' firms we track, by the totals the firms publish themselves, <strong>' + esc(top.name) + '</strong> has paid out the most: ' + esc(top.payoutTotal) + (sameDate ? '' : ' (read ' + totalRead(totalStatus(top.slug)) + ')') + '. ' +
+  var archived = published.filter(function (f) { return totalStatus(f.slug).archived; });
+  var mostAnswer = 'Of the ' + LIVE.length + ' firms we track, by the payout totals the firms publish themselves, <strong>' + esc(top.name) + '</strong> has paid out the most: ' + esc(top.payoutTotal) + (sameDate ? '' : ' (read ' + totalRead(totalStatus(top.slug)) + ')') + '. ' +
     (rest.length ? 'Next come ' + joinList(rest) + '. ' : '') +
-    (sameDate ? 'We read each of these on the firm\'s own site on ' + totalRead(totalStatus(top.slug)) + '. ' : '') +
+    (sameDate ? 'We read each of these on the firm\'s own site on ' + totalRead(totalStatus(top.slug)) + (archived.length ? ' (' + joinList(archived.map(function (f) { return esc(shortName(f)) + '\'s'; })) + ' on an archived copy of its homepage, because its site was down for maintenance during our check)' : '') + '. ' : '') +
     (notfound.length ? joinList(notfound.map(function (f) { return esc(f.name) + '\'s ' + esc(f.payoutTotal); })) + (notfound.length === 1 ? ' is an older report we couldn\'t find on its site at that check. ' : ' are older reports we couldn\'t find on the firms\' sites at that check. ') : '') +
     (unconf.length ? joinList(unconf.map(function (f) { return esc(f.name); })) + ' report' + (unconf.length === 1 ? 's ' : ' ') + joinList(unconf.map(function (f) { return esc(f.payoutTotal); })) + ', which we haven\'t re-checked yet. ' : '') +
-    (review.length ? joinList(review.map(function (f) { return esc(f.name); })) + '\'s total is under review. ' : '') +
+    review.map(function (f) { var st = totalStatus(f.slug); return st.claim ? esc(f.name) + '\'s homepage says &ldquo;' + esc(st.claim) + '&rdquo; (read ' + totalRead(st) + '), a bigger number, but the firm doesn\'t present it as a payout total, so we keep its total under review and don\'t rank it. ' : esc(f.name) + '\'s total is under review. '; }).join('') +
     (noTotal.length ? joinList(noTotal.map(function (f) { return esc(f.name); })) + (noTotal.length === 1 ? ' doesn\'t' : ' don\'t') + ' publish a payout total. ' : '') +
     'We don\'t track every prop firm, so a firm outside this list may have paid more.';
   // one group per split, separated by semicolons so the firm lists inside each group stay readable
-  var splitAnswer = 'Per payout, the split decides how much of each withdrawal you keep. ' + splitGroups[common].length + ' of the ' + PLAN_COUNT + ' plans we track pay the trader ' + common + '%. The exceptions: ' + splitText.join('; ') + '.';
+  var splitAnswer = 'Per payout, the split decides how much of each withdrawal you keep. ' + splitGroups[common].length + ' of the ' + PLAN_COUNT + ' plans we track pay the trader ' + common + '%. The exceptions: ' + splitText.join('; ') + '.' +
+    chosen.map(function (c) { return ' On ' + esc(c.name) + ' you choose ' + joinList(c.pcts.map(function (n) { return n + '%'; })).replace(/ and /, ' or ') + ' at purchase.'; }).join('');
   html = injectInner(html, 'payoutsMost', '<p>' + mostAnswer + '</p><p>' + splitAnswer + '</p>');
 
   // --- FAQ + JSON-LD ---
@@ -770,7 +862,7 @@ function buildPayouts() {
   var faqs = [
     { q: 'Which prop firm pays out the most?', a: mostAnswer + ' A big total mostly reflects a firm\'s size and age, so read it next to the payout rules, not instead of them.' },
     { q: 'Can you trust prop firm payout claims?', a: 'Treat them as the firm\'s own claim. The totals marked firm-published are each firm\'s own figure, recorded with the date we read it on its site; we can\'t audit them. Payout counts, averages and largest payouts are PropChamps estimates, because firms don\'t publish those numbers' + statedNote + '. <a href="/methodology#estimates">How we label every number</a> is on our methodology page' + (exists('/blog/do-prop-firms-actually-pay') ? ', <a href="/blog/do-prop-firms-actually-pay">do prop firms actually pay</a> covers how payouts get denied,' : '') + ' and <a href="/blog/are-futures-prop-firms-worth-it">are futures prop firms legit</a> covers the bigger question.' },
-    { q: 'How often can you request a payout from a futures prop firm?', a: 'It depends on the plan more than the firm. ' + dailyFut.length + ' of the ' + futPlans + ' futures plans we track allow daily requests: ' + joinList(dailyNames) + '. Others run on a cycle: every 3 days (FundedNext Rapid Pro), after 5 qualifying days (Apex, up to weekly), up to 4 times a month (Alpha) or every 14 calendar days (MFF Pro). The cadence column above lists every plan.' +
+    { q: 'How often can you request a payout from a futures prop firm?', a: 'It depends on the plan more than the firm. ' + dailyFut.length + ' of the ' + futPlans + ' futures plans we track allow daily requests: ' + joinList(dailyNames) + '. Others run on a cycle: every 3 days (FundedNext Rapid Pro and Tradeify\'s Growth Gauntlet), after 5 qualifying days (Apex, up to weekly), up to 4 times a month (Alpha\'s Zero, Standard, Advanced and Direct) or every 14 calendar days (MFF Pro). The cadence column above lists every plan.' +
       MULTI.map(function (f) { return PAYOUT_NOTE[f.slug] ? ' ' + PAYOUT_NOTE[f.slug] : ''; }).join('') }
   ];
   html = injectInner(html, 'payoutsFaq', faqHtml(faqs));
@@ -788,7 +880,7 @@ function buildPayouts() {
   html = setHead(html, { desc: desc });
   html = setLd(html, 'ldPayouts', { '@context': 'https://schema.org', '@graph': [
     { '@type': 'WebPage', '@id': SITE + '/payouts#webpage', 'name': decode((html.match(/<title>([^<]*)<\/title>/) || [])[1] || ''), 'url': SITE + '/payouts', 'description': desc, 'dateModified': DATA_DATE, 'isPartOf': { '@type': 'WebSite', 'name': 'PropChamps', 'url': SITE + '/' } },
-    { '@type': 'Dataset', 'name': 'Futures prop firm payout tracker', 'description': 'Firm-published payout totals, payout cadence by plan and payout split for ' + firmMix('prop firm', 'prop firms').replace(/ prop firm(s?)$/, ' firm$1') + ', plus PropChamps estimates (clearly labelled) of payout counts, averages and largest payouts, and payout times (firm-stated where the firm publishes one).', 'url': SITE + '/payouts', 'dateModified': DATA_DATE, 'creator': { '@type': 'Organization', 'name': 'PropChamps', 'url': SITE }, 'isAccessibleForFree': true, 'measurementTechnique': 'Totals are each firm\'s own published figure, dated when read on its site (' + [notfound.length ? (notfound.length === 1 ? 'one older reported total wasn\'t found on the firm\'s site and is marked' : notfound.length + ' older reported totals weren\'t found on the firms\' sites and are marked') : '', unconf.length ? (unconf.length === 1 ? 'one total is' : unconf.length + ' totals are') + ' marked not re-checked' : '', review.length ? (review.length === 1 ? 'one is' : review.length + ' are') + ' withheld while under review' : '', noTotal.length ? (noTotal.length === 1 ? 'one firm publishes' : noTotal.length + ' firms publish') + ' none' : ''].filter(Boolean).join(', ') + '); cadence and split come from each firm\'s help center or site; counts, averages and largest payouts are PropChamps estimates; ' + (allStated ? 'payout times are each firm\'s own stated time.' : 'payout times are PropChamps estimates except ' + stated.length + ' that are the firm\'s own stated time.') },
+    { '@type': 'Dataset', 'name': 'Futures prop firm payout tracker', 'description': 'Firm-published payout totals, payout cadence by plan and payout split for ' + firmMix('prop firm', 'prop firms').replace(/ prop firm(s?)$/, ' firm$1') + ', plus PropChamps estimates (clearly labelled) of payout counts, averages and largest payouts, and payout times (firm-stated where the firm publishes one).', 'url': SITE + '/payouts', 'dateModified': DATA_DATE, 'creator': { '@type': 'Organization', 'name': 'PropChamps', 'url': SITE }, 'isAccessibleForFree': true, 'measurementTechnique': 'Totals are each firm\'s own published figure, dated when read on its site (' + [notfound.length ? (notfound.length === 1 ? 'one older reported total wasn\'t found on the firm\'s site and is marked' : notfound.length + ' older reported totals weren\'t found on the firms\' sites and are marked') : '', unconf.length ? (unconf.length === 1 ? 'one total is' : unconf.length + ' totals are') + ' marked not re-checked' : '', review.length ? (review.length === 1 ? 'one is' : review.length + ' are') + ' withheld while under review' : '', noTotal.length ? (noTotal.length === 1 ? 'one firm publishes' : noTotal.length + ' firms publish') + ' none' : '', archived.length ? (archived.length === 1 ? 'one was read on an archived copy of the firm\'s homepage while its site was down' : archived.length + ' were read on archived copies of the firms\' homepages while their sites were down') : ''].filter(Boolean).join(', ') + '); cadence and split come from each firm\'s help center or site; counts, averages and largest payouts are PropChamps estimates; ' + (allStated ? 'payout times are each firm\'s own stated time.' : 'payout times are PropChamps estimates except ' + stated.length + ' that are the firm\'s own stated time.') },
     crumbs('Payouts', '/payouts'),
     faqLd(SITE + '/payouts#faq', faqs)
   ] });
@@ -849,6 +941,8 @@ function buildAuditLog() {
     '<ul class="al-latest-list">' + latest.map(function (e) {
       return '<li><a href="#' + entryId(e) + '"><img src="' + e.logo + '" alt="" width="28" height="28" loading="lazy"><span class="al-latest-firm">' + e.firmName + '</span><span class="al-latest-text">' + e.headline + '</span><i aria-hidden="true">→</i></a></li>';
     }).join('') + '</ul>');
+  // the page's JSON-LD dateModified follows the newest logged change
+  html = html.replace(/("@id":"https:\/\/propchamps\.net\/audit-log#webpage"[^<]*?"dateModified":")[^"]*(")/, function (m, a, b) { return a + newest + b; });
   return writeChanged(file, before, html, 'audit-log.html (' + data.length + ' entries, ' + latest.length + ' latest)');
 }
 
@@ -870,23 +964,37 @@ function chartCell(p, c, f) {
   var sub = c[2] ? rule(p, c[2]) : '';
   return '<td data-label="' + c[1] + '">' + esc(v) + (sub ? '<span class="cc-sub-val">' + esc(sub) + '</span>' : '') + '</td>';
 }
-// Apex 25K Intraday Trail list price, from the plan data ("$167")
-function apex25() {
-  var a = FIRMS['apex-trader'], p = a && (a.plansDetailed || []).find(function (x) { return /intraday/i.test(x.name); });
-  var r = p && (p.rules || []).find(function (x) { return /^eval price/i.test(x[0]); });
-  return r ? String(r[1]).split(/\s*\/\s*/)[0] : '';
+// Smallest size and its list price for a plan, from the plan data: firstPrice('apex-trader', /intraday/, /^eval price/)
+// -> { size: '25K', price: '$197' } ({} when the rows are missing)
+function firstPrice(slug, planRe, rowRe) {
+  var a = FIRMS[slug], p = a && (a.plansDetailed || []).find(function (x) { return planRe.test(x.name); });
+  var r = p && (p.rules || []).find(function (x) { return rowRe.test(x[0]); });
+  var sz = p && (p.rules || []).find(function (x) { return /^account sizes$/i.test(x[0]); });
+  return r ? { size: sz ? String(sz[1]).split(/\s*\/\s*/)[0] : '', price: String(r[1]).split(/\s*\/\s*/)[0].replace(/\s.*$/, '') } : {};
+}
+// Apex 25K Intraday Trail list price ("$197")
+function apex25() { return firstPrice('apex-trader', /intraday/i, /^eval price/i).price || ''; }
+// The runtime maps in compare.html (and index.html) that must match this file: CONF_ON = champVia() for every firm
+// with a figure, REF_NOTE = REF_NOTE. They're parsed as JSON after swapping quotes, so values never hold a ' or ".
+function readMap(html, name, file) {
+  var m = html.match(new RegExp('var ' + name + '=(\\{[^}]*\\});'));
+  if (!m) { console.error(file + ': ' + name + ' map not found'); process.exit(1); }
+  return JSON.parse(m[1].replace(/'/g, '"'));
+}
+function checkMaps(html, file, confName) {
+  var conf = readMap(html, confName, file), ref = readMap(html, 'REF_NOTE', file);
+  LIVE.forEach(function (f) {
+    var want = hasFigure(f) ? champVia(f) : '';
+    if ((conf[f.slug] || '') !== want) { console.error(file + ' ' + confName + '[' + f.slug + '] is "' + (conf[f.slug] || '') + '", CHAMP_VIA + CHAMP_BASIS say "' + want + '": keep them in step'); process.exit(1); }
+    if ((ref[f.slug] || '') !== refNote(f)) { console.error(file + ' REF_NOTE[' + f.slug + '] is "' + (ref[f.slug] || '') + '", REF_NOTE here says "' + refNote(f) + '": keep them in step'); process.exit(1); }
+  });
 }
 function buildCompare() {
   var file = path.join(ROOT, 'compare.html'); var before = read('compare.html'); var html = before;
   var totalPlans = 0;
-  // compare.html's runtime CONF_ON map must give the same "confirmed <date>" as CHAMP_BASIS (owner rule 3)
-  var confM = html.match(/var CONF_ON=(\{[^}]*\});/);
-  if (!confM) { console.error('compare.html: CONF_ON map not found'); process.exit(1); }
-  var confOn = JSON.parse(confM[1].replace(/'/g, '"'));
-  LIVE.forEach(function (f) {
-    var want = hasFigure(f) ? basisDate(f) : '';
-    if ((confOn[f.slug] || '') !== want) { console.error('compare.html CONF_ON[' + f.slug + '] is "' + (confOn[f.slug] || '') + '", CHAMP_BASIS says "' + want + '": keep them in step'); process.exit(1); }
-  });
+  // compare.html's runtime CONF_ON map must give the same basis and date as CHAMP_VIA + CHAMP_BASIS (owner rule 3),
+  // and its REF_NOTE map the same referral labels
+  checkMaps(html, 'compare.html', 'CONF_ON');
   var groups = LIVE.map(function (f) {
     var plans = (f.plansSummary || []);
     totalPlans += plans.length;
@@ -901,16 +1009,18 @@ function buildCompare() {
     if (f.affiliatePending) {
       promoLine = '<div class="fg-promo-row"><div><div class="fg-promo-label">Code</div><div class="fg-promo-value">No code yet · list prices</div></div></div>';
     } else if (hasFigure(f)) {
-      // a confirmed CHAMP figure (owner rule 3): the figure from offerLine, with the date it was confirmed
-      promoLine = '<div class="fg-promo-row"><div><div class="fg-promo-label">With code ' + code + (basisDate(f) ? ' · confirmed ' + basisDate(f) : '') + '</div><div class="fg-promo-value">' + f.offerLine + '</div>' + multiNote + '</div>' +
+      // a CHAMP figure (owner rule 3): the figure from offerLine, with how and when it was checked
+      promoLine = '<div class="fg-promo-row"><div><div class="fg-promo-label">With code ' + code + (champVia(f) ? ' · ' + champVia(f) : '') + '</div><div class="fg-promo-value">' + f.offerLine + '</div>' + multiNote + '</div>' +
         copyChip + '</div>';
     } else {
-      // no confirmed figure: the code only, never a deal
+      // no figure: the code only, never a deal
       promoLine = '<div class="fg-promo-row"><div><div class="fg-promo-label">Code</div><div class="fg-promo-value">' + code + ' at checkout</div>' + multiNote + '</div>' +
         copyChip + '</div>';
     }
-    // the firm's affiliate link (owner rule 2); the commission line sits once above the grid
+    // the firm's affiliate link (owner rule 2) with the commission line right under it on every card (owner rule 7),
+    // led by the referral label for a firm whose terms need one (Vest)
     var goLink = f.affiliateUrl ? '<a class="fg-go" href="' + f.affiliateUrl + '" target="_blank" rel="' + (f.affiliatePending ? 'noopener' : 'sponsored noopener') + '">Visit ' + f.name + ' <span aria-hidden="true">↗</span></a>' : '';
+    var refLine = goLink && !f.affiliatePending ? '<div class="fg-promo-disc fg-ref">' + (REF_NOTE[f.slug] ? REF_NOTE[f.slug] + ' ' : '') + 'PropChamps earns a commission when you buy through our links or with code&nbsp;CHAMP.</div>' : '';
     var planChips = plans.map(function (p, i) {
       var key = f.slug + '__' + i;
       var sizes = (p.rules && p.rules['Account Sizes']) || '';
@@ -923,7 +1033,7 @@ function buildCompare() {
       '<div class="fg-head"><div class="fg-firm"><div class="fg-logo"><img src="' + f.logo + '" alt=""></div>' +
       '<div><div class="fg-name">' + f.name + '</div><div class="fg-sub">' + (f.type || f.tagline || '') + '</div></div></div>' +
       '<div class="fg-count"><strong>' + n + '</strong> ' + (n === 1 ? 'plan' : 'plans') + '</div></div>' +
-      promoLine + goLink +
+      promoLine + goLink + refLine +
       '<div class="fg-plans-label">Choose plan(s) to compare</div>' +
       '<div class="fg-plans">' + planChips + '</div>' +
       '<div class="fg-actions"><button type="button" class="fg-bulk" data-firm="' + f.slug + '"><span>' + (n === 1 ? 'Compare this plan' : 'Compare all ' + n + ' plans') + '</span></button>' +
@@ -940,14 +1050,14 @@ function buildCompare() {
       var plans = f.plansSummary || [];
       return '<tbody class="cc-group"><tr class="cc-firm"><th colspan="' + (CHART_COLS.length + 1) + '" scope="colgroup">' +
         '<a href="' + firmUrl(f.slug) + '"><img src="' + smLogo(f) + '" alt="" width="26" height="26" loading="lazy">' + esc(f.name) + '</a>' +
-        '<span class="cc-firm-meta">' + (isMulti(f) ? '<span class="cc-asset">Multi-asset · USDC perps, not CME futures</span>' : '') + plans.length + ' plan' + (plans.length === 1 ? '' : 's') + ' · ' + esc(isPending(f) ? 'list prices, no code yet' : hasFigure(f) ? promoCode(f) + ': ' + figure(f) + (TAKES_WHAT[f.slug] || '') + (basisDate(f) ? ' (confirmed ' + basisDate(f) + ')' : '') : 'code ' + promoCode(f) + ' at checkout') + '</span></th></tr>' +
+        '<span class="cc-firm-meta">' + (isMulti(f) ? '<span class="cc-asset">Multi-asset · USDC perps, not CME futures</span>' : '') + plans.length + ' plan' + (plans.length === 1 ? '' : 's') + ' · ' + esc(isPending(f) ? 'list prices, no code yet' : hasFigure(f) ? promoCode(f) + ': ' + figure(f) + (TAKES_WHAT[f.slug] || '') + (champVia(f) ? ' (' + champVia(f) + ')' : '') : 'code ' + promoCode(f) + ' at checkout') + '</span></th></tr>' +
         plans.map(function (p) {
           return '<tr><th scope="row" class="cc-plan">' + esc(planLabel(f, p)) + '<span class="cc-sizes">' + esc(rule(p, 'Account Sizes')) + '</span></th>' + CHART_COLS.map(function (c) { return chartCell(p, c, f); }).join('') + '</tr>';
         }).join('') + '</tbody>';
     }).join('') + '</table></div>';
   html = injectInner(html, 'compareChart', chart);
-  // the chart intro names the firms with no confirmed CHAMP figure
-  html = injectInner(html, 'compareChartRef', NOFIG.length ? '; at ' + noFigNames() + ' we haven\'t confirmed one yet, so their rows show the code only' : '');
+  // the chart intro names the firms with no published CHAMP figure
+  html = injectInner(html, 'compareChartRef', NOFIG.length ? '; at ' + noFigNames() + ' we don\'t publish one, so their rows show the code only' : '');
   html = injectInner(html, 'compareChartMeta', totalPlans + ' plans from ' + LIVE.length + ' firms · data as of <time datetime="' + DATA_DATE + '">' + fmtDate(DATA_DATE) + '</time>' + laterNote());
   // "8 firms + 1 multi-asset": the page is a futures comparison with any multi-asset firm counted separately
   var firmCount = FUTURES.length + (MULTI.length ? ' firms + ' + MULTI.length + ' multi-asset' : ' firms');
@@ -962,8 +1072,12 @@ function buildCompare() {
   var ex = function (u) { return exists(u); };
   var faqs = [
     { q: 'Which futures prop firm is best overall?', a: 'No single firm is best for every trader, because the rules that matter most pull in different directions: drawdown type, daily loss limit, consistency rule and payout cadence. Our <a href="/firms/">ranked list of all ' + LIVE.length + ' firms we cover</a> (' + firmMix('firm', 'firms') + ') orders them by our published criteria' + rankNote() + '. The chart above shows every plan\'s rules side by side.' },
-    { q: 'Which futures prop firm is cheapest?', a: 'It depends on the account size and on what code CHAMP takes off at each firm. Two examples from our ' + fmtDate(DATA_DATE) + ' data: Top One Futures\' Elite Access evaluation is $39 one-time at every size (you then pay a $139 to $359 activation fee after passing), and Apex\'s 25K Intraday Trail evaluation lists at ' + esc(apex25()) + ', before CHAMP\'s ' + esc(figure(FIRMS['apex-trader']) || 'code') + ' the evaluation (' + esc(champBasis(FIRMS['apex-trader']).split(';')[0]) + '). ' + (ex('/best/cheapest-prop-firm-challenges') ? 'Our <a href="/best/cheapest-prop-firm-challenges">cheapest prop firm challenges</a> list works out the cost per size.' : 'The deals page lists every firm\'s code.') },
-    { q: 'Where does this comparison data come from?', a: 'From each firm\'s own help center, website, terms and public pricing data, read in dated passes; the latest, on ' + fmtDate(DATA_DATE) + ', covered all ' + LIVE.length + ' firms' + (LATER.length ? ', and ' + joinList(LATER.map(function (f) { return esc(shortName(f)) + ' was read on ' + fmtDate(firmChecked(f.slug).date); })) : '') + '. Prices are list prices unless a row says otherwise. Code CHAMP is set up at every firm' + (PENDING.length ? ' except ' + joinList(PENDING.map(function (f) { return esc(shortName(f)); })) : '') + '; each firm\'s header row shows what it takes off where we\'ve confirmed it, with the date' + (NOFIG.length ? ', and at ' + noFigNames() + ' we haven\'t confirmed a figure yet' : '') + '. Where a firm blocks our check, we say so next to the value. <a href="/methodology">How we audit</a> explains the labels, and the <a href="/audit-log">audit log</a> shows what changed.' }
+    { q: 'Which futures prop firm is cheapest?', a: (function () {
+      var tg = firstPrice('tradeify', /gauntlet/i, /^one-time payment \(list\)$/i), tr = FIRMS['tradeify'], ap = FIRMS['apex-trader'];
+      var off = function (f) { return hasFigure(f) ? ', before CHAMP\'s ' + esc(figure(f)) + (TAKES_WHAT[f.slug] || '') + (champVia(f) ? ' (' + esc(champVia(f)) + ')' : '') : ''; };
+      return 'It depends on the account size, on what code CHAMP takes off at each firm and, at some firms, on the sale running that week. Two examples from our ' + fmtDate(DATA_DATE) + ' data: Tradeify\'s Growth Gauntlet ' + esc(tg.size || '') + ' lists at ' + esc(tg.price || '') + ' one-time' + off(tr) + ', and Apex\'s 25K Intraday Trail evaluation lists at ' + esc(apex25()) + ' between Apex\'s sales' + off(ap) + '; Apex\'s prices and activation fees change during its frequent sales. Top One\'s help center lists its Elite Access evaluation at $39 at every size, but its checkout showed $139 to $359 for it before any code was entered on ' + fmtDate(DATA_DATE) + ', so check the total there. ' + (ex('/best/cheapest-prop-firm-challenges') ? 'Our <a href="/best/cheapest-prop-firm-challenges">cheapest prop firm challenges</a> list works out the cost per size.' : 'The deals page lists every firm\'s code.');
+    })() },
+    { q: 'Where does this comparison data come from?', a: 'From each firm\'s own help center, website, terms and public pricing data, read in dated passes; the latest, on ' + fmtDate(DATA_DATE) + ', covered all ' + LIVE.length + ' firms' + (LATER.length ? ', and ' + joinList(LATER.map(function (f) { return esc(shortName(f)) + ' was read on ' + fmtDate(firmChecked(f.slug).date); })) : '') + '. Prices are list prices unless a row says otherwise. Code CHAMP is set up at every firm' + (PENDING.length ? ' except ' + joinList(PENDING.map(function (f) { return esc(shortName(f)); })) : '') + '; each firm\'s header row shows what it takes off where we publish a figure, with how and when it was checked' + (NOFIG.length ? ', and at ' + noFigNames() + ' we don\'t publish one' : '') + '. Where a firm blocks our check, we say so.' + LIVE.map(function (f) { return firmChecked(f.slug).note ? ' ' + esc(firmChecked(f.slug).note) : ''; }).join('') + ' <a href="/methodology">How we audit</a> explains the labels, and the <a href="/audit-log">audit log</a> shows what changed.' }
   ];
   html = injectInner(html, 'compareFaq', faqHtml(faqs));
 
@@ -1006,6 +1120,9 @@ function buildGuide() {
   Object.keys(DEEP_DIVES).forEach(function (id) { html = injectInner(html, id, deepDive(DEEP_DIVES[id])); });
   html = injectInner(html, 'guideFirms', String(LIVE.length));
   html = injectInner(html, 'guidePlans', String(PLAN_COUNT));
+  // "Seven of the eight futures firms we cover offer" (at least one daily-payout plan), from the plan data
+  var dailyFirms = FUTURES.filter(function (f) { return (f.plansSummary || []).some(function (p) { return isDaily(rule(p, 'Payout Frequency')); }); }).length;
+  html = injectInner(html, 'guideDaily', dailyFirms === FUTURES.length ? 'All ' + numWord(FUTURES.length) + ' futures firms we cover offer' : cap1(numWord(dailyFirms)) + ' of the ' + numWord(FUTURES.length) + ' futures firms we cover ' + (dailyFirms === 1 ? 'offers' : 'offer'));
   return writeChanged(file, before, html, 'guide.html (deep-dive links, firm counts)');
 }
 
@@ -1021,18 +1138,18 @@ function buildMethodology() {
   html = injectInner(html, 'methodFirmsLabel', MULTI.length ? 'Firms (' + FUTURES.length + ' futures, ' + MULTI.length + ' multi-asset)' : 'Futures firms');
   html = injectInner(html, 'methodTotals', firms.map(function (f) {
     var st = totalStatus(f.slug), val, lab;
-    if (st.kind === 'review') { val = '<span class="mt-muted">Not shown</span>'; lab = '<span class="mt-badge warn">Under review</span> The figure on file doesn\'t match what the firm advertises, so we don\'t show it.'; }
+    if (st.kind === 'review') { val = '<span class="mt-muted">Not shown</span>'; lab = '<span class="mt-badge warn">Under review</span> ' + (st.claim ? 'The figure on file is out of date. The firm\'s homepage says &ldquo;' + esc(st.claim) + '&rdquo; (read ' + fmtDate(st.checked) + '), which it doesn\'t present as a payout total, so we don\'t show a total or rank it.' : 'The figure on file doesn\'t match what the firm advertises, so we don\'t show it.'); }
     else if (st.kind === 'none') { val = '<span class="mt-muted">None</span>'; lab = '<span class="mt-badge none">Not published</span> The firm publishes no payout total' + (st.checked ? ' (checked ' + fmtDate(st.checked) + ')' : '') + ', so we show none.'; }
     else if (st.kind === 'notfound') { val = esc(f.payoutTotal); lab = '<span class="mt-badge warn">Reported</span> An older report; we couldn\'t find a payout total on the firm\'s own site at our ' + fmtDate(st.checked) + ' check.'; }
     else if (st.kind === 'unconfirmed') { val = esc(f.payoutTotal); lab = '<span class="mt-badge warn">Reported</span> Not re-read on the firm\'s site since we added it.'; }
-    else { val = esc(f.payoutTotal); lab = '<span class="mt-badge">Firm-published</span> Read on the firm\'s site, ' + fmtDate(st.checked) + '.' + (st.allPrograms ? ' Covers all of the firm\'s programs, not futures only.' : ''); }
+    else { val = esc(f.payoutTotal); lab = '<span class="mt-badge">Firm-published</span> ' + (st.archived ? 'Read on an archived copy of the firm\'s homepage captured ' + fmtDate(st.checked) + ', while its site was down for maintenance.' : 'Read on the firm\'s site, ' + fmtDate(st.checked) + '.') + (st.allPrograms ? ' Covers all of the firm\'s programs, not futures only.' : ''); }
     return '<tr><th scope="row"><img src="' + smLogo(f) + '" alt="" width="22" height="22" loading="lazy">' + esc(f.name) + '</th><td class="mt-val">' + val + '</td><td>' + lab + '</td></tr>';
   }).join(''));
-  // CHAMP wording that depends on which firms have a confirmed figure (owner rule 3) and which state payout times
+  // CHAMP wording that depends on which firms have a published figure (owner rule 3) and which state payout times
   var statedFirms = LIVE.filter(function (f) { return STATED_TIME[f.slug]; });
-  html = injectInner(html, 'methodNoFig', NOFIG.length ? ', and at ' + noFigNames() + ' we haven\'t confirmed one yet' : '');
-  html = injectInner(html, 'methodNoFig2', NOFIG.length ? ' At ' + noFigNames() + ' we haven\'t confirmed a figure yet, so we show the code without one.' : '');
-  html = injectInner(html, 'methodFigs', 'at ' + FIGS.length + ' of the ' + LIVE.length + ' firms we cover we\'ve confirmed what it takes off (each figure is dated on the <a href="/deals">deals page</a>)' + (NOFIG.length ? ', and at the other ' + NOFIG.length + ' we haven\'t confirmed a figure yet' : ''));
+  html = injectInner(html, 'methodNoFig', NOFIG.length ? ', and at ' + noFigNames() + ' we don\'t publish one' : '');
+  html = injectInner(html, 'methodNoFig2', NOFIG.length ? ' At ' + noFigNames() + ' we don\'t publish a figure, so we show the code without one.' : '');
+  html = injectInner(html, 'methodFigs', 'at ' + FIGS.length + ' of the ' + LIVE.length + ' firms we cover we publish what it takes off, with how and when it was checked (each figure is dated on the <a href="/deals">deals page</a>)' + (NOFIG.length ? ', and at the other ' + NOFIG.length + ' we don\'t publish a figure' : ''));
   html = injectInner(html, 'methodFigs2', FIGS.length + ' of the ' + LIVE.length);
   html = injectInner(html, 'methodFigs3', FIGS.length + ' of the ' + LIVE.length);
   html = injectInner(html, 'methodStated', joinList(statedFirms.map(function (f) { return esc(shortName(f)); })));
@@ -1044,6 +1161,13 @@ function buildMethodology() {
 // ============================ / (homepage) ============================
 function buildHome() {
   var file = path.join(ROOT, 'index.html'); var before = read('index.html'); var html = before;
+  // the homepage's runtime CHAMP_VIA and REF_NOTE maps must match CHAMP_VIA + CHAMP_BASIS and REF_NOTE here
+  checkMaps(html, 'index.html', 'CHAMP_VIA');
+  // /favorites prints the same basis and date under each figure (its runtime CHAMP_ON map)
+  var favOn = readMap(read('favorites.html'), 'CHAMP_ON', 'favorites.html');
+  LIVE.forEach(function (f) {
+    if ((favOn[f.slug] || '') !== champVia(f)) { console.error('favorites.html CHAMP_ON[' + f.slug + '] is "' + (favOn[f.slug] || '') + '", CHAMP_VIA + CHAMP_BASIS say "' + champVia(f) + '": keep them in step'); process.exit(1); }
+  });
   html = injectInner(html, 'hpPlans', String(PLAN_COUNT));
   html = injectInner(html, 'hpFirms', String(LIVE.length));
   html = injectInner(html, 'hpFirms2', String(LIVE.length));

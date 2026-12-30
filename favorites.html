@@ -81,6 +81,8 @@ a{color:inherit;text-decoration:none}img{display:block;max-width:100%;height:aut
 .fav-disc{margin-top:14px;font-size:12.5px;line-height:1.55;color:var(--text-faint)}
 .fav-disc a{color:var(--lime-text)}
 .fav-deal{font-family:var(--font-mono);font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--pc-gold);background:var(--pc-gold-soft);border:1px solid var(--pc-gold-line);padding:6px 10px;border-radius:6px;text-transform:uppercase;white-space:nowrap}
+.fav-deal-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:5px;min-width:0}
+.fav-deal-on{font-size:11.5px;line-height:1.4;color:var(--text-faint);text-align:right}
 
 .fav-btn{display:inline-flex;align-items:center;gap:10px;padding:11px 20px;background:transparent;border:1.5px solid var(--border-strong);border-radius:10px;font-size:13px;font-weight:600;color:var(--text);transition:all .18s var(--ease);white-space:nowrap}
 .fav-btn .heart{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;color:var(--text-faint);transition:all .18s var(--ease);transform-origin:center}
@@ -109,12 +111,13 @@ a{color:inherit;text-decoration:none}img{display:block;max-width:100%;height:aut
   }
   .fav-firm{grid-area:firm;align-self:center;min-width:0}
   .fav-vote-section{grid-area:vote;padding-top:14px;border-top:1px solid var(--border)}
-  .fav-deal{grid-area:deal;justify-self:start;align-self:center}
+  .fav-deal-wrap{grid-area:deal;justify-self:start;align-self:center;align-items:flex-start}
+  .fav-deal-on{text-align:left}
   .fav-btn{grid-area:btn;padding:13px 18px;font-size:13.5px;justify-content:center;width:100%;margin-top:4px}
   .fav-name{font-size:15.5px}
 }
 </style>
-<!-- pc:head --><link rel="stylesheet" href="/assets/pc.css?v=9fb2c5d4"><script src="/assets/pc.js?v=9fb2c5d4" defer></script><!-- /pc:head -->
+<!-- pc:head --><link rel="stylesheet" href="/assets/pc.css?v=9ea5437b"><script src="/assets/pc.js?v=9ea5437b" defer></script><!-- /pc:head -->
 </head>
 <body>
 
@@ -123,7 +126,7 @@ a{color:inherit;text-decoration:none}img{display:block;max-width:100%;height:aut
 <div class="pc-ticker" role="region" aria-label="Code CHAMP at each firm">
   <a class="pc-ticker-label" href="/deals"><i aria-hidden="true"></i><span>At each firm</span></a>
   <div class="pc-ticker-viewport">
-    <a class="pc-ticker-track" href="/deals" aria-label="See code CHAMP at every firm"><span class="pc-ticker-group"><span class="pc-tk pc-tk-code">Use code <b>CHAMP</b></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Apex</b> <em>90% OFF EVALS</em> <small>Oct 27</small></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Lucid</b> <em>50% OFF</em> <small>Nov 30</small></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Alpha Futures</b> <em>40% OFF</em> <small>Oct 27</small></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Tradeify</b> <em>30% OFF</em> <small>Nov 30</small></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Vest</b> <em>5% OFF</em> <small>Nov 30</small></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Take Profit</b> <em>$40 OFF</em> <small>Nov 30</small></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>My Funded Futures</b> <em>USE CHAMP</em></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Top One</b> <em>USE CHAMP</em></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>FundedNext</b> <em>USE CHAMP</em></span><span class="pc-tk-sep">✦</span></span><span class="pc-ticker-group" aria-hidden="true"><span class="pc-tk pc-tk-code">Use code <b>CHAMP</b></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Apex</b> <em>90% OFF EVALS</em> <small>Oct 27</small></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Lucid</b> <em>50% OFF</em> <small>Nov 30</small></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Alpha Futures</b> <em>40% OFF</em> <small>Oct 27</small></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Tradeify</b> <em>30% OFF</em> <small>Nov 30</small></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Vest</b> <em>5% OFF</em> <small>Nov 30</small></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Take Profit</b> <em>$40 OFF</em> <small>Nov 30</small></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>My Funded Futures</b> <em>USE CHAMP</em></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Top One</b> <em>USE CHAMP</em></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>FundedNext</b> <em>USE CHAMP</em></span><span class="pc-tk-sep">✦</span></span></a>
+    <a class="pc-ticker-track" href="/deals" aria-label="See code CHAMP at every firm"><span class="pc-ticker-group"><span class="pc-tk pc-tk-code">Use code <b>CHAMP</b></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Apex</b> <em>90% OFF EVALS</em> <small>Oct 27</small></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Lucid</b> <em>50% OFF</em> <small>Nov 30</small></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Alpha Futures</b> <em>UP TO 50% OFF</em> <small>Dec 29</small></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Take Profit</b> <em>40% OFF TESTS</em> <small>Dec 29</small></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Tradeify</b> <em>30% OFF</em> <small>Dec 29</small></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Vest</b> <em>UP TO 10% OFF</em> <small>Dec 29</small></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>My Funded Futures</b> <em>USE CHAMP</em></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Top One</b> <em>USE CHAMP</em></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>FundedNext</b> <em>USE CHAMP</em></span><span class="pc-tk-sep">✦</span></span><span class="pc-ticker-group" aria-hidden="true"><span class="pc-tk pc-tk-code">Use code <b>CHAMP</b></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Apex</b> <em>90% OFF EVALS</em> <small>Oct 27</small></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Lucid</b> <em>50% OFF</em> <small>Nov 30</small></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Alpha Futures</b> <em>UP TO 50% OFF</em> <small>Dec 29</small></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Take Profit</b> <em>40% OFF TESTS</em> <small>Dec 29</small></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Tradeify</b> <em>30% OFF</em> <small>Dec 29</small></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Vest</b> <em>UP TO 10% OFF</em> <small>Dec 29</small></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>My Funded Futures</b> <em>USE CHAMP</em></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>Top One</b> <em>USE CHAMP</em></span><span class="pc-tk-sep">✦</span><span class="pc-tk"><b>FundedNext</b> <em>USE CHAMP</em></span><span class="pc-tk-sep">✦</span></span></a>
   </div>
 </div>
 <header class="pc-header" id="pcHeader">
@@ -176,7 +179,7 @@ a{color:inherit;text-decoration:none}img{display:block;max-width:100%;height:aut
     </div>
 
     <div class="fav-list" id="favList"></div>
-    <p class="fav-disc" id="favDisc">PropChamps earns a commission when you buy through our links or with code&nbsp;CHAMP. Each firm’s confirmed CHAMP figure and its date are on the <a href="/deals">deals page</a>.</p>
+    <p class="fav-disc" id="favDisc">PropChamps earns a commission when you buy through our links or with code&nbsp;CHAMP. Each firm’s CHAMP figure, with how and when it was checked, is on the <a href="/deals">deals page</a>.</p>
   </div>
 </section>
 
@@ -220,15 +223,23 @@ a{color:inherit;text-decoration:none}img{display:block;max-width:100%;height:aut
 
   function fmtNum(n){return n.toLocaleString('en-US');}
 
-  /* A confirmed CHAMP figure = promo.discount holds a number ("50% off", "$40 off"); without one the firm shows
-     the code alone, never deal / discount / % off wording (owner rule, Nov 30, 2026). The same labels as /deals. */
+  /* A CHAMP figure = promo.discount holds a number ("50% off", "40–50% off"); without one the firm shows the code
+     alone, never deal / discount / % off wording (owner rule, Nov 30, 2026). Apex's figure covers evaluations and
+     Take Profit Trader's covers Tests, as the site ticker says (tools/pc-build.mjs CHAMP_SCOPE). */
+  var SCOPE = {'apex-trader':' EVALS','take-profit':' TESTS'};
+  /* How and when each figure was checked, shown under it (owner rule 3). tools/build-content-pages.js checks this map
+     against its CHAMP_VIA + CHAMP_BASIS (no ' or " in values); /deals prints the full basis. */
+  var CHAMP_ON={'apex-trader':'owner checkout, Oct 27, 2026','lucid-trading':'owner checkout, Nov 30, 2026','alpha-futures':'Alpha checkout quote, Dec 29, 2026','tradeify':'Tradeify checkout preview, Dec 29, 2026','take-profit':'TPT price list via our link, Dec 29, 2026','vest-capital':'Vest checkout via our link, Dec 29, 2026'};
   function dealText(f){
     /* affiliatePending (data/firms.js) = no PropChamps code at the firm yet */
-    if (f.affiliatePending) return 'No code yet';
+    if (f.affiliatePending) return '<div class="fav-deal">No code yet</div>';
     var code = (f.promo&&f.promo.code)||'CHAMP';
     var d = String((f.promo&&f.promo.discount)||'');
-    if (!(f.promo&&f.promo.referralOnly) && /\d/.test(d)) return d.toUpperCase() + ' WITH ' + code;
-    return 'Code ' + code;
+    if (!(f.promo&&f.promo.referralOnly) && /\d/.test(d)) {
+      var on = CHAMP_ON[f.slug] ? '<div class="fav-deal-on">' + CHAMP_ON[f.slug].charAt(0).toUpperCase() + CHAMP_ON[f.slug].slice(1) + '</div>' : '';
+      return '<div class="fav-deal">' + d.toUpperCase() + (SCOPE[f.slug]||'') + ' WITH ' + code + '</div>' + on;
+    }
+    return '<div class="fav-deal">Code ' + code + '</div>';
   }
 
 
@@ -255,7 +266,7 @@ a{color:inherit;text-decoration:none}img{display:block;max-width:100%;height:aut
           '<div class="fav-vote-section">'+
             '<div class="fav-vote-label">'+(f.type||f.tagline||'')+'</div>'+
           '</div>'+
-          '<div class="fav-deal">'+dealText(f)+'</div>'+
+          '<div class="fav-deal-wrap">'+dealText(f)+'</div>'+
           '<button class="fav-btn" data-slug="'+f.slug+'" aria-pressed="'+voted+'">'+
             '<span class="heart"><svg width="16" height="16" viewbox="0 0 24 24" fill="'+(voted?'currentColor':'none')+'" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></span>'+
             (voted ? 'Saved' : 'Save firm')+
@@ -305,7 +316,7 @@ a{color:inherit;text-decoration:none}img{display:block;max-width:100%;height:aut
   function markVisible(){var vh=window.innerHeight; els.forEach(function(el){if(el.classList.contains('in'))return;var r=el.getBoundingClientRect();if(r.top<vh*0.95) el.classList.add('in');});}
   requestAnimationFrame(function(){markVisible();clearTimeout(TIMEOUT);});
   if (typeof IntersectionObserver === 'function'){
-    var io=new IntersectionObserver(function(entries){entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:0.06,rootMargin:'0px 0px -30px 0px'});
+    var io=new IntersectionObserver(function(entries){entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:0,rootMargin:'0px 0px -30px 0px'});
     els.forEach(function(el){if(!el.classList.contains('in')) io.observe(el);});
   } else {els.forEach(function(el){el.classList.add('in');});}
 })();

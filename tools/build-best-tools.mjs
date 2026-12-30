@@ -125,19 +125,23 @@ const figureOf = (f) => (!f || f.affiliatePending || !f.promo || f.promo.referra
 // Basis and date for each confirmed figure (owner rule 3). Shown only while firms.js still carries a figure
 // that starts with the same number; a mismatch prints a warning and shows the bare figure.
 const CHAMP_BASIS = {
-  'apex-trader': ['90%', 'evaluations, confirmed at checkout Oct 27, 2026 (not resets or PA activation fees)'],
-  'lucid-trading': ['50%', 'every Lucid account, confirmed at checkout Nov 30, 2026'],
-  'alpha-futures': ['40%', 'confirmed at checkout Oct 27, 2026'],
-  'tradeify': ['30%', "Tradeify's checkout, Nov 30, 2026 (25K plan $219 to $153.30)"],
-  'take-profit': ['$40', "Take Profit Trader's own site banner, Nov 30, 2026"],
-  'vest-capital': ['5%', "Vest's own page, Nov 30, 2026 ($1,000 to $950)"],
+  'apex-trader': ['90%', 'evaluations, owner-confirmed at checkout Oct 27, 2026 (not resets or PA activation fees)'],
+  'lucid-trading': ['50%', 'every Lucid account (Pro, Flex, Daily and Direct), owner-confirmed at checkout Nov 30, 2026'],
+  'alpha-futures': ['40–50%', "50% on Standard, Advanced, Direct and OPS 003, 40% on Zero and OPS 002, in Alpha's own checkout price quote, Dec 29, 2026 (add-ons not included)"],
+  'tradeify': ['30%', "every plan, in Tradeify's checkout price preview, Dec 29, 2026 (Select 50K $174 to $121.80)"],
+  'take-profit': ['40%', "Test accounts, in Take Profit Trader's own price catalog through our link, Dec 29, 2026 (not the activation fee)"],
+  'vest-capital': ['5–10%', "10% on evaluations and 5% on Instant, at Vest's own checkout through our link, Dec 29, 2026"],
 };
-// Firms with no confirmed figure: what we can honestly say next to the code.
+// Firms with no confirmed figure: what we can honestly say next to the code (no amount, no deal wording).
 const NO_FIGURE_NOTE = {
   'fundednext': 'use it at checkout; FundedNext\'s help center says partner codes match “the best available official FundedNext discount”',
-  'top-one-futures': 'use it at checkout; we couldn\'t confirm the amount it takes off without opening an account',
+  'top-one-futures': 'use it at checkout; Top One\'s checkout shows the price with the code before you pay',
+  'my-funded-futures': 'MFF fills it in at checkout through our link; check the price it shows there',
 };
 const DISCLOSE = 'PropChamps earns a commission when you buy through our links or with code CHAMP.';
+// Vest Prop Terms §6B (Dec 28, 2026 version): Champ's link applies CHAMP automatically, so say so before the click,
+// next to the button, with the commission line (same wording as build-firm-pages.js REF_LABEL).
+const REF_LABEL = { 'vest-capital': 'Champ’s referral link: Vest applies code CHAMP automatically.' };
 const CTA_ARROW = '<svg width="13" height="13" viewbox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
 const warned = new Set();
 function champLine(slug, f) {
@@ -166,7 +170,7 @@ function rankCard(slug, inner, visitOnly) {
   // owner rule 6: the commission line sits under each card's affiliate button (one per card, so it is never far
   // from a CTA on a long list); a firm with no code yet links its plain site, so it gets none
   inner = inner.replace(/\s*<p class="rank-card-disc">[\s\S]*?<\/p>/, '');
-  if (!f.affiliatePending && f.affiliateUrl) inner = inner.replace(/(\n([ \t]*)<div class="rank-foot">[^\n]*?<\/div>)/, (m, all, ws) => `${all}\n${ws}<p class="rank-card-disc">${DISCLOSE}</p>`);
+  if (!f.affiliatePending && f.affiliateUrl) inner = inner.replace(/(\n([ \t]*)<div class="rank-foot">[^\n]*?<\/div>)/, (m, all, ws) => `${all}\n${ws}<p class="rank-card-disc">${REF_LABEL[slug] ? esc(REF_LABEL[slug]) + ' ' : ''}${DISCLOSE}</p>`);
   return inner;
 }
 

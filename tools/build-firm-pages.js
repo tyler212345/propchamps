@@ -3,13 +3,15 @@
  * build-firm-pages.js — Pre-render the 9 firm review pages and the /firms/ hub
  * from data/firms.js (plus data/changelog.js for the dated "What changed" blocks).
  *
- * CODE CHAMP: THREE STATES (owner rules, Nov 30, 2026)
+ * CODE CHAMP: THREE STATES (owner rules, Nov 30, 2026; figures re-based Dec 29, 2026)
  *   Only code CHAMP is ever named: no firm's own public, monthly or sale code appears anywhere this script writes.
- *   confirmed   promo.discount names a figure ("50% off", "$40 off") AND CHAMP_BASIS below says how and when it
- *               was confirmed. The figure is always shown with that basis and date: hero value + sub-line, hero
- *               note, promo section, closing CTA and the hub's "With CHAMP" cell. CTAs read "Get 50% off".
+ *   confirmed   promo.discount names a figure ("50% off", a range like "40–50% off") AND CHAMP_BASIS below says
+ *               how and when it was confirmed. The figure is always shown with that basis and date: hero value +
+ *               sub-line, hero note, promo section, closing CTA and the hub's "With CHAMP" cell. CTAs read
+ *               "Get 50% off" (a range reads "Get up to 50% off"; a scoped figure adds what it covers,
+ *               "Get 40% off Tests").
  *   unconfirmed a code but no confirmed figure (promo.discount "See pricing", or the legacy promo.referralOnly
- *               flag): neutral wording only ("Code CHAMP", "CHAMP amount: Not confirmed", "Visit <firm>"),
+ *               flag): neutral wording only ("Code CHAMP", "CHAMP amount: No fixed figure", "Visit <firm>"),
  *               never deal, discount, % off, save, "Get this deal" or "Active offer".
  *   pending     affiliatePending true: no PropChamps code yet, so no CHAMP claim at all.
  *   Every block of firm CTAs carries COMMISSION ("PropChamps earns a commission ...") once, and every button to
@@ -77,7 +79,7 @@
  * or a page breaks one of the CHAMP rules above.
  *
  * data/firms.js stays the single source of truth for plan data. Editorial prose
- * below cites the Nov 30, 2026 re-check of every firm (see the firms.js header and
+ * below cites the Dec 28-29, 2026 re-check of every firm (see the firms.js header and
  * the dated entries in data/changelog.js).
  */
 'use strict';
@@ -155,38 +157,54 @@ function liveSlugs() { return FIRM_ORDER.filter(function (s) { return FIRMS[s] &
 // hero values while a firm has no code (no firm uses affiliatePending since Nov 5, 2026)
 const PENDING_CODE = 'None yet', PENDING_OFFER = 'No discount yet';
 // hero values for a code with no confirmed figure: neutral, never deal or discount wording
-const UNCONF_OFFER = 'Not confirmed', UNCONF_SUB = 'Check the checkout total';
+const UNCONF_OFFER = 'No fixed figure', UNCONF_SUB = 'Check the checkout total';
 
-// CHAMP FIGURES (owner rule, Nov 30, 2026): publish a figure only with its basis and date. A firm shows one only
-// when firms.js promo.discount names it ("50% off", "$40 off"), the firm isn't affiliatePending or
+// CHAMP FIGURES (owner rule, Nov 30, 2026; re-based Dec 29, 2026): publish a figure only with its basis and date.
+// A firm shows one only when firms.js promo.discount names it ("50% off", or a range such as "40–50% off" when
+// the rate differs by plan), the firm isn't affiliatePending or
 // promo.referralOnly, AND it has an entry here. To publish a newly confirmed figure: set promo.discount and
 // offerLine in firms.js, add the firm below (how and when it was confirmed), re-run. Remove an entry (or set
 // promo.discount back to "See pricing") and every surface returns to the neutral wording.
 //   short: hero and hub sub-line · line: one sentence with the figure, how it was confirmed and when
 const CHAMP_BASIS = {
-  'lucid-trading': { short: 'Checkout, Nov 30, 2026', line: 'Code CHAMP took 50% off every Lucid account (Pro, Flex, Daily and Direct) at our checkout check on Nov 30, 2026. Resets aren’t coupon-discounted.' },
-  'apex-trader': { short: 'Checkout, Oct 27, 2026', line: 'Code CHAMP took 90% off Apex evaluations at our checkout check on Oct 27, 2026, and Apex’s own pricing showed 90% coupon pricing on Nov 30, 2026. Coupon codes don’t cover resets or PA activation fees (Apex’s help center).' },
-  'tradeify': { short: 'Checkout test, Nov 30, 2026', line: 'Code CHAMP took 30% off in our test at Tradeify’s checkout on Nov 30, 2026: a 25K plan went from $219 to $153.30. Tradeify’s help center says codes don’t apply to resets.' },
-  'take-profit': { short: 'TPT’s site banner, Nov 30, 2026', line: 'Take Profit Trader’s own site banner, reached through our link on Nov 30, 2026, offered $40 off with code CHAMP (“GET 40$ OFF Using Code: CHAMP”).' },
-  'alpha-futures': { short: 'Checkout, Oct 27, 2026', line: 'Code CHAMP took 40% off at Alpha’s checkout in our check on Oct 27, 2026.' },
-  'vest-capital': { short: 'Vest’s own page, Nov 30, 2026', line: 'Vest’s own page applied 5% off to code CHAMP on Nov 30, 2026: a $1,000 Instant account went to $950 and a $2,000 one to $1,900.' }
+  'lucid-trading': { short: 'Checkout, Nov 30, 2026', line: 'Code CHAMP took 50% off every Lucid account (Pro, Flex, Daily and Direct) at our checkout check on Nov 30, 2026, before Lucid’s Dec 15-16, 2026 price change. Resets aren’t coupon-discounted.' },
+  'apex-trader': { short: 'Checkout, Oct 27, 2026', line: 'Code CHAMP took 90% off Apex evaluations at our checkout check on Oct 27, 2026. Coupon codes don’t cover resets or PA activation fees (Apex’s help center).' },
+  'tradeify': { short: 'Checkout preview, Dec 29, 2026', line: 'Code CHAMP took 30% off every Tradeify plan (Growth Gauntlet, Select and Lightning included) in Tradeify’s own pre-login checkout preview on Dec 29, 2026: Select 50K went from $174 to $121.80. Tradeify’s help center says codes don’t apply to resets.' },
+  'take-profit': { short: 'TPT’s price list, Dec 29, 2026', line: 'Take Profit Trader’s own price list, loaded through our link on Dec 29, 2026, priced every Test with code CHAMP at 60% of list, which is 40% off (Intraday 50K: $150 to $90 a month); its site banner still quotes a flat dollar amount. We haven’t confirmed renewals, and the $130 activation fee isn’t part of it.' },
+  'alpha-futures': { short: 'Alpha’s checkout quote, Dec 29, 2026', line: 'Code CHAMP took 50% off Standard, Advanced, Direct and OPS 003 and 40% off Zero and OPS 002 in Alpha’s own checkout price quote on Dec 29, 2026. Add-ons are never discounted.' },
+  'vest-capital': { short: 'Vest’s checkout, Dec 29, 2026', line: 'Through Champ’s referral link Vest applies code CHAMP automatically: on Dec 29, 2026 its own checkout took 10% off every evaluation (the $50K 1-Step went from $850 to $765) and 5% off Instant (the $25K Instant went from $1,000 to $950).' }
 };
+// "50% off" or a range ("40–50% off", "5–10% off") when the rate differs by plan
+var FIG_RE = /^(\d+(?:\s*[–-]\s*\d+)?%|\$\d[\d,]*) off\b/i;
 function champFigure(f) {
   var d = String((f && f.promo && f.promo.discount) || '').trim();
-  if (pending(f) || (f.promo && f.promo.referralOnly) || !/^(\d+%|\$\d[\d,]*) off\b/i.test(d)) return '';
+  if (pending(f) || (f.promo && f.promo.referralOnly) || !FIG_RE.test(d)) return '';
   if (!CHAMP_BASIS[f.slug]) { WARN.push(f.slug + ': promo.discount "' + d + '" has no CHAMP_BASIS entry, so no figure is shown'); return ''; }
-  return d.replace(/^(\S+) off.*$/i, '$1 off');
+  return d.match(FIG_RE)[0].replace(/\s*[–-]\s*/, '–');
 }
+function champRange(f) { return /–/.test(champFigure(f)); }
+// the largest % CHAMP takes at a firm (the top end of a range); 0 when there is no % figure
+function champMaxPct(f) { var m = champFigure(f).match(/(\d+)%/); return m ? +m[1] : 0; }
+// what a figure covers where it isn't every account (the ticker's CHAMP_SCOPE in tools/pc-build.mjs): Apex's coupon
+// skips resets and PA activation fees, and TPT's 40% is on Tests, never the $130 activation fee
+const CTA_SCOPE = { 'apex-trader': ' evals', 'take-profit': ' Tests' };
+// CTA wording: "50% off", "up to 50% off" for a range, "40% off Tests" where the figure covers one product
+function ctaFigure(f) { return (champRange(f) ? 'up to ' + champMaxPct(f) + '% off' : champFigure(f)) + (CTA_SCOPE[f.slug] || ''); }
 function confirmed(f) { return !!champFigure(f); }
-function figureLabel(f) { return champFigure(f).toUpperCase(); }          // "50% OFF" / "$40 OFF"
+function figureLabel(f) { return champFigure(f).toUpperCase(); }          // "50% OFF" / "40–50% OFF"
 function champLine(f) { return confirmed(f) ? CHAMP_BASIS[f.slug].line : ''; }
 // meta descriptions end with the figure only where it is confirmed
 function metaCode(f) { return confirmed(f) ? ' CHAMP ' + champFigure(f) + '.' : ' Code CHAMP.'; }
 // the commission disclosure that sits once with every block of firm CTAs (owner rule; Vest Prop Terms §6B(e))
 const COMMISSION = 'PropChamps earns a commission when you buy through our links or with code CHAMP.';
+// Firms whose referral link applies CHAMP by itself: the label sits next to EVERY button to the firm, before the
+// click (Vest Prop Terms §6B, Dec 28, 2026 version: a referral link that applies a code automatically must be clearly
+// identified, with the compensation disclosed, before the user chooses it)
+const REF_LABEL = { 'vest-capital': 'Champ’s referral link: Vest applies code CHAMP automatically.' };
+function disclose(slug) { return (REF_LABEL[slug] ? REF_LABEL[slug] + ' ' : '') + COMMISSION; }
 
-// Review dates. f.lastAudited (firms.js) wins when present; every firm was re-checked on Nov 30, 2026.
-const REVIEWED = { 'default': '2026-11-30' };
+// Review dates. f.lastAudited (firms.js) wins when present; every firm was re-checked on Dec 28-29, 2026.
+const REVIEWED = { 'default': '2026-12-29' };
 // First publication (git history of firms/<page>.html)
 const PUBLISHED = { 'default': '2026-05-28', 'fundednext': '2026-08-17', 'vest-capital': '2026-11-05' };
 function reviewedISO(slug, f) { return f.lastAudited || REVIEWED[slug] || REVIEWED['default']; }
@@ -312,7 +330,9 @@ const EXTRA_ATTRS = {
 // qualifier after a firm's name in the /firms/ "best for" lines, where its plan only qualifies with a condition
 const BF_QUAL = {
   noDllAll: { 'lucid-trading': ' (with the DLL switched off, which costs more)' },
-  instant: { 'apex-trader': ' ($50K Instant, limited time)' }
+  instant: { 'apex-trader': ' ($50K Instant, limited time)' },
+  daily: { 'alpha-futures': ' (OPS 002, a limited release)' },
+  noConsAll: { 'top-one-futures': ' (X-ZERO, a limited release)' }
 };
 function attrs(f) {
   var a = { noDll: false, noDllAll: false, daily: false, instant: false, noCons: false, noConsAll: false };
@@ -489,6 +509,9 @@ function accountsLink() { return IF(U.accounts, ' See <a href="' + U.accounts + 
 function newsLink() { return exists(U.news) ? ' See our <a href="' + U.news + '">news trading rules</a>.' : ''; }
 // Owner rule: only code CHAMP. The tip never names, recommends or compares a firm's own public code.
 function codeTips(f) {
+  // Vest and MFF fill in CHAMP themselves when opened through our link (Dec 29, 2026 checks); typing it is the fallback
+  if (f && (f.slug === 'vest-capital' || f.slug === 'my-funded-futures')) return '<strong>Code not working?</strong> Start from our link: it fills in CHAMP for you. If the code box is empty, type CHAMP in capitals with no spaces. ' +
+    'Firms also run their own sales, so check the total on the checkout page before you pay. ' + L(U.deals, 'Every code we list') + '.';
   return '<strong>Code not working?</strong> Type CHAMP in capitals with no spaces and start from our link so the referral is attached. ' +
     'Firms also run their own sales, so check the total on the checkout page before you pay. ' + L(U.deals, 'Every code we list') + '.';
 }
@@ -513,21 +536,25 @@ function promoHead(slug, f) {
   var has = exists(promoUrl(slug));
   return { nav: has ? 'Prices' : 'Promo code', h2: has ? amp(f.name) + ' prices' : amp(f.name) + ' promo code and prices' };
 }
-// MFF has no confirmed CHAMP figure, but its promo section reports one dated checkout test, so "we haven't
-// confirmed the amount" would contradict that line (owner rule 3: the test appears only there and on its promo page)
-const MFF_NOFIG = 'We don’t publish a fixed CHAMP figure for My Funded Futures; MFF applies its best available discount at checkout, so check the total before you pay.';
+// MFF has no site-wide CHAMP figure, but its promo section reports one dated checkout observation, so "we haven't
+// confirmed the amount" would contradict that line (owner rule 3: the observation appears only there and on its promo page)
+const MFF_NOFIG = 'We don’t publish a fixed CHAMP figure for My Funded Futures: through our link MFF fills in code CHAMP at checkout, and the price it gives can change, so check the total before you pay.';
+// Top One: no site-wide figure either, but its checkout shows the price with CHAMP before you open an account
+// (Dec 29, 2026), so "we haven't confirmed" / "can't see it without an account" would be wrong
+const TOP1_NOFIG = 'We don’t publish a fixed CHAMP figure for Top One Futures: its checkout shows the price with the code before you open an account, and the amount can change with Top One’s own sales, so check the total there before you pay.';
+const NOFIG_LINE = { 'my-funded-futures': MFF_NOFIG, 'top-one-futures': TOP1_NOFIG };
 // opening answer of every promo section: the confirmed figure with its basis and date, or neutral wording
 function promoAnswer(slug, f, tail) {
   if (pending(f)) return 'PropChamps doesn’t have a code for ' + amp(f.name) + ' yet, so you pay the list price.' + (tail ? ' ' + tail : '');
-  return (confirmed(f) ? champLine(f) : 'Use code ' + esc(promoCode(f)) + ' at checkout. ' + (slug === 'my-funded-futures' ? MFF_NOFIG : 'We haven’t confirmed the amount it takes off, so check the total on the checkout page before you pay.')) +
+  return (confirmed(f) ? champLine(f) : 'Use code ' + esc(promoCode(f)) + ' at checkout. ' + (NOFIG_LINE[slug] || 'We haven’t confirmed the amount it takes off, so check the total on the checkout page before you pay.')) +
     (tail ? ' ' + tail : '');
 }
 // CTA row inside a section: the affiliate button, a copy button and the commission line (owner rules 2 and 6)
 function ctaRow(slug, f) {
   if (pending(f)) return '';
-  var label = confirmed(f) ? 'Get ' + esc(champFigure(f)) + ' at ' + esc(SHORT[slug] || f.name) : 'Visit ' + esc(f.name);
+  var label = confirmed(f) ? 'Get ' + esc(ctaFigure(f)) + ' at ' + esc(SHORT[slug] || f.name) : 'Visit ' + esc(f.name);
   return '<div class="fx-cta-row"><a class="btn-primary" href="' + escAttr(f.affiliateUrl) + '" target="_blank" rel="sponsored noopener">' + label + ' ' + ARROW + '</a>' +
-    '<a class="btn-text js-copy-champ" href="#">Copy code ' + esc(promoCode(f)) + '</a></div><p class="fx-disclose">' + COMMISSION + '</p>';
+    '<a class="btn-text js-copy-champ" href="#">Copy code ' + esc(promoCode(f)) + '</a></div><p class="fx-disclose">' + disclose(slug) + '</p>';
 }
 // the close of every promo section: code tips, the promo-code subpage, the CTA row
 function promoFoot(slug, f) {
@@ -555,7 +582,7 @@ function changesSection(slug, f) {
 
 // ---------------------------------------------------------------------------
 // EDITORIAL CONTENT per firm. Numbers come from data/firms.js (tables) or the
-// Nov 30, 2026 re-check recorded in the firms.js header and data/changelog.js
+// Dec 28-29, 2026 re-check recorded in the firms.js header and data/changelog.js
 // (prose). Estimates (payout counts/averages/medians) are never stated here.
 // CHAMP wording always goes through champLine()/promoAnswer()/ctaRow(), never a hard-coded figure.
 // The "What changed" section is added by the build loop from data/changelog.js (changesAt sets its position).
@@ -580,7 +607,7 @@ CONTENT['lucid-trading'] = function (f) {
   var ph = promoHead(slug, f);
   return {
     title: 'Lucid Trading Review ' + YEAR + ': Is It Legit? Rules & Prices',
-    meta: 'Is Lucid Trading legit? We re-checked Pro, Flex, Daily & Direct on Nov 30, 2026: 90/10 split, $500 min payout, DLL on/off prices.' + metaCode(f),
+    meta: 'Is Lucid Trading legit? We re-checked Pro, Flex, Daily & Direct on Dec 29, 2026: 90/10 split, $500 min payout, DLL on/off prices.' + metaCode(f),
     h1: ['Lucid Trading', 'Review (' + YEAR + ')', ': Is It Legit? Pro, Flex, Daily &amp; Direct'],
     source: 'Lucid’s help center and site',
     changesAt: 1,
@@ -596,8 +623,8 @@ CONTENT['lucid-trading'] = function (f) {
         { i: 3, id: 'lucid-direct', label: 'Lucid Direct', price: direct.join(' / ') }
       ],
       priceLabel: 'One-time list price (DLL on)',
-      priceNote: 'Lucid’s list prices with the daily loss limit on (its default and cheaper build), read on its site on Nov 30, 2026. Daily is priced by the options you pick; the row shows the cheapest build.' +
-        (champ ? ' ' + champLine(f) + ' At 50% off, Pro 50K comes to ' + proC[1] + '.' : ''),
+      priceNote: 'Lucid’s list prices with the daily loss limit on (its default and cheaper build), read on its site on Dec 29, 2026; Lucid repriced Pro, Flex and Daily on Dec 15-16, 2026. Daily is priced by the options you pick; the row shows the cheapest build.' +
+        (champ ? ' ' + champLine(f) + ' At 50% off, Pro 50K would come to ' + proC[1] + ' (our arithmetic on the new list price).' : ''),
       picks: [
         ['lucid-pro', 'Pick Pro if', 'you want a 1-day pass (no consistency rule in the evaluation) and payout caps that rise after your first payout.'],
         ['lucid-flex', 'Pick Flex if', 'you want a lower price than Pro, no consistency rule once funded and a payout after 5 profit days, with no buffer to build first.'],
@@ -608,11 +635,11 @@ CONTENT['lucid-trading'] = function (f) {
     sections: [
       {
         id: 'legit', nav: 'Is it legit?', eyebrow: 'Trust', h2: 'Is Lucid Trading legit?',
-        answer: 'Lucid Trading publishes its full rulebook in a public help center, and that is what we check it against: four account paths, a 90/10 split and a $500 minimum payout on every path, with approved payouts sent within 2 business days. We read it in full on Nov 30, 2026. We have not verified a Lucid payout total, so we don’t quote one.',
+        answer: 'Lucid Trading publishes its full rulebook in a public help center, and that is what we check it against: four account paths, a 90/10 split and a $500 minimum payout on every path, with approved payouts sent within 2 business days. We re-read it on Dec 29, 2026. We have not verified a Lucid payout total, so we don’t quote one.',
         body: prose([
           h3('What we can verify'),
           ul([
-            'Payout terms: 90/10 on every path, a $500 minimum and funds sent within 2 business days of approval by Plaid (US), WorkMarket by ADP (bank or PayPal), Echlon instant bank transfers (rolling out in the UK, Germany and Spain) or crypto.',
+            'Payout terms: 90/10 on every path, a $500 minimum and funds sent within 2 business days of approval. Lucid’s payout-methods article (updated Dec 18, 2026) lists Plaid (instant, US), WorkMarket by ADP (US and international, bank or PayPal) and Echlon instant bank transfers for international traders (a staged rollout). Crypto is no longer listed there.',
             'Pricing: every Lucid account is a one-time fee with no monthly rebilling, and activation is free on Pro, Flex and Daily.',
             'A route past the simulated stage: after 5 payouts on Pro, Flex or Direct (or Daily’s max daily sim profit) you enter Lucid’s live review, and Lucid offers a cashout instead of going live: 50% of the live starting balance, paid at 90/10.'
           ]),
@@ -637,7 +664,7 @@ CONTENT['lucid-trading'] = function (f) {
           ['Daily', 'Any day, from profit above the buffer ($26,100 / $52,100 / $103,100 / $154,600), with positive net profit since the last payout; several requests per session with the DLL on', 'No per-payout cap. Reaching the max daily sim profit ($6K / $8K / $10K / $12K) moves you to live review'],
           ['Direct', 'Profit goal since the last payout ($1,500 / $3,000 / $6,000 / $9,000 first, then $1,250 / $2,500 / $3,500 / $4,500) plus 20% consistency', '$1,000 / $2,000 / $2,500 / $3,000 (payouts 1-3), then $1,000 / $2,500 / $3,000 / $3,500']
         ], { caption: 'Lucid payout rules by path, 25K / 50K / 100K / 150K' }) +
-          note('Sizes 25K / 50K / 100K / 150K, from Lucid’s help center and site, Nov 30, 2026. With the DLL on, funded accounts can request on demand from 6:00 PM to 3:45 PM ET (trading pauses for the day after an intraday request on Pro and Flex); with it off, payouts follow the end-of-day schedule. After payout 5 on Pro, Flex or Direct you move to Lucid’s live review; a move to live from Daily pays sim profit above the buffer up to $15,000 in total. ' +
+          note('Sizes 25K / 50K / 100K / 150K, from Lucid’s help center and site, Dec 29, 2026. With the DLL on, funded accounts can request on demand from 6:00 PM to 3:45 PM ET (trading pauses for the day after an intraday request on Pro and Flex); with it off, payouts follow the end-of-day schedule. After payout 5 on Pro, Flex or Direct you move to Lucid’s live review; a move to live from Daily pays sim profit above the buffer up to $15,000 in total. ' +
             IF(sub(slug, 'payout-rules'), 'Full detail: <a href="' + sub(slug, 'payout-rules') + '">Lucid Trading payout rules</a>.'))
       },
       {
@@ -665,7 +692,7 @@ CONTENT['lucid-trading'] = function (f) {
       },
       {
         id: 'accounts', nav: 'Accounts', eyebrow: 'Limits', h2: 'How many Lucid accounts can you have?',
-        answer: 'Up to 10 Lucid accounts per household, of which at most 5 can be funded, with every Lucid funded type counted together (for example 3 Direct + 2 Pro). Up to 5 accounts can be live.',
+        answer: 'Up to 10 Lucid accounts per household in total, evaluations and funded together, of which at most 5 can be funded, with every Lucid funded type counted together (for example 3 Direct + 2 Pro). Up to 5 accounts can be live.',
         body: prose([p('Automated trading systems and trade copiers are permitted across your own accounts. Hedging, microscalping and HFT are prohibited. If one household member is live, the others may not trade sim accounts. ' + IF(U.accounts, '<a href="' + U.accounts + '">Account limits at every firm</a>.'))])
       },
       {
@@ -686,7 +713,7 @@ CONTENT['lucid-trading'] = function (f) {
             ['Daily', amp(S(f, 2, 'Reset Fee')).replace(/ · /g, ' / ') + ' (cheapest build)'],
             ['Direct', 'None (straight to funded)']
           ], { caption: 'Lucid reset fees' }) +
-          note('Lucid’s list prices with the DLL on, read on its site on Nov 30, 2026' + (champ ? '; “with CHAMP” is our arithmetic at 50% off' : '') + '. Daily rows are the cheapest build (intraday evaluation and funded, DLL on, 40% consistency); Lucid’s default Daily build is ' + dailyDef.join(' / ') + ' list. Turning the DLL off or adding the 50% consistency option costs more. Activation is free on Pro, Flex and Daily; Direct is one payment.') +
+          note('Lucid’s list prices with the DLL on, read on its site on Dec 29, 2026 (repriced Dec 15-16, 2026)' + (champ ? '; “with CHAMP” is our arithmetic at 50% off on those prices, rounded to the cent (our checkout check was on Nov 30, before the repricing, so confirm the total at checkout)' : '') + '. Daily rows are the cheapest build (intraday evaluation and funded, DLL on, 40% consistency); Lucid’s default Daily build is ' + dailyDef.join(' / ') + ' list. Turning the DLL off or adding the 50% consistency option costs more. Activation is free on Pro, Flex and Daily; Direct is one payment.') +
           promoFoot(slug, f)
       }
     ],
@@ -698,9 +725,9 @@ CONTENT['lucid-trading'] = function (f) {
       { q: 'Does Lucid allow news trading?', a: 'Yes on Pro, Flex and Direct. LucidDaily is the exception: trading red-folder USD news on a funded Daily account is a hard breach, so be flat from 1 minute before to 1 minute after. A news violation also blocks on-demand payouts for 30 days. See our ' + L(U.news, 'news trading rules') + '.' },
       { q: 'Does Lucid charge a monthly or activation fee?', a: 'Neither. Every Lucid account is a one-time fee with no monthly rebilling, and activation is free on Pro, Flex and Daily. Direct is one payment that puts you straight into a funded account.' },
       { q: 'Is there a Lucid Trading promo code?', a: champ
-        ? 'Yes: ' + champLine(f) + ' With it, Pro 50K came to ' + proC[1] + ' against a ' + pro[1] + ' list price. ' + (exists(promoUrl(slug)) ? 'Every plan and size: ' + promoLink(slug, f) + '.' : 'The prices above show every plan and size.')
+        ? 'Yes: ' + champLine(f) + ' At 50% off, Pro 50K would come to ' + proC[1] + ' against today’s ' + pro[1] + ' list price (our arithmetic). ' + (exists(promoUrl(slug)) ? 'Every plan and size: ' + promoLink(slug, f) + '.' : 'The prices above show every plan and size.')
         : 'Use code CHAMP at checkout; we haven’t confirmed the amount it takes off, so check the total before you pay.' },
-      { q: 'How many Lucid accounts can I have?', a: 'Up to 10 Lucid accounts per household, of which at most 5 can be funded, with all Lucid funded types counted together. Up to 5 can be live. Trade copiers are allowed across your own accounts.' + accountsLink() },
+      { q: 'How many Lucid accounts can I have?', a: 'Up to 10 Lucid accounts per household in total (evaluations and funded together), of which at most 5 can be funded, with all Lucid funded types counted together. Up to 5 can be live. Trade copiers are allowed across your own accounts.' + accountsLink() },
       { q: 'Is Lucid Black still available?', a: 'No. Lucid Black is discontinued; only existing legacy accounts still run on it. New accounts are Pro, Flex, Daily or Direct.' },
       { q: 'What is LucidMaxx?', a: 'An invite-only program: only traders who have earned LucidMaxx status can buy it. It is now a 2-step program (an evaluation with 40% consistency, then pre-live, then live), and Lucid retired its old tiered LucidMaxx pricing on Oct 4, 2026.' }
     ]
@@ -712,41 +739,56 @@ CONTENT['alpha-futures'] = function (f) {
   var slug = 'alpha-futures', ph = promoHead(slug, f);
   var zero = DP(f, /^Alpha Zero/, /Monthly Price/), std = DP(f, /^Alpha Standard/, /Monthly Price/);
   var adv = DP(f, /^Alpha Advanced/, /Monthly Price/), dir = DP(f, /^Alpha Direct/, /One-Time Price/);
+  // limited Alpha OPS releases (open on Dec 29, 2026): one-time fees
+  var ops3 = DP(f, /^Alpha OPS 003/, /One-Time Price/), ops2 = DP(f, /^Alpha OPS 002/, /One-Time Price/);
+  // "With CHAMP": the first charge in Alpha's own checkout price quote (Dec 29, 2026)
+  function wc(re) { return vals(DP(f, re, /^With CHAMP/)); }
+  var champ = confirmed(f), zeroC = wc(/^Alpha Zero/), stdC = wc(/^Alpha Standard/), advC = wc(/^Alpha Advanced/), dirC = wc(/^Alpha Direct/);
+  var ops3C = wc(/^Alpha OPS 003/), ops2C = wc(/^Alpha OPS 002/);
+  [[zeroC, 3], [stdC, 3], [advC, 3], [dirC, 4], [ops3C, 3], [ops2C, 1]].forEach(function (x, k) {
+    if (x[0].length !== x[1]) WARN.push('alpha-futures: With CHAMP row ' + k + ' has ' + x[0].length + ' values, not ' + x[1]);
+  });
   return {
     title: 'Alpha Futures Review ' + YEAR + ': Rules, Payouts & Prices',
-    meta: 'Alpha Futures rules checked Nov 30, 2026: 90% split on every plan, 1-day Zero pass, no DLL on Advanced, up to 4 payouts a month.' + metaCode(f),
+    meta: 'Alpha Futures rules checked Dec 29, 2026: 90% split on every plan, 1-day Zero pass, no DLL on Advanced, up to 4 payouts a month.' + metaCode(f),
     h1: ['Alpha Futures', 'Review (' + YEAR + ')', ': Zero, Standard, Advanced &amp; Direct'],
     source: 'Alpha’s help center and site',
     chooser: {
       // 'alpha zero vs advanced' belongs to the payout-rules subpage once it exists
       h2: exists(sub(slug, 'payout-rules')) ? 'Alpha Futures plans at a glance' : 'Alpha Futures plans compared: Zero vs Standard vs Advanced vs Direct',
-      intro: 'Every plan pays 90% from the first payout. Zero, Standard and Advanced are monthly evaluations; Direct is one payment straight to a funded account.',
+      intro: 'Every plan pays 90% from the first payout. Zero, Standard and Advanced are monthly evaluations; Direct is one payment straight to a funded account. Two limited Alpha OPS releases were also open on Dec 29, 2026, both one-time fees: OPS 003 Static (5K-15K, micros, a fixed drawdown) and OPS 002 Alpha Daily (50K, daily payouts).',
       plans: [
         { i: 0, id: 'zero-plan', label: 'Alpha Zero', price: zero + ' a month' },
         { i: 1, id: 'standard-plan', label: 'Alpha Standard', price: std + ' a month' },
         { i: 2, id: 'advanced-plan', label: 'Alpha Advanced', price: adv + ' a month' },
-        { i: 3, id: 'direct-plan', label: 'Alpha Direct', price: dir + ' one-time' }
+        { i: 3, id: 'direct-plan', label: 'Alpha Direct', price: dir + ' one-time' },
+        { i: 4, id: 'ops-003-plan', label: 'OPS 003 Static (limited)', price: ops3 + ' one-time' },
+        { i: 5, id: 'ops-002-plan', label: 'OPS 002 Daily (limited)', price: ops2 + ' one-time' }
       ],
       priceLabel: 'List price',
-      priceNote: 'List prices on Alpha’s site and help center, Nov 30, 2026. Monthly billing stops when you pass. Standard’s optional no-consistency add-on costs +$70 / +$90 / +$110.' + (confirmed(f) ? ' ' + champLine(f) : ''),
+      priceNote: 'List prices on Alpha’s site, checkout and help center, Dec 29, 2026 (Standard rose to ' + std + ' on Dec 18-19, 2026). Monthly billing stops when you pass. Optional add-ons: Standard’s no-consistency add-on (+$70 / +$90 / +$110 a month) and Zero’s No-DLL add-on (+$30 / +$50 / +$70); codes don’t discount either. The OPS releases are limited and can close at any time.' + (champ ? ' ' + champLine(f) : ''),
       picks: [
-        ['zero-plan', 'Pick Zero if', 'you want the cheapest way in and a possible 1-day pass, and can accept a daily loss limit and the smallest payout caps.'],
+        ['zero-plan', 'Pick Zero if', 'you want a possible 1-day pass at 25K-100K and can accept a soft daily loss limit (a paid add-on removes it) and the smallest payout caps.'],
         ['standard-plan', 'Pick Standard if', 'you want bigger payout caps ($3,000-$5,000) at a mid price; the evaluation has a 50% consistency rule and 2 minimum days, and an optional add-on removes the qualified consistency rule.'],
         ['advanced-plan', 'Pick Advanced if', 'you want no daily loss limit at any stage, no news restrictions and $15,000 per request; it has the highest monthly price.'],
-        ['direct-plan', 'Pick Direct if', 'you want to skip the evaluation with one payment and can work to a 20% consistency rule and a profit target before each withdrawal.']
+        ['direct-plan', 'Pick Direct if', 'you want to skip the evaluation with one payment and can work to a 20% consistency rule and a profit target before each withdrawal.'],
+        ['ops-003-plan', 'Pick OPS 003 Static if', 'you trade micros on a small account and want a fixed drawdown floor with no consistency rule and no daily loss limit, while this limited release is open.'],
+        ['ops-002-plan', 'Pick OPS 002 Daily if', 'you want daily payout requests on a 50K with no daily loss limit, while this limited release is open.']
       ]
     },
     sections: [
       {
         id: 'payouts', nav: 'Payout rules', eyebrow: 'Payouts', h2: 'Payout rules at a glance',
-        answer: 'Alpha pays 90% on every plan, up to 4 withdrawals a month with no set payout dates, and says approved requests are paid within five business days. On Zero, Standard and Advanced you can withdraw up to 50% of your profit after 5 winning days of $200 or more since your last request. Direct uses a profit target plus a 20% consistency rule instead.',
+        answer: 'Alpha pays 90% on every plan and says approved requests are paid within five business days. On Zero, Standard and Advanced you can withdraw up to 50% of your profit after 5 winning days of $200 or more since your last request, up to 4 times a month. Direct uses a profit target plus a 20% consistency rule instead, and the limited OPS 002 Alpha Daily pays daily.',
         body: table(['Plan', 'When you can request', 'Minimum', 'Cap per request'], [
           ['Zero', '5 winning days of $200+ since the last request; up to 50% of profit', '$200', '$1,000 / $1,500 / $2,500 (25K-100K)'],
           ['Standard', 'Same 5-winning-day, 50%-of-profit rule', '$500', '$3,000 / $4,000 / $5,000 (50K-150K)'],
           ['Advanced', 'Same 5-winning-day, 50%-of-profit rule', '$1,000', '$15,000 at every size'],
-          ['Direct', 'Profit target since the last withdrawal ($1,500 / $3,000 / $6,000 / $9,000 first, then $1,000 / $2,000 / $4,000 / $6,000) and 20% consistency; no winning-day rule', '$500', '$1,000 / $2,000 / $2,500 / $3,000 (25K-150K)']
+          ['Direct', 'Profit target since the last withdrawal ($1,500 / $3,000 / $6,000 / $9,000 first, then $1,000 / $2,000 / $4,000 / $6,000) and 20% consistency; no winning-day rule', '$500', '$1,000 / $2,000 / $2,500 / $3,000 (25K-150K)'],
+          ['OPS 003 Static (limited)', '5 winning days of $100+ since the last request; up to 50% of profit', '$200', '$2,000 / $2,500 / $3,000 (5K-15K)'],
+          ['OPS 002 Daily (limited)', 'Daily, from profit above a $1,850 buffer, with $500 net profit between requests', '$500', '$15,000 (50K)']
         ], { caption: 'Alpha Futures payout rules by plan' }) +
-          note('From Alpha’s help center, Nov 30, 2026. The trader receives 90% of each request, and the max loss limit does not reset when you withdraw. On Zero and Standard qualified accounts your largest day must stay below 40% of net profit since the last request (20% on Direct; Advanced and Standard with the add-on have no qualified consistency rule); going over pauses payouts but does not breach the account. Methods: ACH, wire/SWIFT, Wise, Rise. ' +
+          note('From Alpha’s help center and plan pages, Dec 29, 2026. The trader receives 90% of each request, and the max loss limit does not reset when you withdraw. On Zero and Standard qualified accounts your largest day must stay below 40% of net profit since the last request (20% on Direct; Advanced, OPS 003, OPS 002 and Standard with the add-on have no qualified consistency rule); going over pauses payouts but does not breach the account. On OPS 002, $8,000 of daily sim profit moves you to live automatically. Methods: ACH, wire/SWIFT, Wise, Rise. ' +
             IF(sub(slug, 'payout-rules'), 'Full detail: <a href="' + sub(slug, 'payout-rules') + '">Alpha Futures payout rules</a>.'))
       },
       {
@@ -756,9 +798,11 @@ CONTENT['alpha-futures'] = function (f) {
           ['Zero (25K-100K)', vals(DP(f, /^Alpha Zero/, /^Evaluation Reset/)).join(' / '), vals(DP(f, /^Alpha Zero/, /^Qualified Reset/)).join(' / ')],
           ['Standard (50K-150K)', vals(DP(f, /^Alpha Standard/, /^Evaluation Reset/)).join(' / '), vals(DP(f, /^Alpha Standard/, /^Qualified Reset/)).join(' / ')],
           ['Advanced (50K-150K)', vals(DP(f, /^Alpha Advanced/, /^Reset Fee/)).join(' / '), 'None'],
-          ['Direct (25K-150K)', 'N/A (one-time, no evaluation)', 'N/A']
+          ['Direct (25K-150K)', 'N/A (one-time, no evaluation)', 'N/A'],
+          ['OPS 003 Static (5K-15K)', 'No reset', 'No reset'],
+          ['OPS 002 Daily (50K)', '$299 (Alpha’s help center)', 'Not stated']
         ], { caption: 'Alpha Futures reset fees' }) +
-          note('A qualified reset can be used twice per account, and only before your first payout request. Standard’s no-consistency add-on adds the same +$70 / +$90 / +$110 to the evaluation reset. From Alpha’s help center and pricing cards, Nov 30, 2026.')
+          note('A qualified reset can be used twice per account, only before your first payout request and only within 7 days of the breach. Add-ons add the same amount to the evaluation reset (Standard’s no-consistency add-on +$70 / +$90 / +$110, Zero’s No-DLL add-on +$30 / +$50 / +$70). Alpha’s help center lists a lower Standard 100K reset than its checkout; the table shows the checkout figure. From Alpha’s checkout, help center and pricing cards, Dec 29, 2026.')
       },
       {
         id: 'rules', nav: 'Trading rules', eyebrow: 'Rules', h2: 'Alpha Futures trading rules',
@@ -767,12 +811,14 @@ CONTENT['alpha-futures'] = function (f) {
           ['Zero', amp(DP(f, /^Alpha Zero/, /^Max Position/)), amp(DP(f, /^Alpha Zero/, /^Scaling Plan/))],
           ['Standard', amp(DP(f, /^Alpha Standard/, /^Max Position/)), amp(DP(f, /^Alpha Standard/, /^Scaling Plan/))],
           ['Advanced', amp(DP(f, /^Alpha Advanced/, /^Max Position/)), 'None: full contracts from day 1'],
-          ['Direct', amp(DP(f, /^Alpha Direct/, /^Max Position/)), 'None']
+          ['Direct', amp(DP(f, /^Alpha Direct/, /^Max Position/)), 'None'],
+          ['OPS 003 Static', amp(DP(f, /^Alpha OPS 003/, /^Max Position/)), 'None'],
+          ['OPS 002 Daily', amp(DP(f, /^Alpha OPS 002/, /^Max Position/)), 'None']
         ], { caption: 'Alpha Futures position limits and scaling' }) +
           prose([ul([
-            '<strong>Daily Loss Guard:</strong> hitting it flattens your positions and locks the account until the next session at 6 PM ET; the account doesn’t fail.',
-            '<strong>Max loss limit:</strong> trails the end-of-day balance high and stops at the starting balance (a 50K Zero locks at $50,000 once the end-of-day balance reaches $52,000). Intraday equity that touches it still ends the account.',
-            '<strong>Banned:</strong> AI, bots and full automation (semi-automation is fine if you place the trades), HFT above 100 trades a day, tick scalping, hedging (including long NQ against short MNQ), VPNs and trading within 2% of a CME price limit.',
+            '<strong>Daily Loss Guard:</strong> hitting it flattens your positions and locks the account until the next session at 6 PM ET; the account doesn’t fail. Advanced, OPS 003 and OPS 002 have none, and on new Zero purchases a No-DLL add-on (+$30 / +$50 / +$70) removes it from the evaluation and the qualified account.',
+            '<strong>Max loss limit:</strong> trails the end-of-day balance high and stops at the starting balance (a 50K Zero locks at $50,000 once the end-of-day balance reaches $52,000); OPS 003 Static uses a fixed floor instead. Intraday equity that touches it still ends the account.',
+            '<strong>Banned:</strong> AI, bots and full automation (semi-automation is fine if you place the trades), HFT above 100 trades a day, tick scalping, hedging (including long NQ against short MNQ), “all or nothing” max-size trading that uses the daily limit as a stop, order-book spamming, several limit orders at the same price, exploiting fills in gapped or illiquid markets, account rolling or stacking, group trading (including shared devices), VPNs and trading within 2% of a CME price limit.',
             '<strong>Activity:</strong> trade at least once every 10 trading days.',
             '<strong>Countries:</strong> Alpha restricts several countries, including China, Turkey, the Philippines, Nigeria, Pakistan, Vietnam and Malaysia; the US is not restricted.'
           ])])
@@ -784,33 +830,38 @@ CONTENT['alpha-futures'] = function (f) {
       },
       {
         id: 'accounts', nav: 'Accounts', eyebrow: 'Limits', h2: 'How many Alpha Futures accounts can you have?',
-        answer: 'Qualified-account limits are per plan: Zero 5, Standard 5 (3 if bought before Jul 27, 2026), Direct 5 and Advanced 3. Holding any active Advanced qualified account caps your total at 3, and Alpha’s terms cap every user at 5 qualified accounts in total.',
-        body: prose([p('Alpha’s own pages conflict on the details (its terms say an active Standard or Advanced account limits you to 3; its help center says only Advanced), so check before you scale up. Alpha allows one username per person and one individual per household. Copying your own trades across accounts in your own name is allowed; group and reverse trading are prohibited. ' + IF(U.accounts, '<a href="' + U.accounts + '">Account limits at every firm</a>.'))])
+        answer: 'Qualified-account limits are per plan: Zero 5, Standard 5 (3 if bought before Jul 27, 2026), Direct 5 and Advanced 3, plus OPS 003 5 and OPS 002 3 while those releases are open. Holding any active Advanced qualified account caps your total at 3, and Alpha’s terms cap every user at 5 qualified accounts in total.',
+        body: prose([p('Alpha’s own pages conflict on the details (its terms say an active Standard or Advanced account limits you to 3; its help center says only Advanced), so check before you scale up. Alpha allows one username per person and one individual per household. Copying your own trades across accounts in your own name is allowed, including with the Tradecopia copier (an Alpha account can lead or follow your other prop accounts, at your own risk); group and reverse trading are prohibited. ' + IF(U.accounts, '<a href="' + U.accounts + '">Account limits at every firm</a>.'))])
       },
       {
         // '<firm> promo code' belongs to /firms/alpha-futures/promo-code once it exists
         id: 'promo-code', nav: ph.nav, eyebrow: 'Prices & code', h2: ph.h2,
-        answer: promoAnswer(slug, f, 'List prices before the code:'),
+        answer: promoAnswer(slug, f, champ ? 'List prices and the first charge with the code:' : 'List prices before the code:'),
         body: table(['Plan', '25K', '50K', '100K', '150K'], [
-          ['Zero (monthly)'].concat(zero.split(' / '), ['—']),
-          ['Standard (monthly)', '—'].concat(std.split(' / ')),
-          ['Advanced (monthly)', '—'].concat(adv.split(' / ')),
+          ['Zero (monthly)'].concat(zero.split(' / '), ['—'])
+        ].concat(champ ? [['Zero · with CHAMP (40%)'].concat(zeroC, ['—'])] : [], [
+          ['Standard (monthly)', '—'].concat(std.split(' / '))
+        ], champ ? [['Standard · with CHAMP (50%)', '—'].concat(stdC)] : [], [
+          ['Advanced (monthly)', '—'].concat(adv.split(' / '))
+        ], champ ? [['Advanced · with CHAMP (50%)', '—'].concat(advC)] : [], [
           ['Direct (one-time)'].concat(dir.split(' / '))
-        ], { caption: 'Alpha Futures list prices' }) +
-          note('List prices on Alpha’s site and help center, Nov 30, 2026. Standard’s optional no-consistency add-on costs +$70 / +$90 / +$110 a month.') +
+        ], champ ? [['Direct · with CHAMP (50%)'].concat(dirC)] : [], [
+          ['OPS 002 Daily (one-time, limited)', '—', ops2, '—', '—']
+        ], champ ? [['OPS 002 · with CHAMP (40%)', '—', ops2C[0] || '—', '—', '—']] : []), { caption: 'Alpha Futures list prices' + (champ ? ' and prices with CHAMP' : '') }) +
+          note('List prices on Alpha’s site and checkout, Dec 29, 2026' + (champ ? '; “with CHAMP” is the first charge in Alpha’s own checkout price quote that day' : '') + '. OPS 003 Static (limited) is ' + ops3 + ' one-time for 5K / 10K / 15K' + (champ ? ' (' + ops3C.join(' / ') + ' with CHAMP)' : '') + '. Add-ons are never discounted: Standard’s no-consistency add-on is +$70 / +$90 / +$110 a month and Zero’s No-DLL add-on +$30 / +$50 / +$70. On Zero, Standard, Advanced and Direct, Alpha’s own December promotion (through Dec 31, 2026) priced its plans the same as the code on Dec 29, 2026; on OPS 002 Alpha’s own offer took 30%, less than CHAMP’s 40%. The rate may change after December, so check the total at checkout.') +
           promoFoot(slug, f)
       }
     ],
     faq: [
       { q: 'Does Alpha Futures have an activation fee?', a: 'No. Activation is $0 on every Alpha plan; Advanced accounts bought after Jul 8, 2026 no longer pay the old activation fee. You pay the monthly evaluation fee (or Direct’s one-time price), and billing stops when you pass.' },
-      { q: 'Is Alpha Futures a monthly subscription?', a: 'Zero, Standard and Advanced are billed monthly while you are in the evaluation (Zero ' + zero + ' list for 25K-100K); billing stops when you pass, and qualified accounts have no monthly fee. Direct is one payment (' + dir + ' list for 25K-150K).' },
-      { q: 'How fast does Alpha Futures pay?', a: 'Alpha says approved requests are paid within five business days or less. You can request up to 4 times a month: after 5 winning days of $200+ on Zero, Standard and Advanced, or once Direct’s profit target and 20% consistency rule are met.' },
+      { q: 'Is Alpha Futures a monthly subscription?', a: 'Zero, Standard and Advanced are billed monthly while you are in the evaluation (Zero ' + zero + ' list for 25K-100K); billing stops when you pass, and qualified accounts have no monthly fee. Direct is one payment (' + dir + ' list for 25K-150K), and so are the limited OPS releases (OPS 003 Static ' + ops3 + ', OPS 002 Alpha Daily ' + ops2 + ').' },
+      { q: 'How fast does Alpha Futures pay?', a: 'Alpha says approved requests are paid within five business days or less. You can request up to 4 times a month: after 5 winning days of $200+ on Zero, Standard and Advanced, or once Direct’s profit target and 20% consistency rule are met. The limited OPS 002 Alpha Daily allows daily requests.' },
       { q: 'Does Alpha Futures use Tradovate?', a: 'Tradovate is not on Alpha’s platform list. Alpha supports ' + andList(f.platformsList) + '.' },
       { q: 'Can you trade news on Alpha Futures?', a: 'Yes in every evaluation and on Advanced qualified accounts. On Zero, Standard and Direct qualified accounts you may hold through news, but no order may execute within 2 minutes either side of a red-folder event; profit from trades in that window is voided.' + newsLink() },
-      { q: 'How many Alpha Futures accounts can I have?', a: 'Zero 5, Standard 5 (3 if bought before Jul 27, 2026), Direct 5 and Advanced 3 qualified accounts, with 5 in total per user under Alpha’s terms. Any active Advanced qualified account caps you at 3, and Alpha allows one individual per household.' + accountsLink() },
+      { q: 'How many Alpha Futures accounts can I have?', a: 'Zero 5, Standard 5 (3 if bought before Jul 27, 2026), Direct 5 and Advanced 3 qualified accounts (OPS 003 5 and OPS 002 3 while open), with 5 in total per user under Alpha’s terms. Any active Advanced qualified account caps you at 3, and Alpha allows one individual per household.' + accountsLink() },
       { q: 'Is there an Alpha Futures promo code?', a: confirmed(f) ? 'Yes: ' + champLine(f) + ' ' + (exists(promoUrl(slug)) ? 'Prices by plan: ' + promoLink(slug, f) + '.' : 'The list prices above are before the code.') : 'Use code CHAMP at checkout and check the total before you pay.' },
       // 'alpha payout cap / how much can I withdraw' belongs to /firms/alpha-futures/payout-rules (summary table above links it)
-      { q: 'Is Alpha Futures shutting down?', a: 'We found no sign of it: all four plans (Zero, Standard, Advanced and Direct) were live on Alpha’s site and help center at our Nov 30, 2026 check, and Alpha publishes ' + f.payoutTotal + ' in performance fees paid.' },
+      { q: 'Is Alpha Futures shutting down?', a: 'We found no sign of it: all four core plans (Zero, Standard, Advanced and Direct) plus two limited Alpha OPS releases were on sale on Alpha’s site at our Dec 29, 2026 check, and Alpha publishes ' + f.payoutTotal + ' in approved payouts (its homepage, Dec 29, 2026).' },
       { q: 'Is Alpha Futures the same as Alpha Capital?', a: 'No. They are separate companies and brands: Alpha Futures does futures and Alpha Capital does forex, although both belong to the Alpha Group.' }
     ]
   };
@@ -821,15 +872,26 @@ CONTENT['apex-trader'] = function (f) {
   var slug = 'apex-trader', ph = promoHead(slug, f);
   var stdI = vals(DP(f, /^Intraday/, /^Eval Price/)), nafI = vals(DP(f, /^Intraday/, /^No-Activation/));
   var stdE = vals(DP(f, /^EOD/, /^Eval Price/)), nafE = vals(DP(f, /^EOD/, /^No-Activation/));
-  var act = vals(DP(f, /^Intraday/, /^PA Activation Fee/))[0] || '—';
-  [stdI, nafI, stdE, nafE].forEach(function (a, k) { if (a.length !== 4) WARN.push('apex-trader: price row ' + k + ' has ' + a.length + ' values, not 4'); });
-  var champ = confirmed(f), pctOff = champ ? parseInt(champFigure(f), 10) / 100 : 0;
+  var stdT = vals(DP(f, /^Intraday/, /^Eval Price on Tradovate/));
+  // PA activation fee on Standard builds, per type: the first value of each row is the fee at every size in a dated
+  // window (Dec 21-27, 2026: Intraday $79, EOD $99; it was higher earlier in December); the rest of the row is the
+  // fee by size during Apex's Dec 28-30 sale
+  var actRowI = DP(f, /^Intraday/, /^PA Activation Fee/), actRowE = DP(f, /^EOD/, /^PA Activation Fee/);
+  var actI = vals(actRowI)[0] || '—', actE = vals(actRowE)[0] || '—';
+  var saleI = vals(actRowI).slice(1), saleE = vals(actRowE).slice(1);
+  function span(a) { var n = a.map(usdNum).sort(function (x, y) { return x - y; }); return n.length ? usd(n[0]) + '-' + usd(n[n.length - 1]) : '—'; }
+  [stdI, nafI, stdE, nafE, stdT].forEach(function (a, k) { if (a.length !== 4) WARN.push('apex-trader: price row ' + k + ' has ' + a.length + ' values, not 4'); });
+  if (!/at every size/.test(actRowI) || !/at every size/.test(actRowE)) WARN.push('apex-trader: a PA activation fee row no longer says "at every size": reword the activation copy');
+  // the dated window for that fee, e.g. "Dec 21 to 27, 2026"
+  var actWhen = (String(actRowI).match(/at every size from ([A-Z][a-z]{2} \d{1,2} to \d{1,2}, 20\d\d)/) || [])[1];
+  if (!actWhen || String(actRowE).indexOf('at every size from ' + actWhen) < 0) { WARN.push('apex-trader: the PA activation fee rows don\'t share one "at every size from <date> to <date>, <year>" window'); actWhen = actWhen || 'December 2026'; }
+  var champ = confirmed(f), pctOff = champ ? champMaxPct(f) / 100 : 0;
   // our arithmetic: evaluation after CHAMP plus the one-time activation fee (Standard) or nothing (No-Activation)
   function allIn(list, fee) { return list.map(function (x) { return usd(usdNum(x) * (1 - pctOff) + (fee ? usdNum(fee) : 0)); }); }
   var dllPa = DP(f, /^Intraday/, /^Daily Loss Limit \(Funded PA\)/).replace(/^Tiered and soft, set from the prior close: /, '');
   return {
     title: 'Apex Trader Funding Review ' + YEAR + ': Rules, Payouts & Costs',
-    meta: 'Apex Trader Funding checked Nov 30, 2026: Intraday vs EOD Trail, 1-day pass, tiered funded DLL, payout caps, the 50% rule and what each build costs.',
+    meta: 'Apex Trader Funding checked Dec 29, 2026: Intraday vs EOD Trail, 1-day pass, tiered funded DLL, payout caps, the 50% rule and what each build costs.',
     h1: ['Apex Trader Funding', 'Review (' + YEAR + ')', ': Rules, Payouts &amp; Costs'],
     source: 'Apex’s site and help center',
     chooser: {
@@ -840,7 +902,7 @@ CONTENT['apex-trader'] = function (f) {
         { i: 1, id: 'eod-trail', label: 'EOD Trail', price: 'Standard ' + stdE.join(' / ') + '<br>No-Activation ' + nafE.join(' / ') }
       ],
       priceLabel: 'List eval price',
-      priceNote: 'List prices on Apex’s site, Nov 30, 2026 (one-time, no rebill); Apex moves its No-Activation prices between sales. Standard builds add a one-time PA activation fee when you pass (' + act + ' at every size on Nov 30, 2026).' + (champ ? ' ' + champLine(f) : ''),
+      priceNote: 'Apex’s list prices between its sales, read on its site on Dec 26-27, 2026 (one-time, no rebill; Intraday Standard is ' + stdT.join(' / ') + ' on Tradovate). Standard builds add a one-time PA activation fee when you pass: ' + actI + ' on Intraday and ' + actE + ' on EOD at every size from ' + actWhen + '. Apex runs frequent site-wide sales that change both its prices and its activation fees (during its Dec 28-30, 2026 sale the fee ran ' + span(saleI) + ' on Intraday and ' + span(saleE) + ' on EOD, by size), so check both at checkout.' + (champ ? ' ' + champLine(f) : ''),
       picks: [
         ['intraday-trail', 'Pick Intraday Trail if', 'you want no daily loss limit in the evaluation and can manage a drawdown that trails your intraday peak.'],
         ['eod-trail', 'Pick EOD Trail if', 'you want the drawdown to update only at the end of the day, in exchange for an evaluation daily loss limit of $500 / $1,000 / $1,500 / $2,000.']
@@ -877,7 +939,7 @@ CONTENT['apex-trader'] = function (f) {
           ['Payout count', 'Maximum 6 payouts per PA, then the PA closes'],
           ['Timing', 'Apex says requests are reviewed within 2 business days and most payouts arrive within 5-11 business days in total']
         ], { caption: 'Apex Trader Funding payout rules' }) +
-          note('From Apex’s help center, Nov 30, 2026. Apex lists different caps for payouts 2-5 on its Intraday and EOD pages, so we only show the first and sixth. ' +
+          note('From Apex’s help center (rules re-checked against its Dec 17-29, 2026 versions). Apex lists different caps for payouts 2-5 on its Intraday and EOD pages, so we only show the first and sixth. ' +
             IF(sub(slug, 'payout-rules'), 'Full detail: <a href="' + sub(slug, 'payout-rules') + '">Apex payout rules</a>.'))
       },
       {
@@ -886,11 +948,11 @@ CONTENT['apex-trader'] = function (f) {
         body: table(['Rule', 'Funded PA (25K / 50K / 100K / 150K)'], [
           ['Daily loss limit', 'Tiered and soft, set from the prior close: ' + amp(dllPa)],
           ['Contracts', 'Start at 1 / 2 / 3 / 4 minis and rise to 2 / 4 / 6 / 10 with the prior close (evaluations allow 4 / 6 / 8 / 12)'],
-          ['Activation', 'Pay within 7 days of passing; ' + act + ' one-time on Standard builds on Nov 30, 2026, free on No-Activation builds'],
+          ['Activation', 'Pay within 7 days of passing; one-time on Standard builds, ' + actI + ' (Intraday) or ' + actE + ' (EOD) at every size from ' + actWhen + ', changing with Apex’s sale calendar; free on No-Activation builds'],
           ['Activity', 'At least 2 trading days of $50+ net profit in every rolling 30 days, or the PA is closed'],
           ['Copy trading', 'Allowed across your own PAs in the same direction; never with other traders']
         ], { caption: 'Apex funded account rules' }) +
-          note('From Apex’s help center and user agreement, Nov 30, 2026. Evaluations on Rithmic and WealthCharts stop trailing at the profit-target balance; Tradovate evaluations keep trailing.')
+          note('From Apex’s help center and user agreement (re-checked against its Dec 17-29, 2026 versions). Evaluations on Rithmic and WealthCharts stop trailing at the profit-target balance; Tradovate evaluations keep trailing.')
       },
       {
         // '<firm> coupon code' belongs to /firms/apex-trader/promo-code once it exists
@@ -904,23 +966,23 @@ CONTENT['apex-trader'] = function (f) {
           ['EOD Trail · No-Activation'].concat(nafE)
         ], { caption: 'Apex list evaluation prices' }) +
           (champ ? h3('Cost to get funded with code CHAMP (our arithmetic)') + table(['Build', '25K', '50K', '100K', '150K'], [
-            ['Intraday · Standard + ' + act + ' activation'].concat(allIn(stdI, act)),
+            ['Intraday · Standard + ' + actI + ' activation'].concat(allIn(stdI, actI)),
             ['Intraday · No-Activation'].concat(allIn(nafI)),
-            ['EOD · Standard + ' + act + ' activation'].concat(allIn(stdE, act)),
+            ['EOD · Standard + ' + actE + ' activation'].concat(allIn(stdE, actE)),
             ['EOD · No-Activation'].concat(allIn(nafE))
           ], { caption: 'Apex cost to get funded with code CHAMP' }) +
-            note('Our arithmetic: ' + champFigure(f) + ' the evaluation plus the one-time activation fee Apex showed on Nov 30, 2026 (' + act + ' on Standard builds, free on No-Activation). Coupon codes don’t cover the activation fee, and Apex says discounted activation fees end with its promotion (its October and November pricing showed $89-$159), so check the fee at checkout.') : '') +
-          note('List prices on Apex’s site, Nov 30, 2026. Apex moves its No-Activation prices between sales.') +
+            note('Our arithmetic: ' + champFigure(f) + ' the between-sales list price, assuming the rate we saw at checkout on Oct 27, 2026 applies to every build, plus the one-time activation fee as it stood from ' + actWhen + ' (' + actI + ' Intraday and ' + actE + ' EOD on Standard builds, free on No-Activation). Coupon codes don’t cover the activation fee, and Apex changes both its prices and the fee during its sales, so check the total at checkout.') : '') +
+          note('Apex’s list prices between its sales, read on its site on Dec 26-27, 2026 (Rithmic and WealthCharts; Intraday Standard is ' + stdT.join(' / ') + ' on Tradovate). Apex runs frequent site-wide sales that change these prices.') +
           promoFoot(slug, f)
       },
       {
         id: 'limited', nav: 'Instant & Legacy', eyebrow: 'Limited time', h2: 'Apex’s limited-time products: $50K Instant, 5-Packs and Legacy',
-        answer: 'On Nov 30, 2026 Apex was also selling three limited-time products: a $50K Instant Sim Funded account that skips the evaluation, evaluation 5-Packs and monthly Legacy accounts in 6 sizes up to $300K. Each has its own rules.',
+        answer: 'In December 2026 Apex was also selling a $50K Instant Sim Funded account that skips the evaluation and evaluation 5-Packs, and its monthly Legacy accounts come back only during some promotions. Each has its own rules.',
         body: prose([ul([
-          '<strong>$50K Instant Sim Funded:</strong> $1,970 list, one-time, no evaluation. A $1,500 intraday trailing drawdown, a $1,000 daily loss limit that closes the account (unlike the soft DLL on PAs), 55% consistency between payouts and up to 5 accounts.',
-          '<strong>5-Packs:</strong> every Intraday and EOD size is sold in packs of five, which share one 30-day window from purchase.',
-          '<strong>Legacy accounts:</strong> a monthly subscription ($177-$847 a month by size and platform) with their own rules: 30% consistency, 100% of the first $25K then 90/10, payout caps on the first 5 payouts. They count toward the 20-PA limit, and Apex’s Legacy PA rules still bar trade-copying software.'
-        ]), p('Apex says these are limited-time offers, so check they are still on sale before you plan around one.')])
+          '<strong>$50K Instant Sim Funded:</strong> $1,790 list since about Dec 21, 2026 (it was $1,970), one-time, no evaluation. A $1,500 intraday trailing drawdown, a $1,000 daily loss limit that closes the account (unlike the soft DLL on PAs), 55% consistency between payouts.',
+          '<strong>5-Packs:</strong> Standard builds come in packs of five at every size and type, No-Activation builds at every Intraday size and at EOD 25K and 50K. All five accounts in a pack share one 30-day window from purchase.',
+          '<strong>Legacy accounts:</strong> a monthly subscription that Apex sells only during some promotions. Its Legacy page listed $197-$847 a month by size and platform, with a $99 PA fee, on Dec 17, 2026, and Legacy had left the homepage picker by Dec 24. Their own rules: 30% consistency, 100% of the first $25K then 90/10, payout caps on the first 5 payouts. They count toward the 20-PA limit, and Apex’s Legacy PA rules still bar trade-copying software.'
+        ]), p('Apex calls these limited-time offers, so check they are still on sale before you plan around one.')])
       },
       {
         id: 'news', nav: 'News & accounts', eyebrow: 'News & limits', h2: 'Apex news rules and account limits',
@@ -932,15 +994,15 @@ CONTENT['apex-trader'] = function (f) {
       }
     ],
     faq: [
-      { q: 'Is Apex Trader Funding legit?', a: 'Apex publishes its rules in a public help center, which is what we check it against, and its homepage counter showed ' + f.payoutTotal + ' in total compensation since 2022 on Nov 30, 2026 (a firm-published figure we haven’t audited). Payouts are capped per request and a funded account closes after 6 payouts; Apex says most payouts arrive within 5-11 business days.' },
+      { q: 'Is Apex Trader Funding legit?', a: 'Apex publishes its rules in a public help center, which is what we check it against, and its homepage counter showed ' + f.payoutTotal + ' in total compensation since 2022 on Dec 29, 2026 (a firm-published figure we haven’t audited). Payouts are capped per request and a funded account closes after 6 payouts; Apex says most payouts arrive within 5-11 business days.' },
       { q: 'Is Apex Trader Funding a monthly subscription?', a: 'No. Apex evaluations are a one-time fee with no rebill. Each evaluation is active for 30 days, and there are no resets. The limited-time Legacy accounts are the exception: they bill monthly.' },
-      { q: 'Does Apex have an activation fee?', a: 'On the Standard build, yes: a one-time PA activation fee when you pass, ' + act + ' at every size on Apex’s site on Nov 30, 2026 (its October and November pricing showed $89-$159, and Apex says discounted fees end with the promotion). The No-Activation build costs more up front and skips it. Coupon codes don’t apply to activation fees.' },
+      { q: 'Does Apex have an activation fee?', a: 'On the Standard build, yes: a one-time PA activation fee when you pass. From ' + actWhen + ' it was ' + actI + ' on Intraday and ' + actE + ' on EOD at every size; during its Dec 28-30 sale it ran ' + span(saleI) + ' on Intraday and ' + span(saleE) + ' on EOD, by size. The No-Activation build costs more up front and skips it. Coupon codes don’t apply to activation fees.' },
       { q: 'What is the difference between Apex Intraday Trail and EOD Trail?', a: 'Both have the same targets ($1,500-$9,000), drawdown ($1,000-$4,000) and 1-day pass. Intraday Trail has no daily loss limit in the evaluation but trails your intraday peak; EOD Trail only updates the drawdown at the end of the day and has a $500-$2,000 daily loss limit in the evaluation. Once funded, both use the same tiered daily loss limit.' + (exists(U.apexDd) ? ' More in <a href="' + U.apexDd + '">Apex drawdown explained</a>.' : '') },
-      { q: 'Does Apex have a consistency rule?', a: 'Only on funded PAs, not in the evaluations: no single trading day may be 50% or more of the profit since your last payout. Going over is not a breach; it delays your payout until more profitable days bring that day under 50% (per Apex’s help center, Nov 30, 2026).' + (exists(U.cons) ? ' See <a href="' + U.cons + '">how consistency rules work</a>.' : '') },
+      { q: 'Does Apex have a consistency rule?', a: 'Only on funded PAs, not in the evaluations: no single trading day may be 50% or more of the profit since your last payout. Going over is not a breach; it delays your payout until more profitable days bring that day under 50% (per Apex’s help center, December 2026).' + (exists(U.cons) ? ' See <a href="' + U.cons + '">how consistency rules work</a>.' : '') },
       { q: 'Can you trade news on Apex?', a: 'Yes, with your normal strategy. News-only or straddle strategies, hedging and automation are prohibited, and you must be flat by market close.' + newsLink() },
       { q: 'How many Apex accounts can you have?', a: 'Up to 20 active PAs per household, with every PA type (Legacy included) counted together. Evaluations are unlimited, and copying your own trades across your own PAs is allowed.' + accountsLink() },
-      { q: 'Does Apex have instant funding?', a: 'For a limited time: a $50K Instant Sim Funded account was on Apex’s site on Nov 30, 2026 at $1,970 list, with a $1,500 intraday trailing drawdown and a $1,000 daily loss limit that closes the account.' },
-      { q: 'What are Apex legacy accounts?', a: 'Older-style monthly accounts that Apex brings back during sales, in 6 sizes up to $300K. They were on sale on Nov 30, 2026 with 30% consistency, 100% of the first $25K then 90/10 and caps on the first 5 payouts.' },
+      { q: 'Does Apex have instant funding?', a: 'For a limited time: a $50K Instant Sim Funded account, $1,790 list on Apex’s site since about Dec 21, 2026, with a $1,500 intraday trailing drawdown and a $1,000 daily loss limit that closes the account.' },
+      { q: 'What are Apex legacy accounts?', a: 'Older-style monthly accounts that Apex sells only during some promotions, in 6 sizes up to $300K, with 30% consistency, 100% of the first $25K then 90/10 and caps on the first 5 payouts. Apex’s Legacy page listed them on Dec 17, 2026; they had left its homepage picker by Dec 24, 2026.' },
       { q: 'Does Apex support TradingView?', a: 'Yes, through Tradovate. Apex runs on ' + andList(f.platformsList.filter(function (x) { return x !== 'NinjaTrader'; })) + ', and every account includes a NinjaTrader license.' }
     ]
   };
@@ -949,62 +1011,74 @@ CONTENT['apex-trader'] = function (f) {
 /* ============================== TRADEIFY ============================== */
 CONTENT['tradeify'] = function (f) {
   var slug = 'tradeify', ph = promoHead(slug, f);
-  var growth = vals(DP(f, /^GROWTH/, /One-Time Payment/), 4), growthR = vals(DP(f, /^GROWTH/, /^Reset Fee/), 4);
+  // Growth Gauntlet (10K-150K, since Dec 20, 2026) replaced the Growth evaluation; existing accounts run as Legacy Growth
+  var gaunt = vals(DP(f, /^GROWTH GAUNTLET/, /^One-Time Payment/)), pack = vals(DP(f, /^GROWTH GAUNTLET/, /^Five-Pack/));
   var sel = vals(DP(f, /^SELECT — Evaluation/, /^One-Time Payment \(list\)/), 4), sel30 = vals(DP(f, /^SELECT — Evaluation/, /^One-Time Payment, 30%/), 4);
   var sel50 = vals(DP(f, /^SELECT — Evaluation/, /^One-Time Payment, 50%/), 4), selR = vals(DP(f, /^SELECT — Evaluation/, /^Reset Fee$/), 4);
   var selR30 = vals(DP(f, /^SELECT — Evaluation/, /^Reset Fee, 30%/), 4), selR50 = vals(DP(f, /^SELECT — Evaluation/, /^Reset Fee, 50%/), 4);
-  var light = vals(DP(f, /^LIGHTNING/, /One-Time Payment/), 4), s300 = vals(DP(f, /^SELECT 300K/, /One-Time Payment/));
-  [growth, growthR, sel, sel30, sel50, selR, selR30, selR50, light].forEach(function (a, k) { if (a.length !== 4) WARN.push('tradeify: price row ' + k + ' has ' + a.length + ' values, not 4'); });
-  var s300price = s300.length > 1 ? s300[0] + ' (help center) or ' + s300[1] + ' (homepage card)' : (s300[0] || '—');
+  var light = vals(DP(f, /^LIGHTNING/, /One-Time Payment/), 4);
+  var s300 = vals(DP(f, /^SELECT 300K/, /^One-Time Payment \(list\)/))[0] || '—';
+  var s300a = vals(DP(f, /^SELECT 300K/, /^One-Time Payment, 30%/))[0] || '—', s300b = vals(DP(f, /^SELECT 300K/, /^One-Time Payment, 50%/))[0] || '—';
+  // Miami Plan V3 default builds: soft DLL then no DLL (10K / 25K / 50K)
+  var miami = vals(DP(f, /^MIAMI PLAN/, /^One-Time Payment/)), mSoft = miami.slice(0, 3), mNone = miami.slice(3, 6);
+  [sel, sel30, sel50, selR, selR30, selR50, light].forEach(function (a, k) { if (a.length !== 4) WARN.push('tradeify: price row ' + k + ' has ' + a.length + ' values, not 4'); });
+  [[gaunt, 5, 'Gauntlet'], [pack, 5, 'Gauntlet five-pack'], [mSoft, 3, 'Miami soft DLL'], [mNone, 3, 'Miami no DLL']].forEach(function (x) {
+    if (x[0].length !== x[1]) WARN.push('tradeify: ' + x[2] + ' row has ' + x[0].length + ' values, not ' + x[1]);
+  });
+  var champ = confirmed(f), pctOff = champ ? champMaxPct(f) / 100 : 0;
+  function withC(a) { return a.map(function (x) { return usd(usdNum(x) * (1 - pctOff)); }); }
   return {
-    title: 'Tradeify Review ' + YEAR + ': Growth vs Select vs Lightning Rules',
-    meta: 'Tradeify Growth, Select & Lightning checked Nov 30, 2026: one-time fees, no activation fee, 90/10 split, daily Select payouts, Select 300K.' + metaCode(f),
-    h1: ['Tradeify', 'Review (' + YEAR + ')', ': Growth, Select &amp; Lightning'],
+    title: 'Tradeify Review ' + YEAR + ': Gauntlet vs Select vs Lightning Rules',
+    meta: 'Tradeify Growth Gauntlet, Select, Lightning & Miami V3 checked Dec 29, 2026: one-time fees, no activation fee, daily Select payouts.' + metaCode(f),
+    h1: ['Tradeify', 'Review (' + YEAR + ')', ': Growth Gauntlet, Select &amp; Lightning'],
     source: 'Tradeify’s site, help center and trader agreement',
     chooser: {
       // 'tradeify select vs growth' belongs to the payout-rules subpage once it exists
-      h2: exists(sub(slug, 'payout-rules')) ? 'Tradeify plans at a glance' : 'Tradeify plans compared: Growth vs Select vs Lightning',
-      intro: 'Every core Tradeify plan is a one-time payment with no activation fee, and sim-funded accounts pay 90/10. Select gives you a second choice after the evaluation: the Daily path or the Flex path. Select 300K is a permanent larger tier.',
+      h2: exists(sub(slug, 'payout-rules')) ? 'Tradeify plans at a glance' : 'Tradeify plans compared: Growth Gauntlet vs Select vs Lightning',
+      intro: 'Every Tradeify plan is a one-time payment with no activation fee. Sim-funded Growth Gauntlet, Select and Lightning accounts pay 90/10, and Miami Plan V3 lets you pick your split. Select gives you a second choice after the evaluation: the Daily path or the Flex path. Select 300K and Miami Plan V3 (which Tradeify flags as beta) are permanent plans.',
       plans: [
-        { i: 0, id: 'growth', label: 'Growth', price: growth.join(' / ') },
+        { i: 0, id: 'growth-gauntlet', label: 'Growth Gauntlet', price: gaunt.join(' / ') + ' (10K-150K)' },
         { i: 1, id: 'select-daily', label: 'Select · Daily path', price: sel.join(' / ') },
         { i: 2, id: 'select-flex', label: 'Select · Flex path', price: sel.join(' / ') },
         { i: 3, id: 'lightning', label: 'Lightning', price: light.join(' / ') },
-        { i: 4, id: 'select-300k', label: 'Select 300K', price: s300price }
+        { i: 4, id: 'select-300k', label: 'Select 300K', price: s300 },
+        { i: 5, id: 'miami-v3', label: 'Miami Plan V3', price: 'Soft DLL ' + mSoft.join(' / ') + '<br>No DLL ' + mNone.join(' / ') }
       ],
       priceLabel: 'One-time list price',
-      priceNote: 'List prices from Tradeify’s help center and site, Nov 30, 2026. Select is shown at the default 40% consistency; the 30% option is ' + sel30.join(' / ') + ' and the 50% add-on ' + sel50.join(' / ') + '. Both Select paths start from the same Select evaluation.' + (confirmed(f) ? ' ' + champLine(f) : ''),
+      priceNote: 'List prices from Tradeify’s site, checkout and help center, Dec 29, 2026. The Growth Gauntlet replaced the Growth evaluation on Dec 20, 2026; existing Growth accounts continue as Legacy Growth under their old rules. Select is shown at the default 40% consistency; the 30% option is ' + sel30.join(' / ') + ' and the 50% add-on ' + sel50.join(' / ') + ' (Select 300K: ' + s300a + ' and ' + s300b + '). Both Select paths start from the same Select evaluation. Miami Plan V3 is priced by the target, split and DLL you pick; the row shows the default build.' + (champ ? ' ' + champLine(f) : ''),
       picks: [
-        ['growth', 'Pick Growth if', 'you want a 1-day minimum and no consistency rule in the evaluation, and can trade under a soft daily loss limit and a 35% funded consistency rule.'],
+        ['growth-gauntlet', 'Pick the Growth Gauntlet if', 'you want no minimum days and no consistency rule in the evaluation, from a 10K size up, and can live with flat payout caps, 40% funded consistency, no resets and an account that closes after its 5th payout.'],
         ['select-daily', 'Pick Select Daily if', 'you want daily payouts and no funded consistency rule; caps are smaller ($600-$2,500) and the funded account has a soft DLL.'],
         ['select-flex', 'Pick Select Flex if', 'you want no daily loss limit at any stage (25K-150K) and larger caps, paid after every 5 winning days.'],
         ['lightning', 'Pick Lightning if', 'you want to skip the evaluation and can work to a 20% / 25% / 30% consistency rule and a $1,000 minimum request.'],
-        ['select-300k', 'Pick Select 300K if', 'you want one large account: a $14,000 target, $8,000 drawdown, $4,000 daily loss limit and Flex payouts of up to $10,000. Tradeify checks your identity before you buy.']
+        ['select-300k', 'Pick Select 300K if', 'you want one large account: a $14,000 target, $8,000 drawdown, $4,000 daily loss limit and Flex payouts of up to $10,000. Tradeify checks your identity before you buy.'],
+        ['miami-v3', 'Pick Miami Plan V3 if', 'you trade micros and want a static drawdown, no consistency rule, daily payouts and your own choice of target, split and DLL. 10% of every payout goes to a live fund, and it runs on Tradovate only.']
       ]
     },
     sections: [
       {
         id: 'payouts', nav: 'Payout rules', eyebrow: 'Payouts', h2: 'Payout rules at a glance',
-        answer: 'Select Daily pays daily from profit above a buffer. Growth and Select Flex pay after every 5 profitable or winning days. Lightning has no minimum day count: you request once the profit goal and the consistency rule are met (Tradeify markets it as 5-day payouts). Sim-funded Growth, Select and Lightning accounts pay 90/10.',
+        answer: 'Select Daily and Miami Plan V3 pay daily. The Growth Gauntlet pays every 3 days once funded, up to 5 payouts before the account closes, and Select Flex after every 5 winning days. Lightning has no minimum day count: you request once the profit goal and the consistency rule are met (Tradeify markets it as 5-day payouts). Sim-funded Gauntlet, Select and Lightning accounts pay 90/10.',
         body: table(['Plan', 'When you can request', 'Minimum', 'Cap per payout'], [
-          ['Growth', '5 profitable days of $100 / $150 / $200 / $250 and a balance of $26,500 / $53,000 / $104,500 / $156,500; 35% consistency', '$250 / $500 / $1,000 / $1,500', '$1,000 / $1,500 / $2,000 / $2,500 on the 1st, rising to $1,000 / $3,000 / $4,000 / $5,000 from the 4th'],
+          ['Growth Gauntlet (10K-150K)', 'Every 3 days once funded, with a 40% funded consistency rule; at most 5 payouts, then the account closes', '$100 / $250 / $500 / $1,000 / $1,500', '$500 / $1,000 / $1,500 / $2,000 / $2,500, flat'],
           ['Select Daily', 'Any day, from profit above a buffer of $1,100 / $2,100 / $2,600 / $3,600', '$250', '$600 / $1,250 / $1,750 / $2,500, and at most 2x the profit since the last payout'],
           ['Select Flex', 'Every 5 winning days of $100 / $150 / $200 / $250; no balance floor', '$250', '50% of profit, up to $1,250 / $2,500 / $3,500 / $4,500 ($2,000 / $3,000 / $4,000 on 50K-150K with the 50% add-on)'],
           ['Lightning', 'Profit goal ($1,500 / $3,000 / $6,000 / $9,000 first, then $1,000 / $2,000 / $3,500 / $4,500) and 20% / 25% / 30% consistency for payouts 1 / 2 / 3+', '$1,000', '$1,000 / $2,000 / $2,500 / $3,000 (payouts 1-3), then $1,000 / $2,500 / $3,000 / $3,500'],
-          ['Select 300K', 'Flex: winning days of $750; Daily: profit above a $6,100 buffer', '—', 'Flex: 50% of profit up to $10,000; Daily: up to $4,000 a day']
+          ['Select 300K', 'Flex: winning days of $750; Daily: profit above a $6,100 buffer', '—', 'Flex: 50% of profit up to $10,000; Daily: up to $4,000 a day'],
+          ['Miami Plan V3 (10K-50K)', 'Daily, with no consistency rule', '$200 / $400 / $600', 'No cap stated; 10% of every payout goes to a live fund']
         ], { caption: 'Tradeify payout rules by plan' }) +
-          note('Sizes 25K / 50K / 100K / 150K, from Tradeify’s help center, Nov 30, 2026. Select Daily caps apply to accounts bought from Sep 1, 2026 (earlier accounts: $600 / $1,000 / $1,500 / $2,500). At least 50% of account profit must come from trades held longer than 10 seconds, and more than half your trades must be held that long. Payouts go through Rise (bank ACH or crypto), and Tradeify says they are usually processed within 24 hours of approval. ' +
+          note('Sizes 25K / 50K / 100K / 150K unless the row says otherwise, from Tradeify’s help center and site, Dec 29, 2026. Legacy Growth accounts (no longer sold) keep their old rules: 5 trading days above $100 / $150 / $200 / $250 per payout, 35% funded consistency and caps from $1,000 / $1,500 / $2,000 / $2,500 rising to $1,000 / $3,000 / $4,000 / $5,000. Select Daily caps apply to accounts bought from Sep 1, 2026 (earlier accounts: $600 / $1,000 / $1,500 / $2,500). At least 50% of account profit must come from trades held longer than 10 seconds, and more than half your trades must be held that long. Payouts go through Rise (bank ACH or crypto), and Tradeify says they are usually processed within 24 hours of approval. ' +
             IF(sub(slug, 'payout-rules'), 'Full detail: <a href="' + sub(slug, 'payout-rules') + '">Tradeify payout rules</a>.'))
       },
       {
         id: 'rules', nav: 'Drawdown & DLL', eyebrow: 'Rules', h2: 'Tradeify drawdown, daily loss limit and session rules',
-        answer: 'Every core Tradeify plan uses an end-of-day (EOD) drawdown. The daily loss limit is a soft pause, not a breach: Growth and Lightning have one at every size except Lightning 25K, Select has none in the evaluation (25K-150K), and only the Select Daily funded path adds one.',
-        body: table(['Plan', 'Max drawdown', 'Daily loss limit', 'Consistency'], [0, 1, 2, 3, 4].map(function (i) {
+        answer: 'The Growth Gauntlet, Select and Lightning use an end-of-day (EOD) drawdown; Miami Plan V3 uses a static one. The daily loss limit is a soft pause, not a breach: the Gauntlet and Lightning have one at every size except Lightning 25K, Select has none in the evaluation (25K-150K) and only the Select Daily funded path adds one, and on Miami you pick none or soft at purchase.',
+        body: table(['Plan', 'Max drawdown', 'Daily loss limit', 'Consistency'], [0, 1, 2, 3, 4, 5].map(function (i) {
           return [titleCase(f.plansSummary[i].name), amp(S(f, i, 'Max Drawdown')), amp(S(f, i, 'Daily Loss Limit')), amp(S(f, i, 'Consistency Rule'))];
         }), { caption: 'Tradeify drawdown, DLL and consistency by plan' }) +
           prose([ul([
-            '<strong>Drawdown lock:</strong> a funded drawdown locks at start + $100 once your end-of-day balance passes the drawdown + $100, or as soon as you request a payout. Evaluations never lock.',
-            '<strong>Soft DLL:</strong> hitting it pauses trading until 6 PM ET and the account doesn’t fail. On Growth and Lightning it rises to the drawdown amount once you are up 6%.',
+            '<strong>Drawdown lock:</strong> a funded EOD drawdown locks at start + $100 once your end-of-day balance passes the drawdown + $100, or as soon as you request a payout. Evaluations never lock.',
+            '<strong>Soft DLL:</strong> hitting it pauses trading until 6 PM ET and the account doesn’t fail. On Lightning, Legacy Growth and funded Gauntlet accounts it rises to the drawdown amount once you are up 6% (not on Select Daily or in the Gauntlet evaluation).',
             '<strong>Lightning 100K:</strong> accounts bought from Nov 23, 2026 have a $2,250 DLL and a $3,500 drawdown (earlier ones: $2,500 and $4,000).',
             '<strong>Session:</strong> close every position by 4:45 PM ET (open positions are closed for you without failing the account). News trading is allowed.',
             '<strong>Hedging:</strong> banned in one account, across your accounts and against your accounts at other prop firms. Copying your own trades in the same direction is allowed.',
@@ -1012,46 +1086,52 @@ CONTENT['tradeify'] = function (f) {
           ]), p(L(U.dll, 'What a daily loss limit is') + ' · ' + L(U.dd, 'EOD vs intraday drawdown') + '.')])
       },
       {
-        id: 'other', nav: 'Miami & live', eyebrow: 'Other programs', h2: 'Inter Miami, the Elite live program and Tradeify’s own numbers',
-        answer: 'Tradeify also sells a limited Inter Miami plan with its own rules, and it moves its best sim traders into a mandatory Elite live program. It publishes pass and payout rates for its evaluations.',
+        id: 'other', nav: 'Miami & live', eyebrow: 'Other programs', h2: 'Miami Plan V3, the Elite live program and Tradeify’s own numbers',
+        answer: 'Tradeify also sells Miami Plan V3, a micros-only plan you configure at purchase, and it moves its best sim traders into a mandatory Elite live program. It publishes pass and payout rates for its evaluations.',
         body: prose([ul([
-          '<strong>Inter Miami V2 (limited drop):</strong> 10K / 25K / 50K, micros only, a static $500 / $1,000 / $1,500 drawdown, no consistency rule or minimum days and payouts any time. The split is 80% to you, 10% to a live fund and 10% to Tradeify, on Tradovate only.',
-          '<strong>Elite live:</strong> Tradeify’s help center and trader agreement say you can be considered after 3 payouts on one account or 10 in total (its homepage says 5). Once selected the move is mandatory: every sim and evaluation account closes, and live starts at a $0 balance with an 80/20 split, an EOD drawdown, no DLL and daily payouts. Traders Tradeify moves to Elite-Only Mode get no discounts.',
+          '<strong>Miami Plan V3</strong> (permanent and flagged beta, since Dec 20, 2026, in place of the limited Inter Miami V2): 10K / 25K / 50K, micros only (10 / 20 / 30), a static $500 / $1,000 / $1,500 drawdown, no consistency rule or minimum days and daily payouts ($200 / $400 / $600 minimum). You lock in the profit target (5%, 6% or 7%), your split (70%, 80% or 90%) and the DLL (none or soft) at purchase; the default build lists at ' + mSoft.join(' / ') + ' with the soft DLL or ' + mNone.join(' / ') + ' without. 10% of every payout goes to a live fund (capped at $5,000, with no Tradeify top-up), and you go live at $20,000 of gross payouts on one Miami account or $50,000 across all of them. Tradovate only.',
+          '<strong>Elite live:</strong> Tradeify’s help center, homepage and trader agreement say you can be considered after 3 payouts on one account or 10 in total. Once selected the move is mandatory: every sim and evaluation account closes, and live starts at a $0 balance with an 80/20 split, an EOD drawdown, no DLL and daily payouts. Under its Dual Live Program (Dec 20, 2026), Tradeify may first put you on a Dual Sim account under full Elite Live rules and move you to a Dual Live account at its discretion. Traders Tradeify moves to Elite-Only Mode get no discounts.',
           '<strong>Tradeify’s published numbers</strong> (Aug 2025-Jul 2026): 17.2% of evaluation accounts passed, and 28.5% of funded participants received a payout.'
         ])])
       },
       {
         id: 'accounts', nav: 'Accounts', eyebrow: 'Limits', h2: 'How many Tradeify accounts can you have?',
-        answer: 'Five sim-funded accounts per person and per household, in any mix of Growth, Select and Lightning (3 for residents of Spain, Italy, Brazil and Colombia), with at most 3 funded 300K and 3 Miami accounts.',
-        body: prose([p('Holding an Elite Live account means no other accounts, for you or anyone in your household. Copying your own trades across your own accounts is allowed in the same direction; copying between people is prohibited. ' + IF(U.accounts, '<a href="' + U.accounts + '">Account limits at every firm</a>.'))])
+        answer: 'Up to 5 sim-funded accounts per household in any mix of Legacy Growth, Select, Lightning and Miami (at most 3 funded Select 300K; Miami at most 5 × 10K, 3 × 25K or 2 × 50K), plus up to 5 active Growth Gauntlets on top, so 10 in total.',
+        body: prose([p('Gauntlet evaluations are capped at 15 a month and Miami purchases at 15 a month. Tradeify’s limits article (Dec 21, 2026) says Select evaluations aren’t capped, though its pricing reference says 15 per 30 days. Residents of some countries must pass identity verification (KYC) before a funded account: Tradeify’s KYC policy lists Brazil, China, India, Italy, Mexico, Romania, South Korea, Spain, Taiwan, Thailand, the UAE and the UK. Holding an Elite Live account means no other accounts, for you or anyone in your household. Copying your own trades across your own accounts is allowed in the same direction; copying between people is prohibited. ' + IF(U.accounts, '<a href="' + U.accounts + '">Account limits at every firm</a>.'))])
       },
       {
         id: 'promo-code', nav: ph.nav, eyebrow: 'Prices & code', h2: ph.h2,
-        answer: promoAnswer(slug, f, 'Every core Tradeify plan is a one-time payment with no activation fee; these are the list prices and reset fees before any code.'),
-        body: table(['Plan', '25K', '50K', '100K', '150K'], [
-          ['Growth'].concat(growth),
-          ['Growth reset'].concat(growthR),
-          ['Select (40%, default)'].concat(sel),
-          ['Select reset (40%)'].concat(selR),
-          ['Select, 30% option'].concat(sel30),
-          ['Select reset (30%)'].concat(selR30),
-          ['Select, 50% add-on'].concat(sel50),
-          ['Select reset (50%)'].concat(selR50),
-          ['Lightning (no evaluation, no resets)'].concat(light)
-        ], { caption: 'Tradeify list prices and reset fees' }) +
-          note('List prices and reset fees from Tradeify’s help center, Nov 30, 2026. Select 300K is ' + s300price + ', with no resets. A 5% bundle discount applies to five identical Growth or Select 25K/50K accounts bought in one checkout. Tradeify also runs its own monthly sale.') +
+        answer: promoAnswer(slug, f, 'Every Tradeify plan is a one-time payment with no activation fee; these are the list prices and reset fees' + (champ ? ', with our arithmetic at the code’s 30%:' : ' before any code.')),
+        body: table(['Plan', '10K', '25K', '50K', '100K', '150K'], [
+          ['Growth Gauntlet (no resets)'].concat(gaunt),
+          ['Gauntlet five-pack'].concat(pack)
+        ].concat(champ ? [['Gauntlet · with CHAMP'].concat(withC(gaunt))] : [], [
+          ['Select (40%, default)', '—'].concat(sel)
+        ], champ ? [['Select · with CHAMP', '—'].concat(withC(sel))] : [], [
+          ['Select reset (40%)', '—'].concat(selR),
+          ['Select, 30% option', '—'].concat(sel30),
+          ['Select reset (30%)', '—'].concat(selR30),
+          ['Select, 50% add-on', '—'].concat(sel50),
+          ['Select reset (50%)', '—'].concat(selR50),
+          ['Lightning (no evaluation, no resets)', '—'].concat(light)
+        ], champ ? [['Lightning · with CHAMP', '—'].concat(withC(light))] : [], [
+          ['Miami V3 default, soft DLL'].concat(mSoft, ['—', '—']),
+          ['Miami V3 default, no DLL'].concat(mNone, ['—', '—'])
+        ]), { caption: 'Tradeify list prices and reset fees' + (champ ? ', with code CHAMP' : '') }) +
+          note('List prices and reset fees from Tradeify’s site and help center, Dec 29, 2026' + (champ ? '; “with CHAMP” is our arithmetic at 30% off, which Tradeify’s own checkout preview matched for Select 50K that day' : '') + '. Select resets are the help center’s figures; Tradeify’s homepage shows slightly different ones, so check your dashboard. Select 300K is ' + s300 + ' (' + s300a + ' with 30% consistency, ' + s300b + ' with the 50% add-on), with no resets. Five-packs cover the Gauntlet at every size and Select 25K and 50K, and Tradeify’s help center says they stack with codes. Codes don’t apply to resets. Tradeify’s own December promotion also takes 30%, through Dec 31, 2026.') +
           promoFoot(slug, f)
       }
     ],
     faq: [
-      { q: 'Is Tradeify a one-time fee?', a: 'Yes. Since 03/31/26 every core Tradeify plan (Growth, Select and Lightning) is a one-time payment; monthly subscriptions were removed.' },
+      { q: 'Is Tradeify a one-time fee?', a: 'Yes. Since 03/31/26 every Tradeify plan is a one-time payment, and that holds for the Growth Gauntlet, Select, Lightning and Miami Plan V3; monthly subscriptions were removed.' },
+      { q: 'What is the Tradeify Growth Gauntlet?', a: 'Tradeify’s replacement for the Growth evaluation since Dec 20, 2026: 10K to 150K for ' + gaunt[0] + ' to ' + gaunt[gaunt.length - 1] + ' one-time, no minimum days and no evaluation consistency, then a 40% consistency rule once funded, a payout every 3 days with flat caps and at most 5 payouts before the account closes. There are no resets. Existing Growth accounts continue as Legacy Growth.' },
       { q: 'Does Tradeify have an activation fee?', a: 'No. There is no activation fee on any Tradeify plan.' },
-      { q: 'Does Tradeify have a daily loss limit?', a: 'Growth does (' + DP(f, /^GROWTH/, /Daily Loss Limit/).replace(/ \(.*$/, '') + ', soft). Select has none in the evaluation at 25K-150K; the Select Daily funded path adds one ($500 / $1,000 / $1,250 / $1,750), while Select Flex has none at any stage on 25K-150K. Lightning has none on 25K and $1,250 / $2,250 / $3,000 on 50K-150K (100K accounts bought from Nov 23, 2026). Select 300K has a $4,000 DLL. Every Tradeify DLL is a soft pause, not a breach.' },
+      { q: 'Does Tradeify have a daily loss limit?', a: 'The Growth Gauntlet does (' + DP(f, /^GROWTH GAUNTLET/, /Daily Loss Limit/).replace(/ \(.*$/, '') + ' on 10K-150K, soft). Select has none in the evaluation at 25K-150K; the Select Daily funded path adds one ($500 / $1,000 / $1,250 / $1,750), while Select Flex has none at any stage on 25K-150K. Lightning has none on 25K and $1,250 / $2,250 / $3,000 on 50K-150K (100K accounts bought from Nov 23, 2026). Select 300K has a $4,000 DLL, and on Miami Plan V3 you choose none or a soft DLL at purchase. Every Tradeify DLL is a soft pause, not a breach.' },
       // 'tradeify payout frequency / payout rules' belongs to /firms/tradeify/payout-rules (summary table above links it)
       { q: 'Does Tradeify pay out in crypto?', a: 'Yes. Every sim-funded payout goes through Rise, where you can withdraw by bank ACH or in crypto, on any Tradeify plan.' },
-      { q: 'What platforms does Tradeify support?', a: 'Tradovate (with NinjaTrader and TradingView), Rithmic (Tradesea, Quantower, Sierra Chart and R|Trader) and WealthCharts, all at the same price.' },
-      { q: 'How many Tradeify accounts can I have?', a: 'Five sim-funded accounts per person and per household, in any mix of Growth, Select and Lightning (3 in Spain, Italy, Brazil and Colombia).' + accountsLink() },
-      { q: 'Is there a Tradeify promo code?', a: confirmed(f) ? 'Yes: ' + champLine(f) : 'Use code CHAMP at checkout and check the total before you pay.' },
+      { q: 'What platforms does Tradeify support?', a: 'Tradovate (with NinjaTrader and TradingView), Rithmic (Tradesea, Quantower, Sierra Chart and R|Trader), WealthCharts and Tradeify Terminal, all at the same price. The Growth Gauntlet runs on Tradovate (Tradeify’s homepage also lists Tradeify Terminal for it), and Miami Plan V3 on Tradovate only.' },
+      { q: 'How many Tradeify accounts can I have?', a: 'Up to 5 sim-funded accounts per household in any mix of Legacy Growth, Select, Lightning and Miami, plus up to 5 active Growth Gauntlets on top, so 10 in total. Residents of some countries must pass identity verification before a funded account.' + accountsLink() },
+      { q: 'Is there a Tradeify promo code?', a: champ ? 'Yes: ' + champLine(f) : 'Use code CHAMP at checkout and check the total before you pay.' },
       { q: 'Is Tradeify the same as TradeDay?', a: 'No. They are different futures prop firms with similar names. This review covers Tradeify (tradeify.co).' }
     ]
   };
@@ -1075,6 +1155,9 @@ CONTENT['take-profit'] = function (f) {
     return [s, targets[i] || '—', dds[i] || '—', (contracts[i] || '—') + ' minis', [price.I[i], price.C[i], price.E[i]].join(' / '), [reset.I[i], reset.C[i], reset.E[i]].join(' / '), buffers[i] || '—'];
   });
   function m(arr) { return arr.join(' / '); }
+  // with CHAMP: TPT's own price list through our link (Dec 29, 2026) priced every Test at 60% of list
+  var champ = confirmed(f), pctOff = champ ? champMaxPct(f) / 100 : 0;
+  function withC(a) { return a.map(function (x) { return usd(usdNum(x) * (1 - pctOff)); }); }
   return {
     title: 'Take Profit Trader Review ' + YEAR + ': Intraday, Classic & EOD',
     meta: 'Take Profit Trader’s 3 plans since Nov 23, 2026: Intraday, Classic & EOD, Test to PRO to PRO+, day-one PRO payouts at 80/20.' + metaCode(f),
@@ -1089,7 +1172,7 @@ CONTENT['take-profit'] = function (f) {
         { i: 2, id: 'eod', label: 'EOD', price: m(price.E) + ' a month' }
       ],
       priceLabel: 'Monthly Test price (list)',
-      priceNote: 'List prices from Take Profit Trader’s plan pages, Nov 30, 2026, plus a one-time $130 activation fee when you pass.' + (confirmed(f) ? ' ' + champLine(f) : ''),
+      priceNote: 'List prices from Take Profit Trader’s plan pages, Dec 29, 2026, plus a one-time $130 activation fee when you pass.' + (champ ? ' ' + champLine(f) : ''),
       picks: [
         ['intraday', 'Pick Intraday if', 'you want the cheapest Test and no daily loss limit, and can trade an intraday trailing drawdown at every stage.'],
         ['classic', 'Pick Classic if', 'you want an end-of-day drawdown while you pass the Test and no daily loss limit, and can handle PRO switching to an intraday trailing drawdown.'],
@@ -1101,7 +1184,7 @@ CONTENT['take-profit'] = function (f) {
         id: 'sizes', nav: 'Rules by size', eyebrow: 'Account sizes', h2: 'Take Profit Trader rules by size (' + sizes[0] + '-' + sizes[sizes.length - 1] + ')',
         answer: 'Every plan shares the same profit target, max drawdown and contract limit at each size, a 50% consistency rule in the Test and a 3-day minimum to pass. Only the price, the reset fee and the drawdown style change between plans.',
         body: table(['Size', 'Profit target', 'Max drawdown', 'Max contracts', 'Monthly Test (Intraday / Classic / EOD)', 'Test reset (Intraday / Classic / EOD)', 'PRO balance to withdraw'], rows, { caption: 'Take Profit Trader rules by account size', stack: true }) +
-          note('From Take Profit Trader’s plan pages and knowledge base, Nov 30, 2026. PRO withdrawals start once your balance clears a buffer equal to the max drawdown (last column). 75K and 100K accounts are no longer sold; legacy accounts bought before Nov 23, 2026 keep their sizes and rules (a $1,500 drawdown at 25K and 15 minis at 150K).')
+          note('From Take Profit Trader’s plan pages and knowledge base, Dec 29, 2026. A failed Test is also reset free at your next monthly renewal if the subscription stays active. PRO withdrawals start once your balance clears a buffer equal to the max drawdown (last column). 75K and 100K accounts are no longer sold; legacy accounts bought before Nov 23, 2026 keep their sizes and rules (a $1,500 drawdown at 25K and 15 minis at 150K).')
       },
       {
         id: 'stages', nav: 'Test → PRO → PRO+', eyebrow: 'The ladder', h2: 'Test → PRO → PRO+: how the stages differ',
@@ -1132,7 +1215,8 @@ CONTENT['take-profit'] = function (f) {
             'Balance needed before withdrawing: ' + m(buffers) + ' (' + m(sizes) + ').',
             'Daily profit limit: $10,000 on Intraday and Classic, $5,000 on EOD. Hitting it closes your positions until the next session; TPT says it is not a withdrawal cap.',
             'Trade at least one day per calendar month; no bots or algos; no counter positions across your accounts (for example ES against MES).',
-            'Positions close automatically at 4:55 PM ET; nothing can be held into the next trading day.',
+            'Positions close automatically at 4:55 PM ET; nothing can be held into the next trading day. If a product closes early or you miss a holiday-adjusted close, the account is liquidated, so check holiday hours.',
+            'Exit before a CME price limit (limit up or limit down) is reached: if the limit is hit while you hold, you lose the PRO or PRO+ account.',
             'News: flat from 1 minute before to 1 minute after FOMC, NFP and CPI.',
             'Up to 3 PRO resets per account: ' + m(proReset) + ' (EOD ' + m(proResetE) + ').',
             'Commissions: $4.50 per round trip on minis and $1.50 on micros in the Test and PRO.'
@@ -1150,20 +1234,26 @@ CONTENT['take-profit'] = function (f) {
           ['Buffer', 'Equal to the max drawdown (' + m(buffers) + ' balance)', 'None'],
           ['Minimum days / consistency', 'None / none', 'None / none'],
           ['Maximum per withdrawal', 'No maximum (daily profit limit $10,000, or $5,000 on EOD)', 'No payout cap'],
-          ['Speed', 'Account-to-wallet transfers on Tradovate PRO are automated (5-10 seconds); Rithmic PRO withdrawals are manual. Then Plaid (US), Routable, PayPal or Wise', 'Manual withdrawals, same methods'],
-          ['Fees', '$50 on wallet withdrawals of $250 or less', '—']
+          ['Speed', 'Account-to-wallet transfers on Tradovate PRO are automated (5-10 seconds); Rithmic PRO withdrawals are manual. Then Plaid (US), PayPal or Wise (Routable for some international traders; company and LLC payouts go through Wise, or PayPal for an LLC account)', 'Manual withdrawals, same methods'],
+          ['Fees', '$50 on wallet withdrawals of $250 or less', '—'],
+          ['After the account closes', '50% of the buffer zone can still be withdrawn', '—']
         ], { caption: 'Take Profit Trader payout rules' }) +
-          note('From TPT’s knowledge base, Nov 30, 2026. ' + IF(sub('take-profit', 'payout-rules'), 'Full detail: <a href="' + sub('take-profit', 'payout-rules') + '">Take Profit Trader payout rules</a> · ') + L(U.payoutsWork, 'How prop firm payouts work') + IF(U.caps, ' · <a href="' + U.caps + '">payout caps at every firm</a>') + '.')
+          note('From TPT’s knowledge base, Dec 29, 2026. ' + IF(sub('take-profit', 'payout-rules'), 'Full detail: <a href="' + sub('take-profit', 'payout-rules') + '">Take Profit Trader payout rules</a> · ') + L(U.payoutsWork, 'How prop firm payouts work') + IF(U.caps, ' · <a href="' + U.caps + '">payout caps at every firm</a>') + '.')
       },
       {
         id: 'accounts', nav: 'Accounts', eyebrow: 'Limits', h2: 'How many Take Profit Trader accounts can you have?',
         answer: 'Up to 5 active funded accounts per person, PRO and PRO+ combined. Tests are unlimited, with at most 10 passed-test activations per 30 days.',
-        body: prose([p('Trade copiers are allowed on your own accounts with approved copiers only: Tradesyncer, TradeCopia, Affordable Indicators, Replikanto Compliance Edition, or a platform’s built-in copier. ' + IF(U.accounts, '<a href="' + U.accounts + '">Account limits at every firm</a>.'))])
+        body: prose([p('Trade copiers are allowed on your own accounts with approved copiers only: Tradesyncer, TradeCopia, Affordable Indicators, Replikanto Compliance Edition, Echo Trader (added Dec 8, 2026), or a platform’s built-in copier. ' + IF(U.accounts, '<a href="' + U.accounts + '">Account limits at every firm</a>.'))])
       },
       {
         id: 'promo-code', nav: ph.nav, eyebrow: 'Prices & code', h2: ph.h2,
         answer: promoAnswer(slug, f, 'The Test is billed monthly (Intraday ' + m(price.I) + ', Classic ' + m(price.C) + ', EOD ' + m(price.E) + ' list for ' + m(sizes) + '), and moving to PRO costs a one-time $130 activation fee.'),
-        body: note('List prices from Take Profit Trader’s plan pages, Nov 30, 2026. TPT also runs its own promotions.') + promoFoot(slug, f)
+        body: (champ ? table(['Plan'].concat(sizes), [
+          ['Intraday · list a month'].concat(price.I), ['Intraday · with CHAMP'].concat(withC(price.I)),
+          ['Classic · list a month'].concat(price.C), ['Classic · with CHAMP'].concat(withC(price.C)),
+          ['EOD · list a month'].concat(price.E), ['EOD · with CHAMP'].concat(withC(price.E))
+        ], { caption: 'Take Profit Trader monthly Test prices with code CHAMP' }) : '') +
+          note('List prices from Take Profit Trader’s plan pages, Dec 29, 2026' + (champ ? '; “with CHAMP” is the Test price in TPT’s own price list loaded through our link that day (we haven’t confirmed renewals, and the $130 activation fee isn’t part of it)' : '') + '. An account bought with a partner code such as CHAMP can’t take another promo code later, and codes can’t be used on purchases made with TPT credit. TPT also runs its own promotions, and one of them adds a $130 activation credit that we haven’t confirmed for CHAMP, so compare the total before you pay.') + promoFoot(slug, f)
       }
     ],
     faq: [
@@ -1186,27 +1276,32 @@ CONTENT['top-one-futures'] = function (f) {
   var slug = 'top-one-futures', ph = promoHead(slug, f);
   var eaEval = vals(DP(f, /^Elite Access/, /Evaluation Fee/))[0] || '—';
   var eaAct = S(f, 0, 'Activation Fee').replace(/ · /g, ' / ');
+  // Top One's checkout showed these evaluation prices before any code (Dec 29, 2026); its help center says $39
+  var eaCheckout = vals(DP(f, /^Elite Access/, /^Checkout Before a Code/), 4).join(' / ') || '—';
+  var xz = DP(f, /^LaunchPad X-ZERO/, /^Price/);
   return {
     title: 'Top One Futures Review ' + YEAR + ': Elite Access, Ignite & Instant',
-    meta: 'Top One Futures Elite Access, Elite Daily, Instant Sim & Ignite checked Nov 30, 2026: 90% sim split, $39 evaluation, 15-40% consistency.' + metaCode(f),
+    meta: 'Top One Futures checked Dec 29, 2026: Elite Access, Elite Daily, Instant Sim, Ignite & X-ZERO rules, 90% sim split, 15-40% consistency.' + metaCode(f),
     h1: ['Top One Futures', 'Review (' + YEAR + ')', ': Elite Access, Elite Daily, Instant &amp; Ignite'],
     source: 'Top One’s help center and site',
     chooser: {
       h2: 'Top One Futures plans compared',
-      intro: 'All four paths pay a flat 90% split on sim-funded accounts (80/20 once you reach Pre-Live or Live). Elite Access and Elite Daily are evaluations; Instant Sim Funded and Ignite start you funded with no evaluation.',
+      intro: 'All five paths pay a flat 90% split on sim-funded accounts (80/20 once you reach Pre-Live or Live). Elite Access and Elite Daily are evaluations; Instant Sim Funded, Ignite and the limited LaunchPad X-ZERO start you funded with no evaluation.',
       plans: [
         { i: 0, id: 'elite-access', label: 'Elite Access', price: eaEval + ' eval, then ' + eaAct + ' activation' },
         { i: 1, id: 'elite-daily', label: 'Elite Daily', price: DP(f, /^Elite Daily/, /Monthly Price/) },
         { i: 2, id: 'instant-sim-funded', label: 'Instant Sim Funded', price: DP(f, /^Instant Sim/, /^Price/) + ' one-time' },
-        { i: 3, id: 'ignite', label: 'Ignite', price: DP(f, /^Ignite/, /List Price/) + ' one-time' }
+        { i: 3, id: 'ignite', label: 'Ignite', price: DP(f, /^Ignite/, /List Price/) + ' one-time' },
+        { i: 4, id: 'x-zero', label: 'X-ZERO (limited)', price: xz + ' one-time (25K / 50K)' }
       ],
       priceLabel: 'List price',
-      priceNote: 'List prices before any code, from Top One’s site and help center, Nov 30, 2026. Elite Access is a ' + eaEval + ' one-time evaluation at every size; the activation fee is paid after you pass. Top One’s site sold Elite Daily as a one-time fee on Nov 30, 2026, while its help center still describes monthly billing.',
+      priceNote: 'List prices before any code, from Top One’s site and help center, Dec 29, 2026. Top One’s help center and homepage list Elite Access as a ' + eaEval + ' one-time evaluation at every size, while its checkout showed ' + eaCheckout + ' before any code on Dec 29, 2026; the activation fee is paid after you pass. Top One’s checkout sold Elite Daily as a one-time fee by default that day, while its help center still describes monthly billing. X-ZERO is a limited LaunchPad release (1,246 of 1,500 accounts left on Dec 29, 2026).',
       picks: [
-        ['elite-access', 'Pick Elite Access if', 'you want the cheapest entry and a 1-day minimum (with 30 days to pass) and no DLL or consistency rule in the evaluation; funded accounts add a soft DLL and 40% consistency.'],
+        ['elite-access', 'Pick Elite Access if', 'you want a low one-time evaluation fee, a 1-day minimum (with 30 days to pass) and no DLL or consistency rule in the evaluation; funded accounts add a soft DLL and 40% consistency.'],
         ['elite-daily', 'Pick Elite Daily if', 'you want daily payouts and no consistency rule once funded; its 40% evaluation rule means 3 or more trading days in practice.'],
         ['instant-sim-funded', 'Pick Instant Sim Funded if', 'you want to skip the evaluation with higher payout caps than Ignite, and can work to a 6% first profit target and 20% consistency.'],
-        ['ignite', 'Pick Ignite if', 'you want the cheapest instant-funding path and up to 10 same-size accounts, with a 15% consistency rule and a daily loss limit.']
+        ['ignite', 'Pick Ignite if', 'you want the cheapest instant-funding path and up to 10 same-size accounts, with a 15% consistency rule and a daily loss limit.'],
+        ['x-zero', 'Pick X-ZERO if', 'you want to start funded with no consistency rule at all and can trade a hard daily loss limit, 1 or 2 minis with no scaling and 7 winning days per payout, while this limited release lasts.']
       ]
     },
     sections: [
@@ -1217,20 +1312,26 @@ CONTENT['top-one-futures'] = function (f) {
           ['Elite Access', '5 profitable days of $200 / $250 / $300 / $350 and a balance above the buffer ($1,500 / $2,000 / $3,000 / $4,500) plus $500', '$500', '$1,000 / $1,500 / $2,000 / $2,500'],
           ['Elite Daily', 'Daily from day one; $1,500 / $2,500 / $3,500 / $4,500 must stay in the account', '$500', '$750 / $1,000 / $1,500 / $2,250'],
           ['Instant Sim Funded', 'Profit target of 6% of the starting balance for the 1st payout, then 5%, then 4%, plus 20% consistency', 'Not stated', '$1,000 / $2,000 / $2,500 / $3,000 (accounts bought on or after Jul 27, 2026)'],
-          ['Ignite', '5% profit target per payout plus 15% consistency; no minimum days', '$250', '$500 / $1,000 / $1,500 / $2,000']
+          ['Ignite', '5% profit target per payout plus 15% consistency; no minimum days', '$250', '$500 / $1,000 / $1,500 / $2,000'],
+          ['X-ZERO (limited, 25K / 50K)', '7 winning days of $125 / $250 and a balance above a $1,000 / $1,500 buffer; no consistency rule', '$250 / $500', '25K $750, then $1,000, then $1,250; 50K $1,500, then $2,000, then $2,500']
         ], { caption: 'Top One Futures payout rules by plan' }) +
-          note('Sizes 25K / 50K / 100K / 150K, from Top One’s help center, Nov 30, 2026. On the Elite plans, from the 2nd payout at least 50% of each payout must be new profit since the last one. Top One considers you for live after 5 payouts on Elite Daily and 3 on the other plans; Pre-Live accounts pay 80/20 with withdrawal caps of $2,000 / $4,000 / $8,000 / $12,000 before full Live. ' +
-            IF(sub(slug, 'payout-rules'), 'Full detail: <a href="' + sub(slug, 'payout-rules') + '">Top One Futures payout rules</a>.'))
+          note('Sizes 25K / 50K / 100K / 150K unless the row says otherwise, from Top One’s help center, Dec 29, 2026. On the Elite plans, from the 2nd payout at least 50% of each payout must be new profit since the last one. Top One considers you for live after 5 payouts on Elite Daily and 3 on the other plans; Pre-Live accounts pay 80/20 with withdrawal caps of $2,000 / $4,000 / $8,000 / $12,000 before full Live. ' +
+            IF(sub(slug, 'payout-rules'), 'Full detail: <a href="' + sub(slug, 'payout-rules') + '">Top One Futures payout rules</a>.')) +
+          prose([h3('Path to Live (Top One’s help center, Dec 24, 2026)'), ul([
+            'New Live accounts run on Rithmic, on any platform except NinjaTrader, and need CME Level 2 data at $175 a month (Top One pays the first month and takes it back from your first payout).',
+            'Instead of going live you can take a Pre-Live cash option of $500 / $1,000 / $1,500 / $2,000. Pre-Live payouts are daily with a $200 minimum, and you can hold up to 5 live accounts.',
+            'A Pre-Live or Live breach starts a mandatory 3-week cooling-off period.'
+          ])])
       },
       {
-        id: 'fees', nav: 'Fees', eyebrow: 'Fees', h2: 'Activation fees, resets and the $39 Elite Access evaluation',
-        answer: 'Elite Access costs ' + eaEval + ' one-time at every size; after you pass you pay an activation fee of ' + eaAct + '. Elite Daily has no activation fee, and Instant Sim Funded and Ignite are single one-time payments with no resets.',
+        id: 'fees', nav: 'Fees', eyebrow: 'Fees', h2: 'Activation fees, resets and the Elite Access evaluation fee',
+        answer: 'Top One’s help center lists Elite Access at ' + eaEval + ' one-time at every size (its checkout showed ' + eaCheckout + ' before any code on Dec 29, 2026); after you pass you pay an activation fee of ' + eaAct + '. Elite Daily has no activation fee, and Instant Sim Funded, Ignite and X-ZERO are single one-time payments with no resets.',
         body: prose([ul([
           'Elite Access Intraday (an intraday-trailing funded drawdown that locks at start + $100 at your first payout request): activation $90 / $123 / $168 / $233 and funded resets of $149 / $249 / $449 / $649.',
-          'Elite Access Static (new in November 2026): the same $39 evaluation with a static evaluation drawdown, then an end-of-day trailing drawdown once funded, with the regular Elite Access activation and reset fees.',
+          'Elite Access Static: a static evaluation drawdown, then an end-of-day trailing drawdown once funded, with the regular Elite Access activation and reset fees. Its help articles are still published, but Top One’s checkout had no standalone Static option on Dec 29, 2026.',
           'Elite Access resets: $35 for the evaluation; $299-$1,349 for funded accounts.',
-          'Elite Daily: Top One’s site and help center disagree on billing (one-time on its site on Nov 30, 2026, monthly per its help center). Funded resets are $299 / $499 / $849 / $1,250; evaluation resets are $66 / $82 / $154 / $215 per the help center, and Top One’s other pages show higher figures.',
-          'No resets on Instant Sim Funded or Ignite, and no account can be reset after it has taken a payout.',
+          'Elite Daily: Top One’s checkout and help center disagree on billing (one-time by default at checkout on Dec 29, 2026, monthly per its help center). Funded resets are $299 / $499 / $849 / $1,250, and an evaluation reset follows the current evaluation price ($93 / $115 / $214 / $297 on Top One’s homepage, Dec 29, 2026).',
+          'No resets on Instant Sim Funded, Ignite or X-ZERO, and no account can be reset after it has taken a payout. X-ZERO has no activation fee.',
           'Top One stopped selling its No-DLL add-on on Nov 30, 2026; accounts bought with it keep it.'
         ])])
       },
@@ -1241,6 +1342,7 @@ CONTENT['top-one-futures'] = function (f) {
           'Ignite’s own overview says 4:00 PM ET every day, earlier than the firm-wide 4:10 PM.',
           'Trading from a restricted country is a hard breach; Top One’s list includes the Philippines, Indonesia, Pakistan, Turkey, Ukraine, Vietnam and Russia.',
           'Top One has a strict no-refund policy.',
+          'Purchase cap: 60 purchases per rolling 30 days across every program, resets and free promotional accounts included. The checkout doesn’t stop you buying more, but accounts over the limit may be closed and their profits forfeited.',
           'Payouts go only through Rise, and you need a verified Rise account.'
         ])])
       },
@@ -1251,28 +1353,30 @@ CONTENT['top-one-futures'] = function (f) {
           ['Elite Access (incl. its Intraday variant)', '10 funded, same size; up to 40 evaluations per rolling 30 days'],
           ['Elite Daily', '5, evaluation and funded combined; up to 10 evaluations per rolling 30 days'],
           ['Instant Sim Funded', '5 on 25K / 50K, or 3 on 100K / 150K'],
-          ['Ignite', '10, same size']
+          ['Ignite', '10, same size'],
+          ['X-ZERO (limited release)', '3 LaunchPad accounts, all the same size']
         ], { caption: 'Top One account limits' }) +
-          note('Each evaluation can be reset at most 12 times per 30 days. Top One’s articles conflict on whether Elite Daily sizes can be mixed. Copy trading is allowed only between accounts of the same plan type and size, never with another person. If anyone in the household is live, no sim accounts are allowed. ' + L(U.news, 'News rules by firm') + '.')
+          note('Every purchase counts toward Top One’s cap of 60 per rolling 30 days (resets included). Top One’s articles conflict on whether Elite Daily sizes can be mixed. Copy trading is allowed only between accounts of the same plan type and size, never with another person. If anyone in the household is live, no sim accounts are allowed. ' + L(U.news, 'News rules by firm') + '.')
       },
       {
         id: 'promo-code', nav: ph.nav, eyebrow: 'Prices & code', h2: ph.h2,
         answer: promoAnswer(slug, f),
         body: prose([
-          p('Top One’s own Black November sale (on its site on Nov 30, 2026, with no published end date) temporarily changed some Elite Access terms there: a 4% profit target, a static evaluation drawdown and up to 20 accounts. The tables on this page show Top One’s standard terms from its help center.')
+          p('What we saw on Dec 29, 2026: Top One’s own checkout preview, which loads before you open an account, recognised CHAMP as a partner code and priced it the same as Top One’s own holiday sale, which runs through Dec 31, 2026 (the Elite Access evaluation came to $39 at every size, from ' + eaCheckout + ' before a code, and Ignite to half its list price).'),
+          p('The amount may change once that sale ends, and some of Top One’s other promotions previewed lower prices on some plans, so compare the total at checkout before you pay. While the sale runs, Top One also raises the Elite Access account cap from 10 to 20. The tables on this page show Top One’s standard terms from its help center.')
         ]) + promoFoot(slug, f)
       }
     ],
     faq: [
-      { q: 'Does Top One Futures have an activation fee?', a: 'Only on Elite Access: ' + eaAct + ' after you pass the ' + eaEval + ' evaluation (Elite Access Intraday: $90 / $123 / $168 / $233). Elite Daily has no activation fee, and Instant Sim Funded and Ignite are one-time purchases.' },
-      { q: 'Is Top One Elite Daily monthly or one-time?', a: 'Top One’s own pages disagree. Its site sold Elite Daily as a one-time fee (' + DP(f, /^Elite Daily/, /Monthly Price/) + ' list) on Nov 30, 2026, while its help center still describes a monthly subscription, so check the billing line at checkout.' },
-      { q: 'Does Top One Futures use Tradovate?', a: 'Yes. Top One runs on Tradovate, NinjaTrader, BlackArrow, WealthCharts and Hyperprop, with TradingView through Tradovate.' },
-      { q: 'Does Top One Futures have a consistency rule?', a: 'Yes, at different stages: Elite Access 40% once funded (none in the evaluation), Elite Daily 40% in the evaluation (none once funded), Instant Sim Funded 20% and Ignite 15%.' },
-      { q: 'Does Top One Futures have a daily loss limit?', a: 'Elite Access has none in the evaluation but a soft DLL once funded ($500 / $1,000 / $1,250 / $1,750). Elite Daily ($500 / $1,000 / $1,250 / $1,750), Instant Sim Funded ($625-$3,000) and Ignite ($500-$3,000) all have one. Top One stopped selling its No-DLL add-on on Nov 30, 2026.' },
-      { q: 'How many Top One Futures accounts can I have?', a: 'Limits are per household and per category: Elite Access 10, Elite Daily 5 (evaluation and funded combined), Instant Sim Funded 5 on 25K/50K or 3 on 100K/150K and Ignite 10.' + accountsLink() },
+      { q: 'Does Top One Futures have an activation fee?', a: 'Only on Elite Access: ' + eaAct + ' after you pass the evaluation (Elite Access Intraday: $90 / $123 / $168 / $233). Elite Daily has no activation fee, and Instant Sim Funded, Ignite and X-ZERO are one-time purchases.' },
+      { q: 'Is Top One Elite Daily monthly or one-time?', a: 'Top One’s own pages disagree. Its checkout sold Elite Daily as a one-time fee by default (' + DP(f, /^Elite Daily/, /Monthly Price/) + ' list) on Dec 29, 2026, while its help center still describes a monthly subscription, so check the billing line at checkout.' },
+      { q: 'Does Top One Futures use Tradovate?', a: 'Yes. Top One runs on Tradovate, NinjaTrader, BlackArrow, WealthCharts, Hyperprop and DeepCharts, with TradingView through Tradovate.' },
+      { q: 'Does Top One Futures have a consistency rule?', a: 'Yes, at different stages: Elite Access 40% once funded (none in the evaluation), Elite Daily 40% in the evaluation (none once funded), Instant Sim Funded 20% and Ignite 15%. The limited X-ZERO has none.' },
+      { q: 'Does Top One Futures have a daily loss limit?', a: 'Elite Access has none in the evaluation but a soft DLL once funded ($500 / $1,000 / $1,250 / $1,750). Elite Daily ($500 / $1,000 / $1,250 / $1,750), Instant Sim Funded ($625-$3,000) and Ignite ($500-$3,000) all have one, and X-ZERO has a hard $750 / $1,500 DLL. Top One stopped selling its No-DLL add-on on Nov 30, 2026.' },
+      { q: 'How many Top One Futures accounts can I have?', a: 'Limits are per household and per category: Elite Access 10, Elite Daily 5 (evaluation and funded combined), Instant Sim Funded 5 on 25K/50K or 3 on 100K/150K, Ignite 10 and X-ZERO 3, inside a cap of 60 purchases per rolling 30 days.' + accountsLink() },
       { q: 'Can you trade news on Top One Futures?', a: 'Not around high-impact news on funded Elite Access and Elite Daily accounts (no trades 2 minutes before or after). Instant Sim Funded and Ignite have no news rule.' + newsLink() },
-      { q: 'What is Top One’s LaunchPad?', a: 'Limited releases sold in small batches. X-Ultra and X-Daily Spark are sold out, and the latest release, X-HYPER (50K-150K), showed 0 of 1,500 accounts left on Nov 30, 2026.' },
-      { q: 'Is there a Top One Futures promo code?', a: 'Use code CHAMP at checkout. We couldn’t confirm the amount it takes off without opening an account, so check the total before you pay.' },
+      { q: 'What is Top One’s LaunchPad?', a: 'Limited releases sold in small batches. X-Ultra, X-Daily Spark and X-HYPER are no longer sold; the current release, X-ZERO (25K / 50K, instant funded, no consistency rule, ' + xz + ' one-time), showed 1,246 of 1,500 accounts left on Dec 29, 2026.' },
+      { q: 'Is there a Top One Futures promo code?', a: 'Yes: code CHAMP. Top One’s checkout shows the price with it before you open an account. On Dec 29, 2026 it priced CHAMP the same as Top One’s own holiday sale, which runs through Dec 31, so check the total there before you pay.' },
       { q: 'Is Top One Futures the same as Top One Trader?', a: 'No. Top One Futures, LLC and Top One Trader Ltd are separate companies that cross-promote each other. This review covers Top One Futures (toponefutures.com).' }
     ]
   };
@@ -1283,32 +1387,37 @@ CONTENT['my-funded-futures'] = function (f) {
   var slug = 'my-funded-futures', ph = promoHead(slug, f);
   var rapid = DP(f, /^Funded Futures Rapid/, /^Price/), eod = DP(f, /^Rapid EOD/, /^Price/), pro = DP(f, /^Funded Futures Pro/, /^Price/);
   var builder = DP(f, /^Builder/, /^Price/), sig = vals(DP(f, /^Signature/, /^Price/), 3), sigReset = vals(DP(f, /^Signature/, /^Reset Fee/), 3);
-  var eodDll = vals(DP(f, /^Rapid EOD/, /^DLL Version/), 2);
+  var eodDll = vals(DP(f, /^Rapid EOD/, /^DLL Version/), 2), rapidDll = vals(DP(f, /^Funded Futures Rapid/, /^DLL Version/), 4);
+  // Signature is sold on Hyperprop and on Tradovate ($15 more) since Dec 2026
+  var sigT = vals(DP(f, /^Signature/, /^Price on Tradovate/), 3), sigResetT = vals(DP(f, /^Signature/, /^Reset Fee on Tradovate/), 3);
+  [[rapidDll, 4], [sig, 3], [sigT, 3], [sigReset, 3], [sigResetT, 3], [eodDll, 2]].forEach(function (x, k) {
+    if (x[0].length !== x[1]) WARN.push('my-funded-futures: price list ' + k + ' has ' + x[0].length + ' values, not ' + x[1]);
+  });
   return {
-    title: 'My Funded Futures (MFFU) Review ' + YEAR + ': Rapid, Pro & Builder',
-    meta: 'My Funded Futures Rapid, Pro, Builder & Signature checked Nov 30, 2026: one-time fees, no activation fee, no DLL by default on Rapid & Pro.' + metaCode(f),
+    title: 'My Funded Futures (MFFU) Review ' + YEAR + ': All 5 Plans Compared',
+    meta: 'My Funded Futures Rapid, Pro, Builder & Signature checked Dec 29, 2026: one-time fees, no activation fee, no DLL by default on Rapid & Pro.' + metaCode(f),
     h1: ['My Funded Futures (MFFU)', 'Review (' + YEAR + ')', ': Rapid, Pro, Builder &amp; Signature'],
     // firms.js tagline says "No activation fee" only; the DLL qualifier matters (Builder has a soft daily pause)
     tagline: 'Rapid · Rapid EOD · Pro · Builder · Signature — no activation fee, no DLL by default on Rapid, Rapid EOD & Pro',
     source: 'MFF’s help center and plan pages',
     chooser: {
       h2: 'Rapid vs Rapid EOD vs Pro vs Builder vs Signature',
-      intro: 'Every MFF plan is a one-time purchase (no monthly renewals since Aug 2026) with no activation fee. Rapid, Rapid EOD and Pro have no daily loss limit by default.',
+      intro: 'Every MFF plan is a one-time purchase (no monthly renewals since Aug 2026) with no activation fee. Rapid, Rapid EOD and Pro have no daily loss limit by default; Rapid and Rapid EOD also come in a cheaper version with one.',
       plans: [
-        { i: 0, id: 'rapid', label: 'Rapid', price: rapid },
+        { i: 0, id: 'rapid', label: 'Rapid', price: rapid + '<br>DLL version ' + rapidDll.join(' / ') },
         { i: 1, id: 'rapid-eod', label: 'Rapid EOD', price: eod + ' (25K / 50K)' },
         { i: 2, id: 'pro', label: 'Pro', price: pro + ' (50K-150K)' },
         { i: 3, id: 'builder', label: 'Builder', price: builder },
-        { i: 4, id: 'signature', label: 'Signature', price: sig.join(' / ') + ' (5K-20K)' }
+        { i: 4, id: 'signature', label: 'Signature', price: sig.join(' / ') + ' on Hyperprop, ' + sigT.join(' / ') + ' on Tradovate (5K-20K)' }
       ],
       priceLabel: 'One-time list price',
-      priceNote: 'List prices from MFF’s plan pages, Nov 30, 2026. Rapid EOD also comes in an optional DLL version at ' + eodDll.join(' / ') + '. MFF’s Signature help article lists $75 / $140 / $280 instead of the plan page’s ' + sig.join(' / ') + '.',
+      priceNote: 'List prices from MFF’s plan pages and checkout, Dec 29, 2026. Rapid’s optional DLL version (a $500 / $1,000 / $1,750 / $2,500 daily loss limit; MFF doesn’t say whether it pauses or breaches the account) costs ' + rapidDll.join(' / ') + ', and Rapid EOD’s ' + eodDll.join(' / ') + '. Since Dec 17, 2026 Signature buyers can upgrade the split at checkout (90/10 or 95/5, for more). Pro 50K One-Day costs $379.',
       picks: [
-        ['rapid', 'Pick Rapid if', 'you want daily payouts at 90/10 with no daily loss limit, and can trade a funded drawdown that trails intraday until it locks.'],
+        ['rapid', 'Pick Rapid if', 'you want daily payouts at 90/10 with no daily loss limit by default (a cheaper DLL version exists), and can trade a funded drawdown that trails intraday until it locks.'],
         ['rapid-eod', 'Pick Rapid EOD if', 'you want daily payouts but an end-of-day drawdown in the funded stage too; 25K/50K only, 4-day minimum, with a cheaper optional DLL version.'],
         ['pro', 'Pick Pro if', 'you want no DLL and no funded consistency rule, and are fine with payouts every 14 days at 80/20 and a $1,000 minimum. Since Nov 23, 2026 you can hold one sim-funded Pro per size.'],
         ['builder', 'Pick Builder if', 'you want a 1-day pass and a defined route to a real Live account after 5 sim payouts; it has a soft DLL and caps per cycle.'],
-        ['signature', 'Pick Signature if', 'you want a small micros-only account with a static drawdown, no DLL or consistency rule and payouts any time. It runs on Hyperprop, one account at a time.']
+        ['signature', 'Pick Signature if', 'you want a small micros-only account with a static drawdown, no DLL or consistency rule and payouts any time. It runs on Hyperprop or Tradovate, one account at a time.']
       ]
     },
     sections: [
@@ -1318,20 +1427,22 @@ CONTENT['my-funded-futures'] = function (f) {
         body: table(['Plan', 'How often', 'Before the first payout', 'Minimum', 'Cap', 'Split'], [
           ['Rapid', 'Daily; first payout 24 hours after the first funded trade', '$1,100 / $2,100 / $3,100 / $4,600 of realized profit (buffer)', '$500', 'No per-payout cap stated. A $10,000 net-profit session moves you to Live automatically (profit above $10K that day is forfeited)', '90/10'],
           ['Rapid EOD', 'Daily', '$1,100 / $2,100 buffer; after that $250 / $500 of net profit since the last payout', '$500', 'No cap per payout', '90/10'],
-          ['Pro', 'Every 14 calendar days from the first trade', '$2,100 / $3,100 / $4,600 buffer (up to 60% of profit can be withdrawn before clearing it)', '$1,000', '$100,000 in sim payouts per user; on a move to live up to $5,000 goes into a Reserve and the rest above the cap is forfeited', '80/20'],
+          ['Pro', 'Every 14 calendar days from the first trade', '$2,100 / $3,100 / $4,600 buffer, which must be cleared before any payout', '$1,000', '$100,000 in sim payouts per user; on a move to live up to $5,000 goes into a Reserve and the rest above the cap is forfeited', '80/20'],
           ['Builder', 'First request 48 hours after the first trade; each cycle needs 2 trading days and 50% consistency', '$1,100 / $2,100 / $3,100 / $4,600 buffer', '$250 / $500 / $1,000 / $1,500', '$1,000 / $2,000 / $3,000 / $4,500 per cycle', '80/20'],
-          ['Signature', 'Any time, after closing positions', 'No buffer', '$100 / $250 / $250', 'Sim daily profit cap of $2,500 / $5,000 / $10,000 (profit above it is forfeited)', '80/20 (90/10 live)']
+          ['Signature', 'Any time, after closing positions', 'No buffer', '$100 / $250 / $250', 'Sim daily profit cap of $2,500 / $5,000 / $10,000 (profit above it is forfeited)', '80/20 (90/10 or 95/5 with a checkout upgrade; 90/10 live)']
         ], { caption: 'My Funded Futures payout rules by plan', stack: true }) +
-          note('Sizes 25K / 50K / 100K / 150K (Rapid EOD 25K / 50K; Pro 50K-150K; Signature 5K / 10K / 20K), from MFF’s help center and plan pages, Nov 30, 2026. MFF says most payouts are approved instantly, with manual reviews taking 6-12 business hours. A per-payout cap that MFF does not state on Rapid is not the same as a confirmed unlimited payout. ' +
+          note('Sizes 25K / 50K / 100K / 150K (Rapid EOD 25K / 50K; Pro 50K-150K; Signature 5K / 10K / 20K), from MFF’s help center and plan pages, Dec 29, 2026. MFF says most payouts are approved instantly, with manual reviews taking 6-12 business hours. A per-payout cap that MFF does not state on Rapid is not the same as a confirmed unlimited payout. ' +
             IF(sub(slug, 'payout-rules'), 'Full detail: <a href="' + sub(slug, 'payout-rules') + '">My Funded Futures payout rules</a>.')) +
           prose([
             h3('How MFF moves you to a live account'),
             ul([
-              '<strong>Rapid:</strong> a $10,000 net-profit session moves you to Live automatically.',
+              '<strong>Rapid:</strong> a $10,000 net-profit session moves you to Live automatically. On Rapid accounts bought from Dec 14, 2026, buffer funds can’t be withdrawn on the move to live with fewer than 30 trading days (100% with 30 or more).',
               '<strong>Pro:</strong> 3 consecutive payouts on the same account, reaching the $100K cap or $20K of profit triggers a Live review. Pro live starts at $0 with an end-of-day trailing drawdown and no DLL.',
-              '<strong>Builder:</strong> 5 approved sim payouts unlock a real Live account at Blue Row Capital: daily payouts, 80/20, an end-of-day drawdown and no consistency rule. MFF’s pages give it a live DLL on 25K and 50K ($600 / $1,000) and conflict on 100K and 150K.',
+              '<strong>Builder:</strong> 5 approved sim payouts unlock a real Live account at Blue Row Capital: daily payouts, 80/20, an end-of-day drawdown, a live DLL of $600 / $1,000 / $1,750 / $2,500 and no consistency rule.',
               '<strong>Signature:</strong> 5 approved payouts or $5,000 requested.',
-              '<strong>Reserve:</strong> when you move live, up to $5,000 of sim profit is held in a Reserve and paid as a bonus later.'
+              '<strong>Blue Row Desk (from Dec 23, 2026):</strong> sim-funded accounts bought on or after Dec 23 get an invitation at the 10th payout, with Reserve caps of $1,000 / $2,000 / $3,000 / $4,500 for up to two accounts. Accepting means going live at Blue Row Capital (90/10, no DLL); declining pays 50% of the Reserve. Either way every sim-funded account closes (unpaid profit outside the Reserve is forfeited), and from then on you can buy only Eval to Live plans, permanently (MFF’s terms, section 30). MFF hasn’t said how the Desk fits with each plan’s own live trigger.',
+              '<strong>Reserve:</strong> when you move live, up to $5,000 of sim profit is held in a Reserve and paid as a bonus later.',
+              '<strong>Live accounts:</strong> they can’t be refused, and they pay CME professional data, commissions and platform fees from the balance.'
             ])
           ])
       },
@@ -1349,38 +1460,43 @@ CONTENT['my-funded-futures'] = function (f) {
         body: prose([ul([
           'Open positions are closed automatically at 4:10 PM ET, so there are no overnight holds.',
           'Every one-time account, sim-funded ones included, can be closed after 7 calendar days without a trade, and a closed sim-funded account forfeits its profit.',
-          'High-frequency trading and hedging of any kind (for example NQ against MNQ) are banned. Automation is allowed if it doesn’t exploit sim fills.'
+          'High-frequency trading and hedging of any kind (for example NQ against MNQ) are banned. Automation is allowed if it doesn’t exploit sim fills.',
+          'Rapid 50K sim-funded accounts bought from Dec 8, 2026 are capped at 4 minis (the evaluation stays at 5).'
         ]), p('Compare firms: ' + L(U.news, 'news trading rules by firm') + '.')])
       },
       {
         id: 'accounts', nav: 'Accounts', eyebrow: 'Limits', h2: 'How many MFF accounts can you have?',
-        answer: 'Up to 10 active evaluations and 5 sim-funded accounts if all of them are 25K or 50K, or 3 if any is 100K or 150K. Pro allows one sim-funded account per size (since Nov 23, 2026), Builder 1 per user (2 on 25K), Rapid EOD 3 and Signature 1.',
-        body: prose([p('Copy trading is allowed across all of your own accounts (Tradesyncer, Tradovate group trading or an external copier); copying other traders is not. ' + IF(U.accounts, '<a href="' + U.accounts + '">Account limits at every firm</a>.'))])
+        answer: 'No current MFF page states an evaluation cap. For Rapid, MFF’s help center allows 3 sim-funded accounts without a DLL and 5 with the DLL version from Dec 8, 2026, while its Rapid plan page still shows the older rule (5 if all are 25K or 50K, 3 if any is 100K or 150K). Pro allows one sim-funded account per size (since Nov 23, 2026), Builder 1 per user (2 on 25K), Rapid EOD 3 and Signature 1.',
+        body: prose([p('Copy trading is allowed across all of your own accounts (Tradesyncer, Tradovate group trading or an external copier); copying other traders is not. Traders who have passed an MFF evaluation or held a sim-funded account (within 12 months, per MFF’s plan page) can also buy Studio Instant, a straight-to-sim-funded 5K or 10K account with a static intraday loss limit of $200 / $400 (open P&amp;L counts), 4 / 8 micros and an 80/20 split. ' + IF(U.accounts, '<a href="' + U.accounts + '">Account limits at every firm</a>.'))])
       },
       {
         id: 'promo-code', nav: ph.nav, eyebrow: 'Prices & code', h2: ph.h2,
-        // owner rule: the dated Nov 30 observation appears ONLY here and on MFF's promo-code page, never as a CHAMP figure
+        // owner rule: the dated Dec 29 observation appears ONLY here and on MFF's promo-code page, never as a CHAMP figure;
+        // tools/pc-build.mjs allows it only in a clause that carries its date
         answer: promoAnswer(slug, f, 'Every MFF plan is a one-time purchase with no activation fee; these are list prices before any code.'),
         body: table(['Plan', 'List price', 'Reset fee'], [
-          ['Rapid (25K-150K)', rapid, DP(f, /^Funded Futures Rapid/, /Reset Fee/).replace(/ \(.*$/, '')],
+          ['Rapid (25K-150K)', rapid + ' (DLL version ' + rapidDll.join(' / ') + ')', DP(f, /^Funded Futures Rapid/, /Reset Fee/).replace(/ \(.*$/, '')],
           ['Rapid EOD (25K / 50K)', eod + ' (DLL version ' + eodDll.join(' / ') + ')', DP(f, /^Rapid EOD/, /Reset Fee/)],
-          ['Pro (50K-150K)', pro, DP(f, /^Funded Futures Pro/, /Reset Fee/).replace(/ \(.*$/, '')],
+          ['Pro (50K-150K)', pro + ' (Pro 50K One-Day $379)', DP(f, /^Funded Futures Pro/, /Reset Fee/).replace(/ \(.*$/, '')],
           ['Builder (25K-150K)', builder + ' (50K $1,500-drawdown version $125)', DP(f, /^Builder/, /Reset Fee/).replace(/ \(.*$/, '')],
-          ['Signature (5K-20K)', sig.join(' / '), sigReset.join(' / ')]
+          ['Signature (5K-20K)', sig.join(' / ') + ' on Hyperprop, ' + sigT.join(' / ') + ' on Tradovate', sigReset.join(' / ') + ' on Hyperprop, ' + sigResetT.join(' / ') + ' on Tradovate']
         ], { caption: 'My Funded Futures list prices and reset fees' }) +
-          note('List prices from MFF’s plan pages, Nov 30, 2026. Reset fees are from MFF’s own price catalog, which isn’t shown on a public page, so confirm them in your dashboard.') +
-          prose([p('At our Nov 30, 2026 checkout test, entering CHAMP took the $50K Rapid from $209 to $104.50 (50% off); MFF applies its best available discount at checkout, so the amount can change.')]) +
+          note('List prices from MFF’s plan pages and checkout, Dec 29, 2026. Reset fees are from MFF’s own price catalog, which isn’t shown on a public page, so confirm them in your dashboard. MFF stopped taking crypto payments on Dec 11, 2026.') +
+          prose([
+            p('What we saw on Dec 29, 2026: through our link MFF filled in CHAMP automatically, and its checkout showed 50% off, labelled “Best public discount applied” (the $50K Rapid went from $209 to $104.50).'),
+            p('MFF applies its best public discount, so the amount can change. MFF ties that rate to a new-customer offer, so returning buyers may see less, and the $15 Tradovate platform fee on Signature isn’t discounted. Check the total before you pay.')
+          ]) +
           promoFoot(slug, f)
       }
     ],
     faq: [
       { q: 'Is My Funded Futures a monthly fee?', a: 'No. Since August 2026 every MFF plan is a one-time purchase with no monthly renewal.' },
-      { q: 'Does My Funded Futures have a daily loss limit?', a: 'Not by default on Rapid, Rapid EOD and Pro, and never on Signature. Rapid EOD sells an optional DLL version ($500 / $1,000 soft pause) at a lower price, Builder has a soft daily pause of $600 / $1,000 / $1,750 / $2,500; Builder’s real Live account has a DLL.' },
+      { q: 'Does My Funded Futures have a daily loss limit?', a: 'Not by default on Rapid, Rapid EOD and Pro, and never on Signature. Rapid and Rapid EOD sell optional DLL versions at a lower price (Rapid $500 / $1,000 / $1,750 / $2,500; Rapid EOD a $500 / $1,000 soft pause), Builder has a soft daily pause of $600 / $1,000 / $1,750 / $2,500, and Builder’s real Live account has a DLL.' },
       { q: 'Does My Funded Futures charge an activation fee?', a: 'No. Activation is $0 on every plan.' },
       { q: 'Does MFF have a consistency rule?', a: 'Only in the evaluation on Rapid (50%), Rapid EOD (30%) and Pro (50%), with none once funded. Builder is the reverse: no evaluation consistency, and 50% at the payout stage. Signature has none at any stage.' },
-      { q: 'What is MFF Signature?', a: 'MFF’s permanent small-account plan, formerly called Studio: 5K / 10K / 20K, micros only, a static drawdown that never moves, no DLL or consistency rule and payouts any time at 80/20. It runs on Hyperprop, and you can hold one Signature account at a time.' },
-      { q: 'Does MFF move you to a live account?', a: 'Yes: a $10,000 net-profit session on Rapid moves you Live automatically; Pro gets a Live review after 3 consecutive payouts, the $100K cap or $20K of profit; Builder gives a real Live account at Blue Row Capital after 5 approved sim payouts; Signature after 5 payouts or $5,000 requested. Up to $5,000 of sim profit goes into a Reserve paid later as a bonus.' },
-      { q: 'How many MFF accounts can I have?', a: 'Up to 10 active evaluations and 5 sim-funded accounts if all are 25K/50K (3 if any is 100K/150K). Pro allows one sim-funded account per size, Builder 1 per user (2 on 25K), Rapid EOD 3 and Signature 1. Copy trading across your own accounts is allowed.' + accountsLink() },
+      { q: 'What is MFF Signature?', a: 'MFF’s permanent small-account plan, formerly called Studio: 5K / 10K / 20K, micros only, a static drawdown that never moves, no DLL or consistency rule and payouts any time at 80/20 (90/10 or 95/5 with a checkout upgrade since Dec 17, 2026). It runs on Hyperprop or Tradovate ($15 more), and you can hold one Signature account at a time.' },
+      { q: 'Does MFF move you to a live account?', a: 'Yes: a $10,000 net-profit session on Rapid moves you Live automatically; Pro gets a Live review after 3 consecutive payouts, the $100K cap or $20K of profit; Builder gives a real Live account at Blue Row Capital after 5 approved sim payouts; Signature after 5 payouts or $5,000 requested. Up to $5,000 of sim profit goes into a Reserve paid later as a bonus. Sim-funded accounts bought from Dec 23, 2026 get a Blue Row Desk invitation at the 10th payout; after it every sim-funded account closes and only Eval to Live plans can be bought, whether you accept or decline. Live accounts can’t be refused.' },
+      { q: 'How many MFF accounts can I have?', a: 'No current MFF page states an evaluation cap. For Rapid, MFF’s help center allows 3 sim-funded accounts without a DLL and 5 with the DLL version (its Rapid plan page still shows 5 if all are 25K/50K, 3 if any is 100K/150K). Pro allows one sim-funded account per size, Builder 1 per user (2 on 25K), Rapid EOD 3 and Signature 1. Copy trading across your own accounts is allowed.' + accountsLink() },
       { q: 'Can MFF close an inactive account?', a: 'Yes. Any one-time account, sim-funded ones included, can be closed after 7 calendar days without a trade, and a closed sim-funded account forfeits its profit.' },
       { q: 'How fast are My Funded Futures payouts?', a: 'MFF says most payouts are approved instantly, with manual reviews taking 6-12 business hours. Rapid can pay daily, with the first payout 24 hours after your first funded trade.' },
       { q: 'What happened to MFF Flex?', a: 'MFF retired the Flex plan. The current lineup is Rapid, Rapid EOD, Pro, Builder and Signature.' }
@@ -1392,20 +1508,22 @@ CONTENT['my-funded-futures'] = function (f) {
 CONTENT['fundednext'] = function (f) {
   var slug = 'fundednext', ph = promoHead(slug, f);
   var FN_HELP = 'https://helpfutures.fundednext.com/en/articles/16927573-referral-codes-links-campaigns';
-  // One-Time Fee strings: offer prices, then later-purchase prices, then list (Direct also names a $144.99 conflict)
+  var FN_FLEX = 'https://helpfutures.fundednext.com/en/articles/15834431-what-is-fundednext-futures-flex-discount-offer';
+  // One-Time Fee strings: offer prices, then later-purchase prices, then list (9 values each since Dec 18, 2026)
   var flexV = vals(DP(f, /^FLEX/, /One-Time Fee/)), proV = vals(DP(f, /^RAPID — Pro/, /One-Time Fee/));
   var dayV = vals(DP(f, /^RAPID — Daily/, /One-Time Fee/)), dirV = vals(DP(f, /^DIRECT/, /One-Time Fee/));
   var P = {
     flex: { offer: flexV.slice(0, 3), after: flexV.slice(3, 6), list: flexV.slice(6, 9) },
     pro: { offer: proV.slice(0, 3), after: proV.slice(3, 6), list: proV.slice(6, 9) },
     day: { offer: dayV.slice(0, 3), after: dayV.slice(3, 6), list: dayV.slice(6, 9) },
-    dir: { offer: dirV.slice(0, 3), after: dirV.slice(4, 7), list: dirV.slice(7, 10) }
+    dir: { offer: dirV.slice(0, 3), after: dirV.slice(3, 6), list: dirV.slice(6, 9) }
   };
   Object.keys(P).forEach(function (k) { ['offer', 'after', 'list'].forEach(function (t) { if (P[k][t].length !== 3) WARN.push('fundednext: ' + k + ' ' + t + ' price has ' + P[k][t].length + ' values, not 3'); }); });
+  [flexV, proV, dayV, dirV].forEach(function (a, k) { if (a.length !== 9) WARN.push('fundednext: One-Time Fee row ' + k + ' has ' + a.length + ' values, not 9'); });
   function j(a) { return a.join(' / '); }
   return {
     title: 'FundedNext Futures Review ' + YEAR + ': Flex vs Rapid vs Direct',
-    meta: 'FundedNext Futures (not CFD) Flex, Rapid & Direct checked Nov 30, 2026: up to 95% split, EOD drawdown, no DLL on Flex, 1-day Rapid pass, news allowed.',
+    meta: 'FundedNext Futures (not CFD) Flex, Rapid & Direct checked Dec 29, 2026: up to 95% split, EOD drawdown, no DLL on Flex, 1-day Rapid pass, news allowed.',
     h1: ['FundedNext Futures', 'Review (' + YEAR + ')', ': Flex, Rapid &amp; Direct'],
     tagline: 'Flex · Rapid (Pro / Daily) · Direct (futures accounts only)',
     source: 'FundedNext’s futures help center',
@@ -1413,13 +1531,13 @@ CONTENT['fundednext'] = function (f) {
       h2: 'Flex vs Rapid vs Direct: which FundedNext Futures account?',
       intro: 'Every FundedNext Futures account is a one-time fee with no activation fee, an end-of-day trailing max loss and news trading allowed. Rapid comes in two funded versions, Pro and Daily, and Direct skips the challenge.',
       plans: [
-        { i: 0, id: 'flex', label: 'Flex', price: j(P.flex.offer) + ' (first 2 purchases)' },
+        { i: 0, id: 'flex', label: 'Flex', price: j(P.flex.offer) + ' (a new futures user’s first purchase)' },
         { i: 1, id: 'rapid-pro', label: 'Rapid Pro', price: j(P.pro.offer) + ' (a new futures user’s first purchase)' },
         { i: 2, id: 'rapid-daily', label: 'Rapid Daily', price: j(P.day.offer) + ' (a new futures user’s first purchase)' },
-        { i: 3, id: 'direct', label: 'Direct', price: j(P.dir.offer) + ' (first purchase)' }
+        { i: 3, id: 'direct', label: 'Direct', price: j(P.dir.offer) + ' (a new user’s first purchase)' }
       ],
       priceLabel: 'Offer price',
-      priceNote: 'FundedNext’s first-purchase offer prices from its futures help center, Nov 24-25, 2026; later purchases cost more (see the prices below). List prices: Flex ' + j(P.flex.list) + ', Rapid ' + j(P.pro.list) + ', Direct ' + j(P.dir.list) + '.',
+      priceNote: 'FundedNext’s offer prices for a new user’s first purchase, from its futures help center (Dec 15-18, 2026; Direct was repriced on Dec 18); later purchases cost more (see the prices below). FundedNext’s own price table still says Flex’s offer covers the first 2 purchases, while its Dec 15 offer article says the first. List prices: Flex ' + j(P.flex.list) + ', Rapid ' + j(P.pro.list) + ', Direct ' + j(P.dir.list) + '.',
       picks: [
         ['flex', 'Pick Flex if', 'you want the highest split (95%) and no daily loss limit; payouts need 5 benchmark days, and the account ends after 5 rewards.'],
         ['rapid-pro', 'Pick Rapid Pro if', 'you want a 1-day pass with no challenge consistency and no DLL by default; rewards every 3 days with 40% funded consistency.'],
@@ -1435,9 +1553,9 @@ CONTENT['fundednext'] = function (f) {
           ['Flex (50K-150K)', '5 benchmark days ($200 / $200 / $250) and $500 of cycle profit; no buffer', '50% of profit, up to $1,500 / $2,500 / $4,000; $250 minimum', '95%', '5 rewards'],
           ['Rapid Pro (25K-100K)', 'Every 3 days, with $500 of cycle profit and 40% consistency', '$600 / $1,000 / $2,000 (withdrawals 1-3), then $850 / $1,250 / $2,500 (4-5); $250 minimum', '90%', '5 rewards'],
           ['Rapid Daily (25K-100K)', 'Daily, once the end-of-day balance reaches the buffer ($26,100 / $52,100 / $102,600) plus $500 of cycle profit; no minimum days', 'Same as Rapid Pro', '90%', '5 rewards'],
-          ['Direct (50K-150K)', 'End of day, once the balance clears the buffer ($2,100 / $3,600 / $5,100) and the 20% perpetual rule is met', '$800 / $1,500 / $2,000 minimum, $1,200 / $2,000 / $2,500 maximum', '90%', '5 rewards']
+          ['Direct (50K-150K)', 'End of day, once the balance clears the buffer ($2,100 / $3,600 / $5,100) and the 20% perpetual rule is met (at least 5 trading days per withdrawal in practice)', '$800 / $1,500 / $2,000 minimum, $1,200 / $2,000 / $2,500 maximum', '90%', '5 rewards']
         ], { caption: 'FundedNext Futures payout rules by account', stack: true }) +
-          note('From FundedNext’s futures help center, Nov 21-25, 2026. Placing a trade on a day removes that day’s transfer option. FundedNext says 99.99% of payouts are processed within 24 hours. After 15 rewards you can be considered for FundedNext’s live review pool, at its discretion. ' +
+          note('From FundedNext’s futures help center, Dec 2026. Withdrawal methods have their own limits since Dec 4, 2026: USDT or USDC $250-$1,000 per withdrawal, RiseWorks $250 minimum with no maximum, card $250-$3,000, bank transfer $1,000-$50,000 (not in every country) and FNmarkets $250 minimum. A processing fee of up to 3.5% applies, and crypto is capped at $200 in some countries. The crypto cap sits below the largest Flex and Direct withdrawals, so those need another method (our reading). Placing a trade on a day removes that day’s transfer option. FundedNext says 99.99% of payouts are processed within 24 hours. After 15 rewards you can be considered for FundedNext’s live review pool, at its discretion. ' +
             IF(sub(slug, 'payout-rules'), 'Full detail: <a href="' + sub(slug, 'payout-rules') + '">FundedNext payout rules</a>. ') + IF(U.instantBest, '<a href="' + U.instantBest + '">Instant funding firms compared</a>.'))
       },
       {
@@ -1450,12 +1568,12 @@ CONTENT['fundednext'] = function (f) {
       },
       {
         id: 'rules', nav: 'Trading rules', eyebrow: 'Rules', h2: 'FundedNext Futures trading hours and rules',
-        answer: 'There is no overnight or weekend holding: every position must be closed by 3:10 PM CT, and anything still open is closed for you. News trading is allowed on every account type.',
+        answer: 'There is no overnight or weekend holding: every position must be closed by 3:10 PM CT, and anything still open is closed for you. News trading is allowed on every account type, but since Dec 18, 2026 FundedNext bans straddle orders (buy and sell stops or limits placed on both sides of price, for example before NFP).',
         body: prose([ul([
-          '<strong>Inactivity:</strong> 30 consecutive days without a trade breaches a challenge or funded account; Direct breaches after 7 calendar days.',
+          '<strong>Inactivity:</strong> 30 consecutive days without a trade breaches a challenge or funded account; Direct breaches after 7 calendar days. FundedNext has paused the rule for every futures account from Dec 22, 2026 to Jan 4, 2027 (counting resumes Jan 5).',
           '<strong>Micro-scalping</strong> (profitable trades closed within 10 seconds): a warning at 30% of the cycle’s profit; at 40% or more, challenge progress is put on hold, and on a funded account that profit is deducted (the account isn’t ended).',
-          '<strong>Prohibited:</strong> HFT, grid trading, hedging with correlated instruments, latency arbitrage and trading within 2% of a CME price limit.',
-          '<strong>Limited Labs account:</strong> FundedNext also sells Futures-FNL:006, a 25K account with a static $1,500 max loss, a $750 DLL that ends the account and an 80% split, at most 3 per user.'
+          '<strong>Prohibited:</strong> HFT, grid trading, hedging with correlated instruments, latency arbitrage, trading within 2% of a CME price limit, straddle orders, wash trading, spoofing or layering, exploiting simulated execution, tick scalping, coordinated hedging and account rolling.',
+          '<strong>Labs:</strong> the limited Futures-FNL:006 account has expired and is no longer sold; existing holders keep its rules.'
         ])])
       },
       {
@@ -1465,44 +1583,45 @@ CONTENT['fundednext'] = function (f) {
       },
       {
         id: 'promo-code', nav: ph.nav, eyebrow: 'Prices & code', h2: ph.h2,
-        answer: confirmed(f) ? promoAnswer(slug, f) : 'Use code CHAMP at checkout. FundedNext’s help center says a partner code like CHAMP “matches the best available official FundedNext discount” (' + cite(FN_HELP, 'Referral Codes, Links &amp; Campaigns') + '); we haven’t confirmed the amount at checkout ourselves, so check the total before you pay.',
+        answer: confirmed(f) ? promoAnswer(slug, f) : 'Use code CHAMP at checkout. FundedNext’s help center says a partner code like CHAMP “matches the best available official FundedNext discount” (' + cite(FN_HELP, 'Referral Codes, Links &amp; Campaigns') + '), and FundedNext’s Flex offer article says its offer (47% on a new futures user’s first purchase, 40% after) applies with either an official or a partner coupon (' + cite(FN_FLEX, 'Flex offer') + '). Those are FundedNext’s own statements, not our test: we haven’t confirmed the amount at checkout ourselves, so check the total before you pay.',
         body: table(['Account', 'First purchase', 'Later purchases', 'List', 'Challenge reset'], [
-          ['Flex (50K / 100K / 150K)', j(P.flex.offer) + ' (first 2)', j(P.flex.after), j(P.flex.list), amp(S(f, 0, 'Reset Fee')).replace(/ · /g, ' / ').replace(/ \(.*$/, '')],
+          ['Flex (50K / 100K / 150K)', j(P.flex.offer) + ' (new futures users)', j(P.flex.after), j(P.flex.list), amp(S(f, 0, 'Reset Fee')).replace(/ · /g, ' / ').replace(/ \(.*$/, '')],
           ['Rapid Pro (25K / 50K / 100K)', j(P.pro.offer) + ' (new futures users)', j(P.pro.after), j(P.pro.list), amp(S(f, 1, 'Reset Fee')).replace(/ · /g, ' / ')],
           ['Rapid Daily (25K / 50K / 100K)', j(P.day.offer) + ' (new futures users)', j(P.day.after), j(P.day.list), amp(S(f, 2, 'Reset Fee')).replace(/ · /g, ' / ')],
-          ['Direct (50K / 100K / 150K)', j(P.dir.offer), j(P.dir.after), j(P.dir.list), 'No resets']
+          ['Direct (50K / 100K / 150K)', j(P.dir.offer) + ' (new users)', j(P.dir.after), j(P.dir.list), 'No resets']
         ], { caption: 'FundedNext Futures prices', stack: true }) +
-          note('From FundedNext’s futures help center, Nov 24-25, 2026. FundedNext publishes Direct 50K’s first-purchase price as both $149.99 and $144.99. Rapid Pro’s DLL add-on takes $20 / $40 / $50 off; with it the reset is $52.99 / $132.99 / $237.99. Resets apply in the challenge only.') +
+          note('From FundedNext’s futures help center, Dec 15-18, 2026 (Direct repriced on Dec 18). FundedNext’s price table still labels Flex’s offer column for the first 2 purchases, while its Dec 15 offer article says a new user’s first purchase. Rapid Pro’s DLL add-on takes $20 / $40 / $50 off; with it the reset is $52.99 / $132.99 / $237.99. Resets apply in the challenge only.') +
           promoFoot(slug, f)
       }
     ],
     faq: [
       { q: 'Does FundedNext Futures use Tradovate?', a: 'Yes. FundedNext Futures runs on NinjaTrader, Tradovate and TradingView.' },
-      { q: 'Does FundedNext Futures allow news trading?', a: 'Yes. News trading is allowed on every FundedNext Futures account type.' + newsLink() },
+      { q: 'Does FundedNext Futures allow news trading?', a: 'Yes. News trading is allowed on every FundedNext Futures account type, but since Dec 18, 2026 FundedNext bans straddle orders: buy and sell stops or limits placed on both sides of price, for example before NFP.' + newsLink() },
       { q: 'Does FundedNext Futures have a daily loss limit?', a: 'Not on Flex, and on Rapid Pro only if you buy the optional DLL add-on ($500 / $1,000 / $1,250), which lowers the price. Rapid Daily has one ($500 / $1,000 / $1,250) and Direct has one ($1,000 / $2,000 / $3,000); both are soft and stop trading for the day.' },
       { q: 'Does FundedNext Futures have an activation fee?', a: 'No. Each account is a one-time fee with no activation fee.' },
       { q: 'Can you hold FundedNext Futures positions overnight?', a: 'No. Every position must be closed by 3:10 PM CT and anything still open is closed for you; trading reopens at 5:00 PM CT.' },
       { q: 'Is FundedNext Futures the same as FundedNext’s CFD program?', a: 'Same company, different product with its own rules. This review covers only the futures accounts. FundedNext’s published ' + f.payoutTotal + ' payout total covers all of its programs, not futures alone.' },
       { q: 'How many FundedNext Futures accounts can I have?', a: 'Up to 5 active funded accounts per user and per household (same address or IP), with at most 10 issued per calendar month. Challenges can total up to $750K of combined allocation.' + accountsLink() },
-      { q: 'Does FundedNext Futures have instant funding?', a: 'Yes: Direct, in 50K / 100K / 150K, with no challenge or profit target. You clear a buffer and a 20% perpetual consistency rule, then withdraw at a 90% share. Its first-purchase price was ' + j(P.dir.offer) + ' on Nov 30, 2026 (list ' + j(P.dir.list) + ').' },
+      { q: 'Does FundedNext Futures have instant funding?', a: 'Yes: Direct, in 50K / 100K / 150K, with no challenge or profit target. You clear a buffer and a 20% perpetual consistency rule, then withdraw at a 90% share. Its first-purchase price for new users was ' + j(P.dir.offer) + ' on Dec 29, 2026 (list ' + j(P.dir.list) + ', repriced Dec 18, 2026).' },
       { q: 'Which FundedNext Futures account has no consistency rule?', a: 'Rapid Daily: it has no consistency rule in the challenge or once funded. Flex drops its rule once funded, Rapid Pro only applies one once funded and Direct uses a 20% perpetual rule.' },
-      { q: 'What happened to FundedNext Futures Legacy?', a: 'FundedNext no longer sells it: Legacy is gone from its plan picker, price table and reset table, and its page redirects (Nov 30, 2026). Existing Legacy accounts keep their rules.' },
-      { q: 'Is there a FundedNext promo code?', a: 'Use code CHAMP at checkout. FundedNext’s help center says partner codes like CHAMP match its best available official discount; we haven’t confirmed the amount at checkout, so check the total before you pay.' }
+      { q: 'What happened to FundedNext Futures Legacy?', a: 'FundedNext no longer lists Legacy: it’s gone from its plan picker and price table, and its page redirects (Dec 29, 2026). Existing Legacy accounts keep their rules.' },
+      { q: 'Is there a FundedNext promo code?', a: 'Use code CHAMP at checkout. FundedNext’s help center says partner codes like CHAMP match its best available official discount, and its Flex offer article says the Flex offer applies with an official or a partner coupon. We haven’t confirmed the amount at checkout ourselves, so check the total before you pay.' }
     ]
   };
 };
 
 /* ============================== VEST CAPITAL (multi-asset) ============================== */
 // NOT a futures firm: every market is a USDC perpetual on Vest's own venue (firms.js assetClass "multi-asset").
-// Plan tables read firms.js; prose cites the Nov 30, 2026 re-read of Vest's site, FAQ, docs, Prop + Exchange Terms,
-// public price catalog, quote responses and market list (the verified Vest fact sheet). Where Vest's own pages
-// disagree we say so. Page rules: never call Vest US-friendly or UK-friendly; never state its "real capital"
-// marketing as fact (its terms say every account is simulated); never promote its purchase-linked competition prize
-// draws; CHAMP copy goes through champLine()/promoAnswer() (5% off, Vest's own page, Nov 30, 2026), and the
-// commission line sits with every CTA (Prop Terms §6B(e)).
+// Plan tables read firms.js; prose cites the Dec 28-29, 2026 re-read of Vest's site, FAQ, docs, Prop Terms (Dec 28
+// version) + Exchange Terms, public price catalog, quote responses and market list (the verified Vest fact sheet).
+// Where Vest's own pages disagree we say so. Page rules: never call Vest US-friendly or UK-friendly; never state its
+// "goes live" marketing as fact (its terms say every account is simulated); never promote its purchase-linked
+// competition prize draws; never call CHAMP exclusive (other creator codes get the same rate); CHAMP copy goes through
+// champLine()/promoAnswer() (10% off evaluations, 5% off Instant, Vest's checkout through Champ's link, Dec 29, 2026),
+// and the referral label + commission line sit next to every button (REF_LABEL; Prop Terms §6B, Dec 28 version).
 CONTENT['vest-capital'] = function (f) {
   var slug = 'vest-capital';
-  var V = 'Vest’s site, Nov 30, 2026';
+  var V = 'Vest’s site, Dec 29, 2026';
   function inst(re) { return DP(f, /^Instant/, re); }
   function one(re) { return DP(f, /^1-Step/, re); }
   function cus(re) { return DP(f, /^Custom 1-Step/, re); }
@@ -1520,8 +1639,11 @@ CONTENT['vest-capital'] = function (f) {
   var cusSizes = cus(/^Account Sizes/).split(' / '), cusDefault = vals(cus(/^Default Build/));
   var cusSplit = cus(/^Profit Split/).replace(/\s*\(.*$/, '').match(/\d+%/g) || [];
   var cusLo = vals(cus(/^Cheapest/))[0] || '—', cusHi = vals(cus(/^Most Expensive/))[0] || '—';
+  // CHAMP prices Vest's own page showed through Champ's link (Dec 29, 2026); the builder's $2.5K is our arithmetic
+  var oneChamp = one(/^Price with CHAMP/).split(' / '), cusChamp = vals(cus(/^Default Build with CHAMP/).replace(/\s*\(.*$/, ''));
+  function off(a, b) { return usdNum(b) ? Math.round((1 - usdNum(a) / usdNum(b)) * 100) + '% off' : ''; }
   [[instDd, instSizes], [instPrice, instSizes], [instChamp, instSizes], [oneTiers, oneSizes], [oneTarget, oneSizes], [oneDd, oneSizes], [onePrice, oneSizes],
-    [cusDefault, cusSizes]].forEach(function (x, k) {
+    [oneChamp, oneSizes], [cusDefault, cusSizes], [cusChamp, cusSizes]].forEach(function (x, k) {
     if (x[0].length !== x[1].length) WARN.push('vest-capital: table column ' + k + ' has ' + x[0].length + ' values for ' + x[1].length + ' sizes');
   });
   var last = instSizes.length - 1;
@@ -1529,31 +1651,32 @@ CONTENT['vest-capital'] = function (f) {
   var instPctLong = pct(instDd[1], instSizes[1]) + ' of the account (' + pct(instDd[0], instSizes[0]) + ' on ' + instSizes[0] + ')';
   var onePct = pct(oneDd[0], oneSizes[0]), oneTgtPct = pct(oneTarget[0], oneSizes[0]);
   var floorLeft = usd(usdNum(instSizes[last]) - usdNum(instDd[last]));
-  var champ = confirmed(f);
+  var champ = confirmed(f), instOff = off(instChamp[last], instPrice[last]), oneOff = off(oneChamp[oneChamp.length - 1], onePrice[onePrice.length - 1]);
 
-  // Custom 1-Step builder price range per size: Vest's public price catalog (48 combinations per size, 336 in all), Nov 30, 2026
+  // Custom 1-Step builder price range per size: Vest's public price catalog (48 combinations per size, 336 in all),
+  // Dec 29, 2026 (unchanged since Nov 30)
   var CUSTOM_RANGE = { '$1K': ['$13', '$65'], '$2.5K': ['$30', '$150'], '$5K': ['$55', '$260'], '$10K': ['$110', '$510'], '$25K': ['$270', '$1,260'], '$50K': ['$530', '$2,480'], '$100K': ['$1,110', '$5,200'] };
-  // funded max leverage (Vest's market list, Nov 30, 2026) + the Temporary Leverage Limit cap
+  // funded max leverage (Vest's market list, Dec 29, 2026; Vest's own symbol names) + the Temporary Leverage Limit cap
   var LEVERAGE = [
     ['FX perps (EUR, GBP, JPY, AUD, CAD, CHF, NZD)', '100x (since Nov 16, 2026)', '5x'],
-    ['ES-PERP (S&amp;P 500)', '75x', '5x'],
-    ['NQ, RTY and YM perps', '50x', '5x'],
-    ['GC (gold)', '25x', '3x'],
-    ['SI (silver)', '15x', '3x'],
-    ['CL (crude oil)', '10x', '—'],
-    ['BZ, HG, NG and PL', '5x', '—'],
+    ['SP500-PERP (tracks the S&amp;P 500)', '75x', '5x'],
+    ['NAS100-, RUS2000- and DJ30-PERP', '50x', '5x'],
+    ['GOLD-PERP', '25x', '3x'],
+    ['SILVER-PERP', '15x', '3x'],
+    ['WTI-PERP (crude oil)', '10x', '—'],
+    ['BRENT-, COPPER-, NATGAS- and PLATINUM-PERP', '5x', '—'],
     ['BTC', '25x', '— (24/7)'],
     ['ETH', '15x', '— (24/7)'],
     ['SOL', '10x', '— (24/7)'],
-    ['HYPE', '5x (see note)', '— (24/7)'],
-    ['NVDA', '25x', '1x around its own earnings'],
-    ['INTC, MU, SNDK, SPCX and TSLA', '10x', '1x around their own earnings'],
+    ['HYPE and ZEC (ZEC listed Dec 17, 2026)', '5x', '— (24/7)'],
+    ['NVDA', '25x', '1x at weekends and around its own earnings'],
+    ['INTC, MU, SNDK, SPCX and TSLA', '10x', '1x at weekends and around their own earnings'],
     ['All other stocks and ETFs', '5x', '1x around their own earnings']
   ];
 
   return {
     title: 'Vest Capital Review ' + YEAR + ' (Vest Markets): Is It Legit?',
-    meta: 'Vest Capital review: ' + instPrice[0] + ' to ' + instPrice[last] + ' instant accounts, USDC perps (not CME futures), 24h USDC claims (Vest-stated), US/UK eligibility unconfirmed.',
+    meta: 'Vest Capital review, Dec 29, 2026: ' + instPrice[0] + ' to ' + instPrice[last] + ' instant accounts, USDC perps (not CME futures), 24h USDC payouts (Vest-stated), US/UK unconfirmed.',
     h1: ['Vest Capital (Vest Markets)', 'Review (' + YEAR + ')', ': Instant &amp; <span class="fx-nw">1-Step</span>'],
     tagline: 'Multi-asset USDC perpetuals, not CME futures · Instant · 1-Step',
     eyebrow: 'Multi-asset prop program review',
@@ -1565,16 +1688,16 @@ CONTENT['vest-capital'] = function (f) {
       label: 'Before you buy',
       title: 'Read this first · ' + V,
       items: [
-        '<strong>Not CME futures.</strong> Every market is a USDC-settled perpetual contract on Vest’s own venue, including ES and NQ perps that track the index futures. Crypto trades 24/7, everything else 24/5, with funding paid hourly. <a href="#markets">Markets</a>',
-        '<strong>Simulated accounts.</strong> Vest’s Prop Trading Terms say every account, Instant included, is simulated, and payouts are compensation from Vest’s own funds, although its marketing calls it real capital. <a href="#simulated">What the terms say</a>',
-        '<strong>US and UK eligibility unconfirmed.</strong> The Prop Terms don’t list the US or the UK as prohibited, but the Exchange Terms bar both, and claimed profit lands in the Primary Account, which Vest’s site restricts for US IP addresses. US and UK traders: confirm with Vest before buying. <a href="#eligibility">Details</a>',
+        '<strong>Not CME futures.</strong> Every market is a USDC-settled perpetual contract on Vest’s own venue, including SP500-PERP and NAS100-PERP, which track the S&amp;P 500 and the Nasdaq 100. Crypto trades 24/7, everything else 24/5, with funding paid hourly. <a href="#markets">Markets</a>',
+        '<strong>Simulated accounts.</strong> Vest’s Prop Trading Terms (updated Dec 28, 2026) say every account, Instant included, is simulated, and payouts are compensation from Vest’s own funds, although its landing page says a funded account “goes live”. <a href="#simulated">What the terms say</a>',
+        '<strong>US and UK eligibility unconfirmed.</strong> The Prop Terms don’t list the US or the UK as prohibited, and Vest’s FAQ says a Payout Balance can be withdrawn where trading is blocked, but its Exchange Terms still bar US and UK persons from the site where that balance sits. US and UK traders: confirm with Vest before buying. <a href="#eligibility">Details</a>',
         '<strong>Two companies.</strong> The prop program is run by Vest Labs Inc., a Delaware corporation (Delaware law, arbitration in Wilmington). Your Primary Account sits with Vest Exchange Inc., a Panama company. <a href="#track-record">Operator and record</a>',
-        '<strong>Crypto payouts.</strong> Claim any time, processed in 24 hours (Vest-stated), into your Vest Primary Account, then withdraw USDC to a crypto wallet. No fiat payout is documented. <a href="#payouts">Payout rules</a>'
+        '<strong>Crypto payouts.</strong> Request a payout any time from an account with no open positions or orders; Vest says it is usually paid within 24 hours into a Payout Balance in your Vest Primary Account, and you then withdraw USDC on Base or Arbitrum One. No fiat payout is documented. <a href="#payouts">Payout rules</a>'
       ].concat(pending(f) ? [] : ['<strong>Our link and code.</strong> What CHAMP takes off and when we checked it: <a href="#promo-code">Promo code</a>.'])
     },
     chooser: {
       h2: 'Vest Capital plans compared: Instant vs 1-Step',
-      intro: 'Since Nov 23, 2026 there are two ways in, each a one-time fee with no subscription and no activation fee. Instant skips the evaluation; the 1-Step is an evaluation (prebuilt cards or a custom build) that creates a Live account of the same size as soon as you pass. Every market is a USDC perpetual on Vest’s own venue, not a CME future.',
+      intro: 'Since Nov 23, 2026 there are two ways in, each a one-time fee with no subscription and no activation fee. Instant skips the evaluation; the 1-Step is an evaluation (prebuilt cards or a custom build) that creates a Live account of the same size when you pass (held until you have room under the 10-account / $500,000 funded limit). Every market is a USDC perpetual on Vest’s own venue, not a CME future.',
       custom: table(['Rule', 'Instant', '1-Step cards', 'Custom 1-Step (builder)'], [
         ['Sizes', inst(/^Account Sizes/), one(/^Account Sizes/), cus(/^Account Sizes/)],
         ['One-time price', inst(/^Price \(one-time\)/), one(/^Price/), cusLo + ' to ' + cusHi + ' (default build ' + cusDefault.join(' / ') + ')'],
@@ -1584,9 +1707,9 @@ CONTENT['vest-capital'] = function (f) {
         ['Consistency', amp(S(f, 0, 'Consistency Rule')), amp(S(f, 1, 'Consistency Rule')), 'None'],
         ['Minimum days', amp(inst(/^Min/)), amp(one(/^Min/)), 'None'],
         ['Split', split(0), split(1), cusSplit.join(' / ')],
-        ['Payouts', amp(inst(/^Payouts/)), amp(one(/^Payouts/)), 'Claim any time once Live']
+        ['Payouts', amp(inst(/^Payouts/)), amp(one(/^Payouts/)), 'Request any time once Live, with no open positions']
       ], { cls: 'fx-chooser', colIds: [null, 'instant', 'one-step', 'custom'], caption: 'Vest Capital plans compared' }) +
-        note('From ' + V + ' and its public price catalog. The 2-Step and every plan with a hard daily loss limit were withdrawn on Nov 23, 2026; accounts bought earlier keep their rules, and Vest says limited numbers will return through “Vest Experimental”. The $100K accounts need identity verification.'),
+        note('From ' + V + ' and its public price catalog. Vest shows the prebuilt 1-Step cards to some visitors only; the same builds cost the same in its custom builder. The 2-Step and every plan with a hard daily loss limit were withdrawn on Nov 23, 2026; accounts bought earlier keep their rules, and Vest lists them as coming soon in “Vest Experimental”. Accounts up to $50K need no identity verification; the $100K accounts do.'),
       picks: [
         ['instant', 'Pick Instant if', 'you want to skip the evaluation and keep ' + split(0) + ', and can trade inside a tight static floor that counts open losses: ' + instPctLong + '. The fee equals that drawdown.'],
         ['one-step', 'Pick the 1-Step cards if', 'you want a wider ' + onePct + ' drawdown and a single ' + oneTgtPct + ' target with no time limit, at ' + range(onePrice) + ' for ' + range(oneSizes) + '.'],
@@ -1596,23 +1719,23 @@ CONTENT['vest-capital'] = function (f) {
     sections: [
       {
         id: 'markets', nav: 'Not futures', eyebrow: 'Markets', h2: 'What Vest Capital trades: USDC perpetuals, not CME futures',
-        answer: 'Vest Capital is the funded-account program of Vest Markets, and it is not a futures prop firm. Every market is a USDC-margined perpetual contract on Vest’s own venue: no expiry, funding paid hourly and cross margin only. That includes ES-PERP and NQ-PERP, which track the S&amp;P 500 and Nasdaq-100 index futures but are Vest’s own contracts, not CME futures.',
+        answer: 'Vest Capital is the funded-account program of Vest Markets, and it is not a futures prop firm. Every market is a USDC-margined perpetual contract on Vest’s own venue: no expiry, funding paid hourly and cross margin only. That includes SP500-PERP and NAS100-PERP, which track the S&amp;P 500 and the Nasdaq 100 but are Vest’s own contracts, not CME futures.',
         body: table(['Market group', 'Perps trading', 'Trading hours'], [
-          ['Single stocks (including an “Anthropic” perp listed Nov 19)', '31', '24/5'],
+          ['Single stocks', '30', '24/5'],
           ['ETFs (EWY, IWM, QQQ, SMH and SPY)', '5', '24/5'],
-          ['Indices (ES, NQ, RTY and YM perps)', '4', '24/5'],
-          ['Commodities (GC, SI, CL and others)', '7', '24/5'],
+          ['Indices (SP500-, NAS100-, RUS2000- and DJ30-PERP)', '4', '24/5'],
+          ['Commodities (GOLD-, SILVER-, WTI-PERP and four more)', '7', '24/5'],
           ['FX (EUR, GBP, JPY, AUD, CAD, CHF, NZD)', '7', '24/5'],
-          ['Crypto (BTC, ETH, SOL and HYPE)', '4', '24/7']
-        ], { caption: 'Vest perpetual markets by group, Nov 30, 2026' }) +
-          note('Vest’s market list showed 58 USDC perps trading on Nov 30, 2026; its landing page says “50+ Markets”. Vest delists markets often: AMAT, GDX, GLD, IBM, MRVL, SLV and XRP went reduce-only on Nov 20 and closed on Nov 27, 2026.') +
+          ['Crypto (BTC, ETH, SOL, HYPE and ZEC)', '5', '24/7']
+        ], { caption: 'Vest perpetual markets by group, Dec 29, 2026' }) +
+          note('Vest’s market list showed 58 USDC perps trading on Dec 29, 2026; its landing page says “50+ Markets”. Vest lists and delists markets often: ZEC was listed on Dec 17, 2026, and SKHY (SK hynix) went reduce-only on Dec 18 and was removed on Dec 24.') +
           prose([
             h3('What changes if you trade futures today'),
             ul([
               '<strong>No CME contracts or futures platforms.</strong> You trade in Vest’s own web app, with TradingView charts and Market, Limit and Scale orders. Vest’s FAQ and docs list no NinjaTrader, Tradovate, Rithmic or MT4/MT5 connection, and API trading is not allowed on funded accounts.',
-              '<strong>Sizes are in units, not contracts.</strong> Per Vest’s docs, 1 MES = 5 ES units, 1 ES = 50 units, 1 MNQ = 2 NQ units and 1 NQ = 20 units.',
+              '<strong>Sizes are not contracts.</strong> You size an order in USDC or in the market’s own units, so a futures contract count doesn’t carry over one-for-one.',
               '<strong>Funding every hour.</strong> Perps have no expiry or rollover, but funding payments settle hourly on top of trading fees.',
-              '<strong>Weekend locks.</strong> Vest’s FAQ says non-crypto positions lock from Friday 8:00 PM ET, while its docs say 5:00 PM ET for index and commodity perps. Leverage is cut from Friday 4:10 PM ET (see <a href="#trading-rules">trading rules</a>). Crypto trades 24/7.',
+              '<strong>Weekend closes.</strong> Index and commodity perps close from Friday 5:00 PM to Sunday 6:00 PM ET, single stocks from Friday 8:00 PM to Sunday 8:00 PM ET, and FX is locked over the weekend; crypto trades 24/7. Leverage is cut from Friday 4:10 PM ET (see <a href="#trading-rules">trading rules</a>).',
               '<strong>Sign-up</strong> is by email, Google or a crypto wallet, with no username or password.'
             ])
           ])
@@ -1621,28 +1744,29 @@ CONTENT['vest-capital'] = function (f) {
         id: 'prices', nav: 'Prices', eyebrow: 'Prices', h2: 'Vest Capital prices for every plan and size',
         answer: 'Every Vest Capital product is a one-time fee: no subscription, no activation fee and no resets (a breached account is replaced by buying a new one). Instant costs exactly its max drawdown, ' + range(instPrice) + '. The 1-Step cards cost ' + range(onePrice) + ', and a custom 1-Step runs from ' + cusLo + ' to ' + cusHi + '.',
         body: h3('Instant: no evaluation, ' + split(0) + ' split, no daily loss limit') +
-          table(['Account', 'Max drawdown (static)', 'Drawdown %', 'One-time price'].concat(champ ? ['With CHAMP (' + champFigure(f) + ')'] : []), instSizes.map(function (s, i) {
+          table(['Account', 'Max drawdown (static)', 'Drawdown %', 'One-time price'].concat(champ ? ['With CHAMP (' + instOff + ')'] : []), instSizes.map(function (s, i) {
             return [s, instDd[i] || '—', pct(instDd[i], s), instPrice[i] || '—'].concat(champ ? [instChamp[i] || '—'] : []);
           }), { caption: 'Vest Capital Instant prices', stack: true }) +
-          (champ ? note('“With CHAMP” is our arithmetic at 5% off, which matches what Vest’s own page showed for the $25K and $50K accounts on Nov 30, 2026. The $100K account needs identity verification.') : '') +
+          (champ ? note('“With CHAMP” prices are the ones Vest’s own page showed through our link on Dec 29, 2026, not our arithmetic. The $100K account needs identity verification.') : '') +
           h3('1-Step evaluation cards: ' + oneTgtPct + ' target, ' + onePct + ' static drawdown, ' + split(1) + ' split') +
-          table(['Tier', 'Account', 'Profit target', 'Max drawdown', 'Price'], oneTiers.map(function (t, i) {
-            return [t, oneSizes[i], oneTarget[i], oneDd[i], onePrice[i]];
+          table(['Tier', 'Account', 'Profit target', 'Max drawdown', 'Price'].concat(champ ? ['With CHAMP (' + oneOff + ')'] : []), oneTiers.map(function (t, i) {
+            return [t, oneSizes[i], oneTarget[i], oneDd[i], onePrice[i]].concat(champ ? [oneChamp[i] || '—'] : []);
           }), { caption: 'Vest Capital 1-Step prices', stack: true }) +
           h3('Custom 1-Step builder') +
           table(['Option', 'Choices'], [
             ['Account', amp(cus(/^Account Sizes/))], ['Profit target', amp(cus(/^Profit Target/))], ['Max drawdown (static)', amp(cus(/^Max Drawdown/))],
             ['Daily loss limit', amp(cus(/^Daily Loss/))], ['Profit split', amp(cus(/^Profit Split/))], ['Price', amp(cus(/^Price range/))]
           ], { caption: 'Vest Capital custom 1-Step options' }) +
-          table(['Account', 'Default build', 'Cheapest combination', 'Most expensive combination'], cusSizes.map(function (s, i) {
+          table(['Account', 'Default build'].concat(champ ? ['Default build with CHAMP (' + oneOff + ')'] : []).concat(['Cheapest combination', 'Most expensive combination']), cusSizes.map(function (s, i) {
             var r = CUSTOM_RANGE[s] || ['—', '—'];
-            return [s, cusDefault[i] || '—', r[0], r[1]];
+            return [s, cusDefault[i] || '—'].concat(champ ? [cusChamp[i] || '—'] : []).concat([r[0], r[1]]);
           }), { caption: 'Vest Capital custom 1-Step price range by size' }) +
-          note('Every combination is priced separately (48 per size, 336 in all). At every size the cheapest is a 20% target, 6% drawdown and 70% split; the most expensive is a 5% target, 8% drawdown and 95% split. Our reading of the catalog: a lower target, a larger drawdown and a higher split each cost more. Prices from Vest’s site and public price catalog, Nov 30, 2026.') +
+          note('Every combination is priced separately (48 per size, 336 in all). At every size the cheapest is a 20% target, 6% drawdown and 70% split; the most expensive is a 5% target, 8% drawdown and 95% split. Our reading of the catalog: a lower target, a larger drawdown and a higher split each cost more. Prices from Vest’s site and public price catalog, Dec 29, 2026 (unchanged since Nov 30).' +
+            (champ ? ' The default build with CHAMP is what Vest’s page showed through our link on Dec 29, 2026, except the $2.5K, which is our arithmetic at the same rate.' : '')) +
           prose([
             h3('How you pay'),
             ul([
-              'Vest’s FAQ says payment is a one-time card checkout, with crypto under “More options”. Its checkout settings named Whop as the default provider on Nov 30, 2026, with Stripe for the $500 Instant. We didn’t open checkout, so confirm the provider and any fees there.',
+              'Vest’s FAQ lists card, Apple Pay or Google Pay, crypto and your Payout Balance. Its checkout settings named TailoredPay as the default provider on Dec 29, 2026, with Stripe for the $500 Instant. We didn’t complete a purchase, so confirm the provider and any fees there.',
               'You can’t pay with funds deposited to your Primary Account, but funded profits and affiliate commission (your Payout Balance) can buy new accounts.',
               'Refunds only within 3 days and only if you haven’t traded: see <a href="#accounts">limits and refunds</a>.'
             ])
@@ -1659,29 +1783,29 @@ CONTENT['vest-capital'] = function (f) {
         ], { caption: 'Vest Capital drawdown and daily loss limit by plan' }) +
           prose([
             h3('What ends an account'),
-            p('A breach closes the account immediately and permanently: no warning, no grace period, no reset and no retry. You buy a new account instead. The drawdown applies in the evaluation and once Live, overnight and over weekends. Trading fees are simulated in the evaluation but still count toward your drawdown; once Live they are charged.'),
+            p('A breach closes the account immediately and permanently: no warning, no grace period, no reset and no retry. You buy a new account instead. The drawdown applies in the evaluation and once Live, overnight and over weekends. Trading fees apply in the evaluation the same as once funded, and they count toward your drawdown.'),
             h3('Personal Limits'),
             p('Since Nov 23, 2026 you can set your own daily loss limit and daily profit target on any funded account, reset at 6:00 PM ET. Hitting one closes your positions on open markets and cancels opening orders, but the account stays open.'),
-            h3('Where Vest’s own pages disagree'),
+            h3('Fine print'),
             ul([
-              '<strong>Touching the floor.</strong> Vest’s FAQ says touching or dropping below it breaches; its docs say equality alone does not breach. Treat touching it as a breach.',
-              '<strong>Older daily limits.</strong> On accounts that still have one, Vest’s docs measure it from the 8:00 PM ET reset balance excluding open PnL, while its FAQ describes a check against equity.'
+              '<strong>The floor itself.</strong> Vest’s FAQ and docs now agree that an account closes when its value falls below the floor; equality alone doesn’t breach. We’d still treat the floor as the limit.',
+              '<strong>Older daily limits.</strong> On accounts that still have one, the limit is set from the 8:00 PM ET reset balance and checked against equity, open PnL included (Vest’s FAQ and docs agree).'
             ]),
             h3('Instant: the fee is the whole loss allowance'),
-            p('On Instant the fee equals the drawdown, so ' + instPrice[last] + ' buys a ' + instSizes[last] + ' account that closes at ' + floorLeft + ' of account value, open losses included, with leverage of up to 100x on FX perps and 75x on ES. Claims don’t move the floor: only profit above starting capital can be claimed, so each claim brings your balance back toward it (our reading of Vest’s docs).'),
+            p('On Instant the fee equals the drawdown, so ' + instPrice[last] + ' buys a ' + instSizes[last] + ' account that closes at ' + floorLeft + ' of account value, open losses included, with leverage of up to 100x on FX perps and 75x on SP500-PERP. Payouts don’t move the floor: only profit above starting capital can be paid out, so each payout brings your balance back toward it (our reading of Vest’s docs).'),
             p(L(U.dd, 'Drawdown types explained') + ' · ' + L(U.dll, 'what a daily loss limit is') + '.')
           ])
       },
       {
         id: 'trading-rules', nav: 'Leverage & rules', eyebrow: 'Trading rules', h2: 'Leverage, news, weekend and trading rules',
         answer: 'There is no consistency rule, no minimum number of trading days and no time limit. News trading, scalping and HFT-style trading are allowed, and you can hold overnight and over weekends. But Vest cuts leverage around major news releases and at weekends, and you can’t trade through an API on any funded account.',
-        body: table(['Market', 'Funded max leverage', 'Temporary cap (weekends and news)'], LEVERAGE, { caption: 'Vest Capital funded leverage by market, Nov 30, 2026' }) +
-          note('Max leverage from Vest’s market list, Nov 30, 2026. Vest’s FAQ says funded accounts support up to 100x, market-dependent, while every plan in its price catalog still carries a 5x max-leverage field; Vest doesn’t say which governs. Vest’s FAQ still says XRP and HYPE are unavailable on funded accounts, while the market list shows HYPE trading at 5x (XRP closed on Nov 27).') +
+        body: table(['Market', 'Funded max leverage', 'Temporary cap (weekends and news)'], LEVERAGE, { caption: 'Vest Capital funded leverage by market, Dec 29, 2026' }) +
+          note('Max leverage from Vest’s market list, Dec 29, 2026. Vest’s docs say funded accounts support up to 100x, market-dependent, and its FAQ says the limit is shown in the order form, while every plan in its price catalog still carries a 5x max-leverage field; Vest doesn’t say which governs.') +
           prose([
             h3('Temporary Leverage Limits'),
             ul([
-              'From Friday 4:10 PM ET until the weekend reopen, index perps (ES, NQ, RTY, YM) and all 7 FX perps drop to 5x, and GC and SI to 3x.',
-              'The same cuts apply from 5 minutes before to 1 minute after NFP, CPI, PPI and FOMC releases and NVDA earnings, and a single stock is capped at 1x around its own earnings.',
+              'From Friday 4:10 PM ET until the weekend reopen, the index perps (SP500, NAS100, RUS2000 and DJ30) and all 7 FX perps drop to 5x, GOLD and SILVER to 3x, and the INTC, MU, NVDA, SNDK, SPCX and TSLA perps to 1x. Before holidays the cut starts earlier: Dec 24 at 12:10 PM ET and Dec 31 at 4:10 PM ET in 2026.',
+              'The same cuts apply from 5 minutes before to 1 minute after NFP, CPI, PPI and FOMC releases and NVIDIA earnings, and a single stock is capped at 1x around its own earnings.',
               'Positions more than 2% above the reduced cap are cut down to it. If your account is more than 1% in drawdown, those positions are closed in full instead. Nothing is reduced if your account can cover the margin the new limits require.'
             ]),
             h3('Fees')
@@ -1690,57 +1814,58 @@ CONTENT['vest-capital'] = function (f) {
             ['Index and commodity perps', '0', '0.25 bp (0.0025%)'],
             ['FX perps', '0', '0.15 bp (0.0015%)'],
             ['Crypto, stocks and ETFs', '0', '1 bp (0.01%)']
-          ], { caption: 'Vest trading fees, Nov 30, 2026' }) +
-          note('From Vest’s market list, Nov 30, 2026. Funding payments come on top.') +
+          ], { caption: 'Vest trading fees, Dec 29, 2026' }) +
+          note('From Vest’s market list, Dec 29, 2026. Funding payments come on top.') +
           prose([
             h3('What is banned, and what isn’t'),
             ul([
               'API trading on any funded account: evaluation or Live, Instant included.',
-              'Self-matching (trading against yourself), which Vest’s docs say leads to a ban, and collusion with other traders. Since Nov 23, 2026 the Prop Terms (§5) allow offsetting long and short positions across your own accounts, although Vest’s FAQ still gives opposite positions as an example of abuse.',
+              'Self-matching (trading against yourself), which Vest’s docs say leads to a ban, and collusion with other traders. Opposite positions across your own accounts are allowed (Prop Terms §5 and Vest’s FAQ).',
               'Under the Prop Terms: manipulating prices, funding rates or oracles; wash trading, spoofing and layering; front-running Vest’s hedges; multiple identities; exploiting latency, errors or payout calculations; and using a VPN to get around restrictions.'
             ]),
-            p('There is no per-trade position-size cap beyond the loss limits and margin.')
+            p('There is no per-trade position-size cap beyond the loss limits and margin. Multi-Account Trading can place one order across up to 10 of your own Vest accounts (Copy or Proportional sizing); it needs a completed profile and is off by default.')
           ])
       },
       {
-        id: 'payouts', nav: 'Payouts', eyebrow: 'Payouts', h2: 'Vest Capital payout rules: claims paid in USDC',
-        answer: 'Claim profit from an Instant or Live account any time, as often as you like, with no cap on the amount. A claim moves your share into your Vest Primary Account and is processed within 24 hours; you then withdraw it as USDC to a crypto wallet. Vest documents no bank or fiat payout for traders.',
+        id: 'payouts', nav: 'Payouts', eyebrow: 'Payouts', h2: 'Vest Capital payout rules: paid in USDC',
+        answer: 'Request a payout from an Instant or Live account any time, as often as you like, with no cap on the amount, as long as the account has no open positions or orders. Vest says payouts are usually paid within 24 hours into a Payout Balance inside your Vest Primary Account; you then withdraw it as USDC on Base or Arbitrum One. Vest documents no bank or fiat payout for traders.',
         body: table(['Rule', 'Vest Capital'], [
-          ['Split', split(0) + ' on Instant; ' + split(1) + ' on the 1-Step cards; ' + cusSplit.join(' / ') + ' in the builder (Vest’s FAQ says 80% or 90%). Fixed at purchase, with no further fees or deductions'],
-          ['When', 'Any time: no minimum days, no payout buffer, no consistency rule. Evaluation profits are not paid; passing creates a Live account of the same size'],
-          ['Minimum claim', 'None, per Vest’s FAQ; its site code rejected claims under 1 USDC at our Nov 5, 2026 read'],
-          ['Processing', 'Claims are processed within 24 hours and cannot be reversed; you may need to close open positions or orders first'],
-          ['Where it goes', 'Your Vest Primary Account, then a USDC withdrawal to your own wallet: Base or Arbitrum One for email and Google sign-ups, any supported chain for wallet sign-ups'],
-          ['Withdrawal limits', '1 USDC minimum; $50,000 per rolling 24 hours, with anything above that waiting 24 hours (the limit does not apply to claims)'],
-          ['Withdrawal timing', 'A banner in Vest’s docs says all platform withdrawals currently take 24 hours']
+          ['Split', split(0) + ' on Instant; ' + split(1) + ' on the 1-Step cards; ' + cusSplit.join(' / ') + ' in the builder. Fixed at purchase, with no further fees or deductions'],
+          ['When', 'Any time from an account with no open positions or orders: no minimum days, no payout buffer, no consistency rule. Evaluation profits are not paid; passing creates a Live account of the same size'],
+          ['Minimum request', '$1, per Vest’s FAQ and docs (its landing page still says “No payout minimum”)'],
+          ['Processing', 'Usually paid within 24 hours (Vest-stated); larger amounts can go to manual review, and a request can’t be cancelled. Vest renamed “Claim” to “Request Payout” on Dec 20, 2026'],
+          ['Where it goes', 'A Payout Balance inside your Vest Primary Account, separate from the Trading Balance. From it you can withdraw USDC, move it to the Trading Balance where trading is allowed, or buy new accounts'],
+          ['Withdrawals', '1 to 150,000 USDC per request from the Payout Balance, on Base or Arbitrum One whatever your sign-up type (other chains apply only to Trading Balance withdrawals from wallet sign-ups); 24-hour processing and no withdrawal fee. Vest no longer states the $50,000 rolling limit it published before'],
+          ['Tax profile', 'Required to receive payouts: a W-9 for US persons, a W-8BEN or W-8BEN-E otherwise. Vest’s Prop Terms let it hold 30% of a payout until a form is accepted']
         ], { caption: 'Vest Capital payout rules', stack: true }) +
-          note('From ' + V + ', its FAQ, docs and Prop Trading Terms. The 24 hours is Vest’s stated processing time, not a PropChamps measurement. Vest publishes no payout total, and the third-party payout trackers we found are run by Vest affiliates, so we don’t quote them. ' + L(U.payoutsWork, 'How prop firm payouts work') + '.')
+          note('From ' + V + ', its FAQ, docs and Prop Trading Terms. The 24 hours is Vest’s stated time, not a PropChamps measurement. Vest’s landing FAQ still says payouts go to the Primary Account, while its docs name the Payout Balance inside it. Vest publishes no payout total, and the third-party payout trackers we found are run by Vest affiliates, so we don’t quote them. ' + L(U.payoutsWork, 'How prop firm payouts work') + '.')
       },
       {
         id: 'eligibility', nav: 'US & UK eligibility', eyebrow: 'Eligibility', h2: 'Can US or UK traders use Vest Capital? Unconfirmed',
-        answer: 'Unconfirmed, and we won’t say US or UK traders can use it until Vest confirms that in writing. Vest’s Prop Trading Terms don’t list either as a prohibited jurisdiction, but its Exchange Terms bar both, and your claimed profit lands in the Primary Account, which sits on the exchange side. If you are in the US or the UK, ask Vest support to confirm in writing that you can complete verification, receive a claim and withdraw it before you buy.',
+        answer: 'Unconfirmed, and we won’t say US or UK traders can use it until Vest confirms that in writing. Vest’s Prop Trading Terms don’t list either as a prohibited jurisdiction, and its FAQ says Vest Capital accounts are barred in only eight countries and that a Payout Balance can be withdrawn where trading is blocked. But its Exchange Terms still bar US and UK persons from the site where the Payout Balance sits. If you are in the US or the UK, ask Vest support to confirm in writing that you can complete verification, receive a payout and withdraw it before you buy.',
         body: table(['Source', 'What it says'], [
-          ['Prop Trading Terms (updated Nov 23, 2026)', 'Vest Labs Inc., a Delaware corporation, runs the program. Prohibited jurisdictions: Cuba, North Korea, Iran, Russia, Syria and the Philippines. The US and the UK are not listed.'],
-          ['Exchange Terms §1 (updated Oct 6, 2026)', 'Vest Exchange Inc., a Panama company. Prohibited jurisdictions add the United Kingdom and the United States, including Puerto Rico, American Samoa, Guam, the Northern Mariana Islands and the US Virgin Islands. These terms govern the exchange site and the Primary Account.'],
+          ['Prop Trading Terms (updated Dec 28, 2026)', 'Vest Labs Inc., a Delaware corporation, runs the program. Prohibited jurisdictions: Cuba, North Korea, Iran, Iraq, Russia, Somalia, Syria and the Philippines (Iraq and Somalia were added on Dec 28). The US and the UK are not listed.'],
+          ['Vest FAQ (Dec 29, 2026)', 'Trading on the Primary Account is barred for US and UK residents. Vest Capital accounts are barred only in the same eight countries, and a Payout Balance can still be withdrawn where trading is blocked.'],
+          ['Exchange Terms §1 (updated Oct 6, 2026)', 'Vest Exchange Inc., a Panama company. Prohibited jurisdictions add the United Kingdom and the United States, including Puerto Rico, American Samoa, Guam, the Northern Mariana Islands and the US Virgin Islands. These terms govern the exchange site and the Primary Account, where the Payout Balance sits.'],
           ['Privacy policy §11 (Oct 14, 2026)', 'Defers to any US restrictions under the Exchange Terms.'],
-          ['Vest’s site code (our reading, Nov 30, 2026)', 'Blocks Primary Account trading and deposits for US IP addresses.'],
-          ['Vest Capital page from a US IP address (Nov 5, 2026)', 'Showed every plan with live Buy Now buttons and no regional notice. We didn’t open checkout.']
+          ['Vest Capital page from a US IP address (Dec 29, 2026)', 'Showed every plan with live Buy Now buttons and no regional notice. We didn’t complete a purchase.']
         ], { caption: 'What Vest’s documents say about US and UK residents', stack: true }) +
           prose([
             h3('Other requirements'),
             ul([
               'You must be 18 or older and of legal age where you live.',
-              'Vest can ask for identity, residence and payment details and further verification at purchase, before access or payment and on an ongoing basis; the $100K accounts need identity verification before you buy. Vest names no verification provider.',
+              'Accounts up to $50,000 can be bought and traded without identity verification; the $100K accounts, and some higher account limits, need a completed profile. Vest can ask for identity, residence and payment details and further verification at any time, and it names no verification provider.',
+              'Receiving a payout needs a tax profile (W-9 or W-8; see <a href="#payouts">payout rules</a>).',
               'One registration profile per person; using several identities, or a VPN to get around restrictions, is banned.'
             ])
           ])
       },
       {
         id: 'simulated', nav: 'Simulated?', eyebrow: 'Account type', h2: 'Is Vest Capital real capital? What the terms say',
-        answer: 'No, by Vest’s own binding terms. The Prop Trading Terms say every account, Instant included, is simulated: no real trading capital, margin or collateral is credited to you, and your fee buys access to a service. Payouts are compensation from Vest’s general corporate funds. Its marketing says otherwise (its docs say “Real Vest capital. Not simulated”), so we go by the terms.',
+        answer: 'No, by Vest’s own binding terms. The Prop Trading Terms (updated Dec 28, 2026) say every account, Instant included, is simulated: no real trading capital, margin or collateral is credited to you, and your fee buys access to a service. Payouts are compensation from Vest’s general corporate funds. Its marketing reads differently (its landing FAQ says a funded account “goes live” once you pass), so we go by the terms.',
         body: prose([
           p('The program’s legal footer says the same in other words: it uses virtual accounts to collect trade ideas, traders don’t trade live capital and Vest may record a hypothetical result, or trade and hedge for its own account, on Vest Exchange, an affiliated venue or third-party venues.'),
-          p('That model is common: most futures prop firms’ funded accounts are simulated too, and payouts come from the firm. ' + L(U.makeMoney, 'How prop firms make money') + '. What sets Vest apart is that its marketing contradicts its own terms.'),
+          p('That model is common: most futures prop firms’ funded accounts are simulated too, and payouts come from the firm. ' + L(U.makeMoney, 'How prop firms make money') + '. What sets Vest apart is that its marketing language doesn’t match its own terms.'),
           h3('Conflicts of interest the terms disclose'),
           ul([
             'Vest runs the simulator, so it controls fills, slippage, latency and the price impact of your own trades.',
@@ -1752,7 +1877,7 @@ CONTENT['vest-capital'] = function (f) {
       },
       {
         id: 'track-record', nav: 'Track record', eyebrow: 'Operator & record', h2: 'Who runs Vest Capital, and its 2026 record',
-        answer: 'Since Nov 23, 2026 the prop program is provided by Vest Labs Inc., a Delaware corporation, under Delaware law, with AAA arbitration in Wilmington, Delaware, or remotely. Your Primary Account, where claimed profit lands, is with Vest Exchange Inc., a Panama company, under its Exchange Terms. Vest claims no regulator or license. Independent press (The Block) confirms Jane Street’s seed investment; Coinbase, which Vest headlines, is not independently confirmed.',
+        answer: 'Since Nov 23, 2026 the prop program is provided by Vest Labs Inc., a Delaware corporation, under Delaware law, with AAA arbitration in Wilmington, Delaware, or remotely (Prop Terms updated Dec 28, 2026). Your Primary Account, where payouts land, is with Vest Exchange Inc., a Panama company, under its Exchange Terms. Vest claims no regulator or license. Independent press (The Block) confirms Jane Street’s seed investment; Coinbase, which Vest headlines, is not independently confirmed.',
         body: table(['Backer or claim', 'What we could confirm'], [
           ['Jane Street', 'Confirmed: an undisclosed seed round on Jan 29, 2023, with QCP, Big Brain Holdings, Infinity Ventures Crypto, Pear VC and others (The Block). Coinbase was not named.'],
           ['$13M round', 'Led by Portal Ventures and closed in July, with angels from Citadel Securities, BlackRock and KKR (Fortune, Oct 7, 2026). Coinbase was not named.'],
@@ -1764,9 +1889,10 @@ CONTENT['vest-capital'] = function (f) {
             h3('2026 incidents (from Vest’s own incident reports)'),
             ul([
               '<strong>Apr 15, 2026:</strong> a pricing bug hit about 10% of active accounts; about 90 orders were wrongly liquidated, and the platform was rolled back in full to a snapshot.',
-              '<strong>Jun 8, 2026:</strong> an ES pricing anomaly triggered liquidations, which Vest compensated.',
+              '<strong>Jun 8, 2026:</strong> an SP500-PERP pricing anomaly triggered liquidations, which Vest compensated.',
               '<strong>Jun 30, 2026:</strong> EWY was mispriced, and PnL on about 20 accounts was adjusted.'
             ]),
+            p('Vest’s docs say all three happened on its old platform, trade.vestmarkets.com, which it retired between Dec 1 and Dec 14, 2026.'),
             h3('Regulatory flags and legal terms'),
             ul([
               'The Philippine SEC advisory list, as compiled by OpenSanctions, names “VEST TRADING PLATFORM; VEST EXCHANGE; VEST MARKET; VEST” (first seen Apr 20, 2026). The Philippines is on the Prop Terms’ prohibited list.',
@@ -1779,36 +1905,36 @@ CONTENT['vest-capital'] = function (f) {
       },
       {
         id: 'accounts', nav: 'Limits & refunds', eyebrow: 'Limits', h2: 'How many Vest Capital accounts can you have?',
-        answer: 'Up to 10 Live funded accounts at once, Instant accounts included, and up to 100 evaluation accounts. Refunds are possible only within 3 days of purchase, only if you haven’t placed a trade and only for card, Apple Pay or Google Pay purchases; a failed evaluation is not refundable.',
+        answer: 'Up to 10 accounts in the Funded Phase at once, Instant accounts included, with at most $500,000 of starting capital across them, and up to 100 evaluation accounts per profile. If you pass while at a limit, the pass is held and you claim the funded account once you have room. Refunds are possible only within 3 days of purchase, only if you haven’t placed a trade and only for card, Apple Pay or Google Pay purchases; a failed evaluation is not refundable.',
         body: prose([ul([
-          'Vest’s docs and account-limit settings give 10 funded and 100 evaluation accounts; its Prop Terms (§2) word it as 10 Instant and 100 evaluation accounts, and its FAQ says evaluations aren’t capped. In practice one checkout buys at most 10 accounts.',
-          'At the largest size that is ten ' + instSizes[last] + ' accounts, about ' + usd(10 * usdNum(instSizes[last])).replace(/,000,000$/, 'M').replace(/,000$/, 'K') + ' in all (our arithmetic). There are no accounts above ' + instSizes[last] + ' and no scaling plan, and we found no inactivity rule.',
+          'Vest’s FAQ, docs, Prop Terms (§2) and account-limit settings agree on 10 funded accounts, $500,000 of total starting capital and 100 evaluations. One checkout buys at most 10 accounts.',
+          'At the largest size the $500,000 cap allows ' + Math.floor(500000 / usdNum(instSizes[last])) + ' ' + instSizes[last] + ' accounts (our arithmetic). No publicly sold account is above ' + instSizes[last] + ', there is no scaling plan, and we found no inactivity rule.',
           'Purchases made with crypto or with your Payout Balance are final. A batch purchase counts as one purchase, so trading any account in it ends the refund for all of them. Refunds go back to the original card, Apple Pay or Google Pay.'
         ])])
       },
       {
         // the promo-code subpage owns "vest capital promo code" once it exists
         id: 'promo-code', nav: exists(promoUrl(slug)) ? 'Code CHAMP' : 'Promo code', eyebrow: 'Prices & code', h2: exists(promoUrl(slug)) ? 'Code CHAMP at Vest Capital' : 'Vest Capital promo code',
-        answer: promoAnswer(slug, f, champ ? 'Start from our link so the referral is attached.' : ''),
+        answer: promoAnswer(slug, f, champ ? 'If the code isn’t shown at checkout, type it in.' : ''),
         body: prose([p(champ
-          ? 'We list only what Vest’s own page applied to the code. Vest sets its own prices and promotions, so check the checkout total before you pay.'
+          ? 'We list only what Vest’s own checkout applied to the code through our link on Dec 29, 2026 (the plan-by-plan prices are in <a href="#prices">Prices</a>). Vest calls the doubled evaluation rate a limited-time offer and gives no end date, so it can change. The rate isn’t exclusive to CHAMP, and Vest sets its own prices and promotions, so check the checkout total before you pay.'
           : 'Vest’s custom-account builder has an “Add Code” field; we list a code only once we have one.')]) +
           promoFoot(slug, f)
       },
       {
         id: 'verdict', nav: 'Verdict', eyebrow: 'Verdict', h2: 'Our verdict on Vest Capital',
-        answer: 'Vest Capital is a low-cost, low-friction way to trade a funded-style account across crypto, stocks, FX, indices and commodities: one-time fees from ' + instPrice[0] + ', no consistency rule, no minimum days and claims whenever you want, paid in USDC. Weigh that against what it is not: a futures firm, a real-capital account under its own terms, or a confirmed option for US and UK traders. It is also a young operator with three pricing incidents in 2026.',
+        answer: 'Vest Capital is a low-cost, low-friction way to trade a funded-style account across crypto, stocks, FX, indices and commodities: one-time fees from ' + instPrice[0] + ', no consistency rule, no minimum days and payouts whenever you want, paid in USDC. Weigh that against what it is not: a futures firm, a real-capital account under its own terms, or a confirmed option for US and UK traders. It is also a young operator with three pricing incidents in 2026.',
         body: '<div class="fx-cols">' +
           col('It suits you if', [
             'you trade crypto, single stocks, FX or commodities as well as index perps and want one rule set for all of them',
             'you want very small, cheap accounts: a ' + instSizes[0] + ' Instant for ' + instPrice[0] + ', or a custom 1-Step from ' + cusLo,
-            'you dislike consistency rules, minimum days and payout buffers, and want to claim profit whenever you choose',
+            'you dislike consistency rules, minimum days and payout buffers, and want to take profit out whenever you choose',
             'you already use a self-custody crypto wallet and are happy to be paid in USDC',
             'you live outside the US and the UK (or Vest has confirmed your eligibility in writing)'
           ]) +
           col('Look elsewhere if', [
             'you want CME futures on NinjaTrader, Tradovate or Rithmic: ' + L(U.firms, 'see the futures firms we rank'),
-            'you are in the US or the UK and Vest hasn’t confirmed in writing that you can claim and withdraw',
+            'you are in the US or the UK and Vest hasn’t confirmed in writing that you can receive and withdraw payouts',
             'you need bank or fiat payouts, or accounts above ' + instSizes[last],
             'you hold through big intraday swings: the floor counts open losses and sits only ' + instPctLong + ' below your starting balance on Instant',
             'you run API or automated strategies on funded accounts',
@@ -1818,11 +1944,11 @@ CONTENT['vest-capital'] = function (f) {
       },
       {
         id: 'sources', nav: 'Sources', eyebrow: 'Sources', h2: 'Sources and date checked',
-        answer: 'Checked Nov 30, 2026. We read Vest’s live site, FAQ, docs, Prop Trading Terms and Exchange Terms, plus its public price catalog, market list and price quotes (the same read-only requests its site makes). We didn’t buy an account, sign in, connect a wallet or open checkout.',
+        answer: 'Checked Dec 29, 2026. We read Vest’s live site, FAQ, docs, Prop Trading Terms and Exchange Terms, plus its public price catalog, market list and price quotes (the same read-only requests its site makes), and opened its page through our link to see the CHAMP prices. We didn’t buy an account, sign in or connect a wallet.',
         body: prose([ul([
           cite('https://next.vestmarkets.com/vest-capital', 'Vest Capital landing page, plan cards and custom-account builder'),
           cite('https://next.vestmarkets.com/faq', 'Vest FAQ'),
-          cite('https://next.vestmarkets.com/prop-terms-of-service', 'Prop Trading Terms') + ', last updated Nov 23, 2026',
+          cite('https://next.vestmarkets.com/prop-terms-of-service', 'Prop Trading Terms') + ', last updated Dec 28, 2026',
           cite('https://next.vestmarkets.com/terms-of-service', 'Exchange Terms') + ', last updated Oct 6, 2026',
           cite('https://next.vestmarkets.com/privacy-policy', 'Privacy policy') + ', Oct 14, 2026',
           'Vest docs: ' + [
@@ -1839,18 +1965,18 @@ CONTENT['vest-capital'] = function (f) {
       }
     ],
     faq: [
-      { q: 'Is Vest Capital a futures prop firm?', a: 'No. Every Vest Capital market is a USDC-settled perpetual contract on Vest’s own venue: crypto trades 24/7, and stocks, ETFs, indices, FX and commodities 24/5, with funding paid hourly. Its ES and NQ markets are perps that track the index futures, not CME contracts, and it runs only on Vest’s web app (no NinjaTrader, Tradovate or Rithmic).' },
+      { q: 'Is Vest Capital a futures prop firm?', a: 'No. Every Vest Capital market is a USDC-settled perpetual contract on Vest’s own venue: crypto trades 24/7, and stocks, ETFs, indices, FX and commodities 24/5, with funding paid hourly. Its SP500-PERP and NAS100-PERP markets are perps that track the S&amp;P 500 and the Nasdaq 100, not CME contracts, and it runs only on Vest’s web app (no NinjaTrader, Tradovate or Rithmic).' },
       { q: 'Is Vest Capital the same as Vest Markets?', a: 'Vest Capital is the funded-account program of Vest Markets, so most traders and sites use the two names for the same thing. This review covers the prop program.' },
-      { q: 'Can US residents use Vest Capital?', a: 'Unconfirmed. Vest’s Prop Trading Terms don’t list the US as prohibited, but its Exchange Terms bar US persons, and claimed profit lands in the Primary Account, an exchange account that Vest’s site restricts for US IP addresses. If you are in the US, get written confirmation from Vest that you can verify, claim and withdraw before you buy.' },
-      { q: 'Can UK traders use Vest Capital?', a: 'Unconfirmed, for the same reason: the Exchange Terms that govern the Primary Account bar the United Kingdom, while the Prop Trading Terms don’t list it. Get written confirmation from Vest before you buy.' },
-      { q: 'Is Vest Capital real capital or simulated?', a: 'Simulated, according to Vest’s own Prop Trading Terms: every account, Instant included, is simulated, and payouts are compensation from Vest’s corporate funds. Vest’s marketing calls it real capital; we go by the binding terms.' },
-      { q: 'How do Vest Capital payouts work?', a: 'Claim any time, as often as you like, with no cap. Your share (' + split(0) + ' on Instant, ' + split(1) + ' on the 1-Step cards, ' + range(cusSplit) + ' in the builder) moves to your Vest Primary Account within 24 hours, and you withdraw it as USDC to a crypto wallet. Withdrawals have a 1 USDC minimum and a $50,000 rolling 24-hour limit. No bank or fiat payout is documented.' },
+      { q: 'Can US residents use Vest Capital?', a: 'Unconfirmed. Vest’s Prop Trading Terms don’t list the US as prohibited, and its FAQ says a Payout Balance can be withdrawn where trading is blocked, but its Exchange Terms still bar US persons from the site where the Payout Balance sits. If you are in the US, get written confirmation from Vest that you can verify, receive a payout and withdraw before you buy.' },
+      { q: 'Can UK traders use Vest Capital?', a: 'Unconfirmed, for the same reason: the Exchange Terms that govern the Primary Account, where payouts land, bar the United Kingdom, while the Prop Trading Terms don’t list it. Get written confirmation from Vest before you buy.' },
+      { q: 'Is Vest Capital real capital or simulated?', a: 'Simulated, according to Vest’s own Prop Trading Terms: every account, Instant included, is simulated, and payouts are compensation from Vest’s corporate funds. Vest’s marketing says a funded account “goes live”; we go by the binding terms.' },
+      { q: 'How do Vest Capital payouts work?', a: 'Request a payout any time from an account with no open positions or orders, as often as you like, with no cap and a $1 minimum. Your share (' + split(0) + ' on Instant, ' + split(1) + ' on the 1-Step cards, ' + range(cusSplit) + ' in the builder) lands in a Payout Balance in your Vest Primary Account, usually within 24 hours (Vest-stated), and you withdraw it as USDC on Base or Arbitrum One, 1 to 150,000 USDC per request. No bank or fiat payout is documented.' },
       { q: 'How much does Vest Capital cost?', a: 'One-time fees with no subscription or activation fee (' + V + '): Instant ' + instPrice.join(' / ') + ' for ' + instSizes.join(' / ') + '; 1-Step cards ' + onePrice.join(' / ') + ' for ' + oneSizes.join(' / ') + '; and a custom 1-Step from ' + cusLo + ' to ' + cusHi + '.' },
       { q: 'Does Vest Capital have a daily loss limit?', a: 'No plan on sale has one: Vest withdrew every plan with a hard daily loss limit on Nov 23, 2026, and accounts bought earlier keep theirs. You can set optional Personal Limits yourself, which close your positions but never the account.' },
       { q: 'Does Vest Capital have a consistency rule?', a: 'No. There is no consistency rule, no minimum number of trading days and no time limit on any Vest Capital plan.' },
-      { q: 'How many Vest Capital accounts can I have?', a: 'Up to 10 Live funded accounts at once (Instant accounts count) and up to 100 evaluation accounts, per Vest’s docs and account-limit settings. Its terms word the 10-account cap as Instant accounts only, so check with Vest before you scale up.' },
-      { q: 'Who runs Vest Capital, and is it legit?', a: 'Vest Capital is the prop program of Vest Markets. Since Nov 23, 2026 it is provided by Vest Labs Inc., a Delaware corporation, with arbitration in Delaware; the Primary Account where claimed profit lands is run by Vest Exchange Inc., a Panama company. Jane Street’s seed investment is confirmed by independent press, and Vest claims no license. In 2026 it reported three pricing incidents, including a full platform rollback on Apr 15, and a Philippine SEC advisory names Vest. We have not verified its payout record independently.' },
-      { q: 'Is there a Vest Capital promo code?', a: pending(f) ? 'Not from PropChamps yet.' : 'Yes: code ' + esc(promoCode(f)) + '. ' + (champ ? champLine(f) + ' ' : '') + 'Start from our link so the referral is attached; PropChamps earns a commission when you use the code or the link.' },
+      { q: 'How many Vest Capital accounts can I have?', a: 'Up to 10 accounts in the Funded Phase at once (Instant accounts count), with at most $500,000 of total starting capital across them, and up to 100 evaluation accounts per profile. Vest’s FAQ, docs and terms agree. If you pass while at a limit, the pass is held until you have room.' },
+      { q: 'Who runs Vest Capital, and is it legit?', a: 'Vest Capital is the prop program of Vest Markets. Since Nov 23, 2026 it is provided by Vest Labs Inc., a Delaware corporation, with arbitration in Delaware; the Primary Account where payouts land is run by Vest Exchange Inc., a Panama company. Jane Street’s seed investment is confirmed by independent press, and Vest claims no license. In 2026 it reported three pricing incidents on its old platform, including a full rollback on Apr 15, and a Philippine SEC advisory names Vest. We have not verified its payout record independently.' },
+      { q: 'Is there a Vest Capital promo code?', a: pending(f) ? 'Not from PropChamps yet.' : 'Yes: code ' + esc(promoCode(f)) + '. ' + (champ ? champLine(f) + ' Vest calls the evaluation rate a limited-time offer with no end date. ' : '') + 'PropChamps earns a commission when you use the code or the link.' },
       { q: 'Can I get a refund from Vest Capital?', a: 'Only within 3 days of purchase, only if you haven’t placed a trade and only for card, Apple Pay or Google Pay purchases. Crypto and Payout Balance purchases are final, and a failed evaluation is not refundable.' }
     ]
   };
@@ -1925,6 +2051,7 @@ const FX_STYLE = [
   '.fx-col .fx-h3{margin:16px 0 8px;font-size:17px}',
   '.hero-stat-sub{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.03em;line-height:1.35;color:var(--text-faint);margin-top:4px}',
   '.fx-hero-note{margin-top:16px;max-width:900px}',
+  '.fx-cta-ref{flex-basis:100%;max-width:300px}',
   '.fx-hero-note p{font-size:14px;color:var(--text-soft);line-height:1.55;margin:0 0 6px}',
   '.fx-hero-note a{color:var(--lime-text);border-bottom:1px solid var(--border-lime)}',
   '.fx-disclose{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.02em;line-height:1.55;color:var(--text-faint);margin:0}',
@@ -1994,18 +2121,18 @@ function ctaText(f, c) {
     ? 'We don’t have a PropChamps code for ' + esc(f.name) + ' yet, so you pay the list price. Confirm the total on its checkout page before you pay.'
     : 'Use code <strong style="color:var(--pc-gold)">' + esc(promoCode(f)) + '</strong> at checkout. ' +
       (confirmed(f) ? champLine(f) + ' Confirm the final price on the checkout page before you pay.'
-        : f.slug === 'my-funded-futures' ? MFF_NOFIG
+        : NOFIG_LINE[f.slug] ? NOFIG_LINE[f.slug]
         : 'We haven’t confirmed the amount it takes off at ' + esc(f.name) + ', so confirm the final price on the checkout page before you pay.');
   var n = c.ctaNote || '';
-  return t + (n ? ' ' + n : '') + (pending(f) ? '' : ' ' + COMMISSION);
+  return t + (n ? ' ' + n : '') + (pending(f) ? '' : ' ' + (REF_LABEL[f.slug] ? 'The button below is ' + REF_LABEL[f.slug] + ' ' + COMMISSION : COMMISSION));
 }
 // the note under the hero box: CHAMP sentence + promo-code subpage link + the commission line
 function heroNote(slug, f) {
   if (pending(f)) return '';
   var conf = confirmed(f);
   var link = exists(promoUrl(slug)) ? ' ' + promoLink(slug, f, conf ? 'Prices with CHAMP, plan by plan' : 'How code CHAMP works at ' + amp(f.name)) + '.' : '';
-  return '<div class="fx-hero-note"><p>' + (conf ? champLine(f) : slug === 'my-funded-futures' ? 'Enter code CHAMP at checkout. ' + MFF_NOFIG : 'Enter code CHAMP at checkout. We haven’t confirmed the amount it takes off at ' + amp(f.name) + ', so check the total before you pay.') + link + '</p>' +
-    '<p class="fx-disclose">' + COMMISSION + '</p></div>';
+  return '<div class="fx-hero-note"><p>' + (conf ? champLine(f) : NOFIG_LINE[slug] ? 'Enter code CHAMP at checkout. ' + NOFIG_LINE[slug] : 'Enter code CHAMP at checkout. We haven’t confirmed the amount it takes off at ' + amp(f.name) + ', so check the total before you pay.') + link + '</p>' +
+    (REF_LABEL[slug] ? '' : '<p class="fx-disclose">' + COMMISSION + '</p>') + '</div>';
 }
 // "Other firms we cover" intro: label multi-asset firms and never say CHAMP works where we have no code
 function relatedIntro(slug) {
@@ -2104,14 +2231,18 @@ function render(slug, f) {
   out.affiliate = f.affiliateUrl || '#';
   // no referral yet = a plain link to the firm, not a sponsored one
   out.affiliateRel = pend ? 'nofollow noopener' : 'sponsored noopener';
-  // "Get 50% off" only where the figure is confirmed; "Visit <firm>" otherwise. The copy button stays.
+  // "Get 50% off" ("Get up to 50% off" for a range, "Get 40% off Tests" for a scoped figure) only where the figure
+  // is confirmed; "Visit <firm>" otherwise.
+  // The copy button stays.
   out.heroCta = '\n          <a class="btn-primary" id="firmAffiliate" href="' + escAttr(out.affiliate) + '" target="_blank" rel="' + out.affiliateRel + '">' +
-    (conf ? 'Get ' + esc(champFigure(f)) : 'Visit ' + esc(f.name)) + '\n            ' + ARROW + '\n          </a>\n          ' +
+    (conf ? 'Get ' + esc(ctaFigure(f)) : 'Visit ' + esc(f.name)) + '\n            ' + ARROW + '\n          </a>\n          ' +
     (pend ? '<a class="btn-text" href="#plans">Compare plans</a>'
       : code === 'CHAMP' ? '<a class="btn-text js-copy-champ" href="#">Copy code</a>'
-      : '<a class="btn-text" href="#" data-copy="' + escAttr(code) + '">Copy code</a>') + '\n        ';
+      : '<a class="btn-text" href="#" data-copy="' + escAttr(code) + '">Copy code</a>') +
+    // REF_LABEL firms carry the label inside the CTA group, right under the button (heroNote then skips its own)
+    (REF_LABEL[slug] && !pend ? '\n          <p class="fx-disclose fx-cta-ref">' + disclose(slug) + '</p>' : '') + '\n        ';
   out.heroNote = heroNote(slug, f);
-  out.ctaBtn = conf ? 'Get ' + esc(champFigure(f)) + ' at ' + esc(SHORT[slug] || f.name) : 'Visit ' + esc(f.name);
+  out.ctaBtn = conf ? 'Get ' + esc(ctaFigure(f)) + ' at ' + esc(SHORT[slug] || f.name) : 'Visit ' + esc(f.name);
   var stats = (f.stats || []).slice();
   if (stats.length === 0 && f.boxPreviews) {
     Object.keys(f.boxPreviews).forEach(function (k) { stats.push([k.charAt(0).toUpperCase() + k.slice(1), f.boxPreviews[k]]); });
@@ -2377,7 +2508,7 @@ Object.keys(FILE_FOR).forEach(function (slug) {
   // why a multi-asset firm sits at #1 (editorial call, Nov 5, 2026); every claim here is on its review page.
   // Not "price" in general: like for like at 50K, futures firms with code CHAMP cost less (see /best/cheapest-...).
   var TOP_WHY = {
-    'vest-capital': 'leads on flexibility and entry price: no consistency rule, accounts from $10 and profit claims any time, processed within 24 hours (Vest&#8209;stated). It trades USDC perpetuals, not CME futures, and US and UK eligibility is unconfirmed, so read its review first.'
+    'vest-capital': 'leads on flexibility and entry price: no consistency rule, accounts from $10 and payouts any time, usually paid within 24 hours (Vest&#8209;stated). It trades USDC perpetuals, not CME futures, and US and UK eligibility is unconfirmed, so read its review first.'
   };
   var topMulti = multi.length && isMulti(live[0]) && TOP_WHY[live[0]] ? live[0] : null;
   var meta = topMulti
@@ -2498,10 +2629,11 @@ Object.keys(FILE_FOR).forEach(function (slug) {
     });
     return mx ? '$' + mx + 'K' : (f.maxAllocation || '—');
   }
-  // a larger account the firm sells outside plansSummary (Apex Legacy, on sale for a limited time, Nov 30, 2026)
-  var LARGEST_NOTE = { 'apex-trader': '$300K Legacy, limited time' };
-  // how each published total is labelled (Take Profit Trader's $60M+ wasn't on its site at our Nov 30 check)
-  var TOTAL_SUB = { 'fundednext': 'Firm-published, all programs', 'take-profit': 'Reported, not on its site Nov 30' };
+  // a larger account the firm sells outside plansSummary (Apex Legacy: sold only during some of Apex's promotions, Dec 2026)
+  var LARGEST_NOTE = { 'apex-trader': '$300K Legacy, only in some Apex sales' };
+  // how each published total is labelled (a firm with no published total, e.g. Vest and Take Profit Trader at our
+  // Dec 29, 2026 check, reads "Not published" in payoutsCell)
+  var TOTAL_SUB = { 'fundednext': 'Firm-published, all programs' };
   function payoutsCell(s, f) {
     if (s === 'lucid-trading') return '<div class="t-value">Under review</div><div class="t-value-sub">Not yet verified</div>';
     // no firm-published total (Vest): say so, never show a placeholder or an estimate
@@ -2545,14 +2677,15 @@ Object.keys(FILE_FOR).forEach(function (slug) {
   rankIntro += ' The “With CHAMP” column shows a figure only where we confirmed it, with the date. ' + COMMISSION;
   html = html.replace(/<p>(?:Ranked by current rule transparency, payout consistency, and active discount value\. Updated weekly\.|Our editorial ranking[^<]*)<\/p>/, function () { return '<p>' + rankIntro + '</p>'; });
 
-  // top pick: the largest CHAMP percentage among firms with a confirmed figure (dollar amounts can't be compared)
-  var top = live.filter(confirmedSlug).sort(function (x, y) { return (parseInt(champFigure(FIRMS[y]), 10) || 0) - (parseInt(champFigure(FIRMS[x]), 10) || 0); })[0];
+  // top pick: the largest CHAMP percentage among firms with a confirmed figure (dollar amounts can't be compared;
+  // a range like "40–50% off" counts at its top figure)
+  var top = live.filter(confirmedSlug).sort(function (x, y) { return champMaxPct(FIRMS[y]) - champMaxPct(FIRMS[x]); })[0];
   function confirmedSlug(s) { return confirmed(FIRMS[s]) && /%/.test(champFigure(FIRMS[s])); }
   var topHtml = '';
   if (top) {
     var tf = FIRMS[top];
     var topPoints = top === 'apex-trader' ? [
-      '50K list evaluation: ' + vals(DP(tf, /^Intraday/, /^Eval Price/))[1] + ' Intraday Standard, ' + vals(DP(tf, /^EOD/, /^Eval Price/))[1] + ' EOD Standard (Apex’s site, Nov 30, 2026)',
+      '50K list evaluation: ' + vals(DP(tf, /^Intraday/, /^Eval Price/))[1] + ' Intraday Standard, ' + vals(DP(tf, /^EOD/, /^Eval Price/))[1] + ' EOD Standard (Apex’s list prices between its sales, Dec 26-27, 2026; prices and fees change during its sales)',
       'One-time fee, no rebill, evaluation active 30 days, no resets',
       'Drawdown $1,000-$4,000 · EOD Trail evaluation DLL $500-$2,000 · 1-day pass',
       '100% of payouts after 5 qualifying days, up to 6 per PA · up to 20 PAs'
@@ -2596,7 +2729,7 @@ Object.keys(FILE_FOR).forEach(function (slug) {
       '$0', 'Ranking fees accepted from firms') + '\n' +
     valueCard('03', 'One code', champFirms === n ? 'One code at every firm we cover.' : 'One code at ' + champFirms + ' of our ' + n + ' firms.',
       'CHAMP is our affiliate code, and it is the only code we list. We publish what it takes off only once we have confirmed it, with how and when' +
-      (unconfNames.length ? '; at ' + andList(unconfNames) + ' we say the amount isn’t confirmed' : '') + '. Firms run their own sales too, so the final price is always the one at checkout.' +
+      (unconfNames.length ? '; at ' + andList(unconfNames) + ' we don’t publish a fixed figure' : '') + '. Firms run their own sales too, so the final price is always the one at checkout.' +
       (pendNames.length ? ' We have no code for ' + andList(pendNames) + ' yet.' : ''),
       confFirms.length + ' / ' + n, 'CHAMP amounts confirmed') +
     '\n    </div>\n  </div>\n</section>\n\n\n\n';
@@ -2645,9 +2778,10 @@ Object.keys(FILE_FOR).forEach(function (slug) {
 // Validation: fail the build on SEO-contract violations
 // ---------------------------------------------------------------------------
 var problems = [];
-// Firms' own public, monthly or sale codes (owner rule: only CHAMP is ever named). Plan names that share a word
-// (MFF "Rapid", FundedNext "RAPID — PRO") are matched only as "code X" / "X code".
-var BANNED_CODES = /\b(NOFEE40|NOFEE50|MYALPHA40|MYALPHA50|ALPHA40|ALPHA50|BOGO40|BOGO50|BLACKFRIDAY|SAVENOW|VAULT|GEMS|FNFLEX|FNDIRECT|FORTYOFF|FIFTYOFF|MYSTERY)\b|\bcode (?:CLUB|RAPID|NOV|CYBER|LAUNCHPAD|30M|DASH)\b|\b(?:CLUB|RAPID|NOV|CYBER|LAUNCHPAD|30M|DASH) code\b/;
+// Firms' own public, monthly or sale codes (owner rule: only CHAMP is ever named). Plan names and words that
+// share a spelling (MFF "Rapid", FundedNext "RAPID — PRO" and its "FN" initials, the month "Dec", Top One's
+// "LaunchPad") are matched only as "code X" / "X code". Dec 29, 2026: the codes seen in the Dec 28-29 audit added.
+var BANNED_CODES = /\b(NOFEE40|NOFEE50|MYALPHA40|MYALPHA50|ALPHA40|ALPHA50|BOGO40|BOGO50|BLACKFRIDAY|SAVENOW|VAULT|GEMS|FNFLEX|FNDIRECT|FNFBOGO|SANTAFN|DIRECTBOGO|FORTYOFF|FIFTYOFF|MYSTERY|XMAS|SANTA|HOHOHO|24AUDIT)\b|\bcode (?:CLUB|RAPID|NOV|DEC|FN|CYBER|LAUNCHPAD|30M|DASH|LUMI|DGT)\b|\b(?:CLUB|RAPID|NOV|DEC|FN|CYBER|LAUNCHPAD|30M|DASH|LUMI|DGT) code\b/;
 REPORT.forEach(function (r) {
   var html = fs.readFileSync(path.join(ROOT, r.file), 'utf8');
   var t = plain((html.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || '');
@@ -2691,7 +2825,8 @@ REPORT.forEach(function (r) {
         if (re.test(gen)) problems.push(r.file + ': deal wording for an unconfirmed CHAMP amount (' + re.source + ')');
       });
     }
-    if (r.slug === 'take-profit' && /\b40% off\b/i.test(body)) problems.push(r.file + ': TPT CHAMP must read $40 off, never 40%');
+    // TPT's own price list priced CHAMP at 40% off the Test on Dec 29, 2026; its banner's flat-dollar text is not the price
+    if (r.slug === 'take-profit' && /\$\s?40 off\b|\b40\$ off\b/i.test(body)) problems.push(r.file + ': TPT CHAMP is 40% off the Test (TPT’s price list, Dec 29, 2026), never a flat $40 off');
   }
   r.titleLen = t.length; r.metaLen = d.length;
 });

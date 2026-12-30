@@ -14,18 +14,19 @@
    ============================================================ */
 (function(root){
   var PCVS = {};
-  var CHECKED = 'Nov 30, 2026'; // last full rules check behind the matrix (see /audit-log)
+  var CHECKED = 'Dec 29, 2026'; // last full rules check behind the matrix (see /audit-log)
 
   /* Payout totals: only firm-published figures are shown. Lucid's stored figure is
      under review (it doesn't match what Lucid advertises), so it is never displayed;
      FundedNext's published total covers all of its programs, not futures alone;
-     Alpha publishes its total as approved payouts; Vest Capital publishes no total at all. */
-  var TOTAL_OVERRIDE = { 'lucid-trading': '<span class="faint">Not verified yet</span>', 'vest-capital': '<span class="faint">Not published</span>' };
-  var TOTAL_NOTE = { 'fundednext': ' <span class="faint">(all FundedNext programs)</span>', 'alpha-futures': ' <span class="faint">(approved payouts, per Alpha)</span>', 'take-profit': ' <span class="faint">(earlier report; not on TPT’s site Nov 30, 2026)</span>' };
-  /* Payout times that are the firm's own stated figure (Nov 30, 2026 reads); every other firm's
+     Alpha publishes its total as approved payouts; Take Profit Trader (none on its own site,
+     Dec 29, 2026) and Vest Capital publish no total at all. */
+  var TOTAL_OVERRIDE = { 'lucid-trading': '<span class="faint">Not verified yet</span>', 'take-profit': '<span class="faint">Not published</span>', 'vest-capital': '<span class="faint">Not published</span>' };
+  var TOTAL_NOTE = { 'fundednext': ' <span class="faint">(all FundedNext programs)</span>', 'alpha-futures': ' <span class="faint">(approved payouts, per Alpha)</span>' };
+  /* Payout times that are the firm's own stated figure (Dec 29, 2026 reads); every other firm's
      value is a PropChamps estimate and is labelled "est." in the matrix. */
   var TIME_NOTE = {
-    'vest-capital': ' <span class="faint">(Vest-stated claim processing)</span>',
+    'vest-capital': ' <span class="faint">(Vest-stated payout processing)</span>',
     'alpha-futures': ' <span class="faint">(Alpha-stated, once approved)</span>',
     'apex-trader': ' <span class="faint">(Apex-stated, review to paid)</span>',
     'tradeify': ' <span class="faint">(Tradeify-stated, once approved)</span>',
@@ -37,25 +38,35 @@
   };
   /* Firms that aren't CME futures firms, or whose figures come from a later check than CHECKED
      (appended to the matrix note whenever the firm is on the page). */
-  var FIRM_NOTE = { 'vest-capital': "Vest Capital is multi-asset: its accounts trade USDC perpetual contracts on Vest's own venue, not CME futures, every account is simulated, and US and UK eligibility is unconfirmed. Its figures are from Vest's site, Nov 30, 2026, and its payout time is Vest's stated claim processing time." };
-  /* CHAMP figures we publish, each with its basis and date (owner rule: only these). A firm whose
-     promo.discount carries no number (MFF, Top One, FundedNext: "See pricing") has no confirmed figure:
-     its CTA says "Visit", and no "deal" or "% off" wording is shown for it. */
+  var FIRM_NOTE = { 'vest-capital': "Vest Capital is multi-asset: its accounts trade USDC perpetual contracts on Vest's own venue, not CME futures, every account is simulated, and US and UK eligibility is unconfirmed. Its figures are from Vest's site, Dec 29, 2026, and its payout time is Vest's stated payout processing time." };
+  /* CHAMP figures we publish, each with its basis and date (owner rule: only these; Dec 29, 2026 re-check).
+     A firm whose promo.discount carries no number (MFF, Top One, FundedNext: "See pricing") has no
+     site-wide figure: its CTA says "Visit", and no "deal" or "% off" wording is shown for it. */
   var CHAMP_BASIS = {
     'lucid-trading': 'owner checkout, Nov 30, 2026',
     'apex-trader': 'owner checkout, Oct 27, 2026; evaluations only',
-    'tradeify': 'checkout test, Nov 30, 2026',
-    'take-profit': "TPT's own site banner, Nov 30, 2026",
-    'alpha-futures': 'owner checkout, Oct 27, 2026',
-    'vest-capital': "Vest's own page, Nov 30, 2026"
+    'tradeify': "Tradeify's checkout price preview, Dec 29, 2026",
+    'take-profit': "TPT's own price list via our link, Dec 29, 2026; Tests only",
+    'alpha-futures': "Alpha's checkout price quote, Dec 29, 2026",
+    'vest-capital': "Vest's own checkout via our link, Dec 29, 2026"
   };
-  /* "50% off" / "$40 off" when the firm has a confirmed CHAMP figure, else null. */
+  /* Firms whose CHAMP figure is a range ("40–50% off"): which plans get which rate. */
+  var CHAMP_SPLIT = {
+    'alpha-futures': '50% on Standard, Advanced, Direct and OPS 003, 40% on Zero and OPS 002; add-ons not discounted',
+    'vest-capital': '10% on evaluations, 5% on Instant'
+  };
+  /* "50% off" / "40–50% off" when the firm has a confirmed CHAMP figure, else null. */
   function champFigure(f){
     var d = String((f && f.promo && f.promo.discount) || '');
     if (f && (f.affiliatePending || refOnly(f))) return null;
     if (/up to/i.test(d)) return null;
-    var m = d.match(/(\d+(?:\.\d+)?\s*%|\$\s*\d[\d,]*)\s*off/i);
-    return m ? m[0].replace(/\s+/g, ' ') : null;
+    var m = d.match(/((?:\d+(?:\.\d+)?\s*%?\s*[–-]\s*)?\d+(?:\.\d+)?\s*%|\$\s*\d[\d,]*)\s*off/i);
+    return m ? m[0].replace(/\s+/g, ' ').replace(/\s*([–-])\s*/, '$1') : null;
+  }
+  /* "(basis)" or "(per-plan split; basis)" for a firm's CHAMP figure. */
+  function champBasis(f){
+    var b = CHAMP_BASIS[f.slug] || 'confirmed at checkout';
+    return CHAMP_SPLIT[f.slug] ? CHAMP_SPLIT[f.slug] + '; ' + b : b;
   }
   /* Affiliate CTA label: "Get X deal" only for a firm with a confirmed CHAMP figure; every other firm
      (no figure yet, or affiliatePending: affiliateUrl is still the plain landing page) gets "Visit X".
@@ -67,7 +78,7 @@
   function codeLine(f){
     if (f.affiliatePending || !f.promo || !f.promo.code) return '';
     var fig = champFigure(f);
-    return '<div class="vs-code">Code <b>' + esc(f.promo.code) + '</b> · ' + (fig ? esc(fig) + ' <span class="faint">(' + esc(CHAMP_BASIS[f.slug] || 'confirmed at checkout') + ')</span>' : 'price shown at checkout') + '</div>';
+    return '<div class="vs-code">Code <b>' + esc(f.promo.code) + '</b> · ' + (fig ? esc(fig) + ' <span class="faint">(' + esc(champBasis(f)) + ')</span>' : 'price shown at checkout') + '</div>';
   }
   var DISCLOSURE = 'PropChamps earns a commission when you buy through our links or with code CHAMP.';
 
@@ -80,7 +91,7 @@
   function planLabel(name){
     var s = String(name || '').replace(/^(lucid|alpha|funded futures)\s+/i, '');
     if (s === s.toUpperCase()) s = s.toLowerCase().replace(/(^|[\s(—\/-])([a-z])/g, function(m, p, c){ return p + c.toUpperCase(); })
-      .replace(/\b(Eod|Dll)\b/g, function(w){ return w.toUpperCase(); }).replace(/\b(\d+)k\b/g, '$1K');
+      .replace(/\b(Eod|Dll|Ops)\b/g, function(w){ return w.toUpperCase(); }).replace(/\b(\d+)k\b/g, '$1K');
     return s;
   }
   var ARROW = ' <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
@@ -101,13 +112,14 @@
     ['Total paid out (firm-published)', function(f){ return TOTAL_OVERRIDE[f.slug] || (f.payoutTotal ? esc(f.payoutTotal) + (TOTAL_NOTE[f.slug] || '') : ''); }, true],
     ['Activation fee', function(f,fp){ return rule(fp,'Activation Fee'); }],
     ['Platforms', function(f,fp){ return rule(fp,'Platforms') || (f.platformsList||[]).join(' · '); }],
-    ['Promo code', function(f){ if (f.affiliatePending) return 'No PropChamps code yet'; if (!f.promo) return ''; var fig = champFigure(f); return f.promo.code + (fig ? ' — ' + fig + ' (' + (CHAMP_BASIS[f.slug] || 'confirmed at checkout') + ')' : ' — price shown at checkout'); }]
+    ['Promo code', function(f){ if (f.affiliatePending) return 'No PropChamps code yet'; if (!f.promo) return ''; var fig = champFigure(f); return f.promo.code + (fig ? ' — ' + fig + ' (' + champBasis(f) + ')' : ' — price shown at checkout'); }]
   ];
 
   PCVS.featured = featured;
   PCVS.planLabel = planLabel;
   PCVS.champFigure = champFigure;
   PCVS.CHAMP_BASIS = CHAMP_BASIS;
+  PCVS.CHAMP_SPLIT = CHAMP_SPLIT;
   PCVS.DISCLOSURE = DISCLOSURE;
 
   PCVS.matrixHTML = function(a, b){
@@ -226,7 +238,8 @@
   function markVisible(){ var vh = window.innerHeight; els.forEach(function(el){ if (!el.classList.contains('in') && el.getBoundingClientRect().top < vh*0.95) el.classList.add('in'); }); }
   requestAnimationFrame(function(){ markVisible(); clearTimeout(killer); });
   if (typeof IntersectionObserver === 'function'){
-    var io = new IntersectionObserver(function(entries){ entries.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }); }, {threshold:0.06, rootMargin:'0px 0px -30px 0px'});
+    /* threshold 0, not a ratio: a ratio can never be met by a section taller than ~16 screens, which then stays blank */
+    var io = new IntersectionObserver(function(entries){ entries.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }); }, {threshold:0, rootMargin:'0px 0px -30px 0px'});
     els.forEach(function(el){ if (!el.classList.contains('in')) io.observe(el); });
   } else { els.forEach(function(el){ el.classList.add('in'); }); }
 })(typeof window !== 'undefined' ? window : this);

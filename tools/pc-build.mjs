@@ -90,11 +90,14 @@ for (const m of BASIS_SRC.matchAll(/'([a-z0-9-]+)':\s*'([^\n]*)/g)) {
   const d = m[2].match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* (\d{1,2}), 20\d\d/);
   if (d) CHAMP_DATE[m[1]] = d[1] + ' ' + d[2];
 }
-const CHAMP_SCOPE = { 'apex-trader': ' EVALS' };
-// "50% off" -> 50% OFF · "$40 off" -> $40 OFF · anything without a number -> USE CHAMP
+const CHAMP_SCOPE = { 'apex-trader': ' EVALS', 'take-profit': ' TESTS' };
+// "50% off" -> 50% OFF · "40–50% off" (a range by plan) -> UP TO 50% OFF · "$40 off" -> $40 OFF ·
+// anything without a number -> USE CHAMP
 function dealLabel(f) {
   const d = discountOf(f);
+  const range = d.match(/(\d+(?:\.\d+)?)\s*%?\s*[–—-]\s*(\d+(?:\.\d+)?)\s*%/);
   const pct = d.match(/(\d+(?:\.\d+)?)\s*%/), usd = d.match(/\$\s?(\d[\d,]*)/);
+  if (range) return `UP TO ${range[2]}% OFF${CHAMP_SCOPE[f.slug] || ''}`;
   if (pct) return `${/up to/i.test(d) ? 'UP TO ' : ''}${pct[1]}% OFF${CHAMP_SCOPE[f.slug] || ''}`;
   if (usd) return `$${usd[1]} OFF${CHAMP_SCOPE[f.slug] || ''}`;
   return 'USE CHAMP';
@@ -106,8 +109,8 @@ function dealDate(f) {
   return ` <small>${CHAMP_DATE[f.slug]}</small>`;
 }
 function dealRank(f) {
-  const d = discountOf(f), pct = d.match(/(\d+(?:\.\d+)?)\s*%/);
-  if (pct) return 1000 - parseFloat(pct[1]); // 90% first
+  const d = discountOf(f), pcts = [...d.matchAll(/(\d+(?:\.\d+)?)\s*%?\s*(?=[–—-]\s*\d|%)/g)].map((m) => parseFloat(m[1]));
+  if (pcts.length) return 1000 - Math.max(...pcts); // 90% first; a range ranks by its top figure
   return /\$\s?\d/.test(d) ? 2000 : 3000;   // then $ amounts, then no figure
 }
 // affiliatePending (data/firms.js) = no PropChamps code at the firm yet, so it has no deal to show: it gets a
@@ -401,13 +404,20 @@ function pageText(html) {
 // sit next to code / coupon / promo wording. Add each new public code here when a firm starts one.
 const PUBLIC_CODES = {
   anywhere: ['NOFEE40', 'NOFEE50', 'MYALPHA40', 'MYALPHA50', 'ALPHA40', 'ALPHA50', 'BOGO40', 'BOGO50', 'FNFLEX', 'FNDIRECT',
-    'BLACKFRIDAY', 'CYBERMONDAY', 'CYBER', 'SAVENOW', 'VAULT', 'GEMS', 'CLUB', 'MYSTERY', 'LAUNCHPAD', 'FORTYOFF', 'FIFTYOFF', 'UNCAPPED'],
-  inCodeContext: ['RAPID', 'EOD', 'NOV', 'BOGO', 'BUILDER', '30M', 'DGT', 'LUMI'],
+    'BLACKFRIDAY', 'CYBERMONDAY', 'CYBER', 'SAVENOW', 'VAULT', 'GEMS', 'CLUB', 'MYSTERY', 'LAUNCHPAD', 'FORTYOFF', 'FIFTYOFF', 'UNCAPPED',
+    // added Dec 29, 2026 (holiday and partner codes seen in the Dec 28-29 audit)
+    'FNFBOGO', 'DIRECTBOGO', 'XMAS', 'SANTA', 'SANTAFN', 'HOHOHO', 'TAKEOFF99', '24AUDIT', '20MT', 'VIBES', 'ARCHANA',
+    '62THEGODFUNDED', 'ACTIVATE25'],
+  // DEC, FN, WELCOME, STREAM, EDGE, MATCH, PFD, FINAL, LAUNCH, DAILY and STATIC are also a month, FundedNext's initials or ordinary words, so
+  // they count only next to code wording ("code DEC", "FN coupon"). A day number after the word ("PROMO CODES DEC 29")
+  // reads as a date and a bracketed "(FN) promo" as initials, so neither counts.
+  inCodeContext: ['RAPID', 'EOD', 'NOV', 'BOGO', 'BUILDER', '30M', 'DGT', 'LUMI', 'DEC', 'FN', 'WELCOME', 'STREAM', 'EDGE', 'MATCH', 'PFD',
+    'FINAL', 'LAUNCH', 'DAILY', 'STATIC'],
 };
 const CODE_WORD = '(?:[Cc]odes?|CODES?|[Cc]oupons?|COUPONS?|[Pp]romos?|PROMOS?)';
 const codeRes = [
   ...PUBLIC_CODES.anywhere.map((c) => [c, new RegExp(`(?<![A-Za-z0-9_])${c}(?![A-Za-z0-9_])`, 'g')]),
-  ...PUBLIC_CODES.inCodeContext.map((c) => [c, new RegExp(`${CODE_WORD}(?:\\s+(?:is|was|of))?[\\s:"'“”‘’(]{1,3}${c}(?![A-Za-z0-9_])|(?<![A-Za-z0-9_$])${c}["'”’)]?\\s+${CODE_WORD}\\b`, 'g')]),
+  ...PUBLIC_CODES.inCodeContext.map((c) => [c, new RegExp(`${CODE_WORD}(?:\\s+(?:is|was|of))?[\\s:"'“”‘’(]{1,3}${c}(?![A-Za-z0-9_])(?!\\s+\\d{1,2}\\b)|(?<![A-Za-z0-9_$(])${c}["'”’)]?\\s+${CODE_WORD}\\b`, 'g')]),
 ];
 const servedText = (f) => BUILT.get(f) ?? fs.readFileSync(path.join(ROOT, f), 'utf8');
 const codeHits = [];
@@ -435,7 +445,9 @@ if (codeHits.length) { console.error('\nPUBLIC-CODE GUARD — only code CHAMP ma
 //   · a label such as "Top One 60% OFF" (a no-figure firm's name followed by a discount) is a hit with or
 //     without CHAMP, because that is how the site labels CHAMP deals;
 //   · data/firms.js is checked per firm: every string inside a no-figure firm's entry;
-//   · ALLOW holds the owner-approved exceptions (the dated MFF checkout observation, rule 3).
+//   · ALLOW holds the owner-approved exceptions (owner rule 3, Dec 29, 2026): the dated MFF checkout observation
+//     and the dated Top One checkout preview, each only on that firm's review and promo-code page and only in a
+//     clause that carries its date, and FundedNext's own help-center wording, only where the clause cites it.
 const hasFigure = (f) => !!f && !f.affiliatePending && !(f.promo && f.promo.referralOnly) && /\d/.test(discountOf(f));
 const NOFIG = new Set(Object.keys(FIRMS).filter((s) => FIRMS[s].live !== false && !hasFigure(FIRMS[s])));
 const ALIASES = {
@@ -447,7 +459,12 @@ const ALIASES = {
 for (const s of Object.keys(FIRMS)) if (!ALIASES[s]) ALIASES[s] = [FIRMS[s].name];
 const PAGE_SLUG = { 'take-profit-trader': 'take-profit' };
 const ALLOW = [
-  { file: /^firms\/my-funded-futures(?:\/promo-code)?\.html$/, clause: /Nov 30, 2026 checkout test, entering CHAMP took the \$50K Rapid from \$209 to \$104\.50/ },
+  // "On Dec 29, 2026 … MFF filled in CHAMP … 50% off (Rapid 50K $209 to $104.50) … "Best public discount applied""
+  { file: /^firms\/my-funded-futures(?:\/promo-code)?\.html$/, clause: /\bDec(?:ember)? 29, 2026\b/ },
+  // Top One's checkout preview, dated, matching its holiday sale through Dec 31
+  { file: /^firms\/top-one-futures(?:\/promo-code)?\.html$/, clause: /\bDec(?:ember)? 29, 2026\b/ },
+  // FundedNext's own help center: partner codes match its best official discount; the Flex offer article's 47% / 40%
+  { file: /^(?:firms\/fundednext(?:\/[a-z0-9-]+)?\.html|data\/firms\.js \(fundednext\))$/, clause: /FundedNext[^]*?(?:help cent(?:er|re)|help article|offer article|[Ff]lex offer)|(?:help cent(?:er|re)|help article|offer article)[^]*?FundedNext/ },
 ];
 const FIG_RES = [
   /\b\d{1,3}(?:\.\d+)?\s?%\s?(?:off|OFF|Off|discount)\b/g,
@@ -512,3 +529,14 @@ for (const f of SERVED_TEXT) {
   figHits.push(...champFigureHits(/\.html$/.test(f) ? pageText(raw) : decode(raw), f, FIRMS[pageFirm] ? pageFirm : null));
 }
 if (figHits.length) { console.error(`\nCHAMP-% GUARD — a CHAMP figure for a firm without a confirmed one (${[...NOFIG].join(', ')}):\n  ` + [...new Set(figHits)].join('\n  ')); process.exit(1); }
+
+// STALE-FIGURE GUARD (Dec 29, 2026). Take Profit Trader's banner showed a flat "$40 off" for CHAMP on Nov 30, but its
+// own price list takes 40% off every Test (Dec 29, 2026), and no firm we track has a flat $40 CHAMP figure. The audit
+// log keeps the old entry as history in other words ("a flat $40 discount"), so any "$40 off" left is a stale claim.
+const staleHits = [];
+for (const f of SERVED_TEXT) {
+  const raw = servedText(f);
+  const txt = /\.html$/.test(f) ? pageText(raw) : decode(raw);
+  for (const m of txt.matchAll(/\$\s?40\s?(?:off|OFF|Off)\b/g)) staleHits.push(`${f}: …${txt.slice(Math.max(0, m.index - 70), m.index + 40).replace(/\s+/g, ' ')}…`);
+}
+if (staleHits.length) { console.error('\nSTALE-FIGURE GUARD — CHAMP at Take Profit Trader is 40% off Tests (Dec 29, 2026), not "$40 off":\n  ' + staleHits.join('\n  ')); process.exit(1); }

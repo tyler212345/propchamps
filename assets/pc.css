@@ -272,3 +272,11 @@ section.newsletter::before{display:none}
   .newsletter .newsletter-form,.newsletter .newsletter-success,.newsletter .newsletter-fineprint{grid-column:1;grid-row:auto}
   .newsletter .newsletter-form,.newsletter .newsletter-success{margin-top:22px}
 }
+/* ============================================================
+   6. WIDE TABLES
+   A .table-wrap whose table is wider than the screen fades at the
+   right edge until it is scrolled to the end, so readers can see
+   there are more columns (assets/pc.js sets the classes).
+   ============================================================ */
+.table-wrap.is-scroll{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
+.table-wrap.is-scroll.at-end{-webkit-mask-image:none;mask-image:none}

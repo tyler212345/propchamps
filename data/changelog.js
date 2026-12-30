@@ -27,6 +27,366 @@
 */
 window.CHANGELOG = [
   {
+    date: '2026-12-29', firm: 'lucid-trading', firmName: 'Lucid Trading', logo: '/logos/lucid.png',
+    category: 'rule',
+    headline: 'Lucid raises Pro, Flex and Daily prices',
+    was: 'Pro $116 / $180 / $272 / $365, Flex $76 / $127 / $215 / $323, Daily from $72 / $94 / $158 / $229 (DLL on)',
+    is: 'Pro $117.43 / $181.43 / $280.16 / $375.96, Flex $77.43 / $128.43 / $221.46 / $332.69, Daily from $74.86 / $99.71 / $162.74 / $235.87 (DLL on), from Dec 15-16, 2026',
+    note: 'Direct is unchanged. Resets rose too (Pro $82 / $127 / $196 / $263 with the DLL on) and still aren\'t coupon-discounted. CHAMP\'s 50% (owner-confirmed at checkout on Nov 30, 2026) now works out to $58.72 on Pro 25K; we haven\'t re-checked it at checkout since the increase.',
+    source: 'https://lucidtrading.com/',
+    firmPage: 'lucid-trading'
+  },
+  {
+    date: '2026-12-29', firm: 'lucid-trading', firmName: 'Lucid Trading', logo: '/logos/lucid.png',
+    category: 'payout',
+    headline: 'Lucid\'s payout methods article no longer lists crypto',
+    was: 'Plaid, WorkMarket by ADP, Echlon (UK, Germany and Spain) and crypto (BTC, ETH, LTC, USDT or USDC)',
+    is: 'Plaid (instant, US), WorkMarket by ADP (US and international, bank or PayPal) and Echlon instant bank transfers for international traders (staged rollout)',
+    note: 'The article was updated on Dec 18, 2026; it no longer names Echlon\'s countries or a crypto option.',
+    source: 'https://support.lucidtrading.com/en/articles/12890325-payout-methods',
+    firmPage: 'lucid-trading'
+  },
+  {
+    date: '2026-12-29', firm: 'tradeify', firmName: 'Tradeify', logo: '/logos/tradify.png',
+    category: 'promo',
+    headline: 'Code CHAMP re-checked: still 30% off every Tradeify plan',
+    was: '30% off, tested at Tradeify\'s checkout on Nov 30, 2026 (a 25K plan went from $219 to $153.30)',
+    is: '30% off every plan, including the Growth Gauntlet, Select and Lightning, in Tradeify\'s own pre-login checkout price preview on Dec 29, 2026 (Select 50K $174 to $121.80)',
+    note: 'A price preview, not a completed order. Tradeify\'s own December promotion also takes 30% through Dec 31, 2026, so CHAMP matches it rather than beating it. Promo codes don\'t apply to resets.',
+    source: 'https://tradeify.co/',
+    firmPage: 'tradeify'
+  },
+  {
+    date: '2026-12-29', firm: 'tradeify', firmName: 'Tradeify', logo: '/logos/tradify.png',
+    category: 'account-size',
+    headline: 'Tradeify replaces its Growth evaluation with the Growth Gauntlet',
+    was: 'Growth evaluation, 25K-150K',
+    is: 'Growth Gauntlet, 10K-150K from $46 list (launched Dec 20, 2026): no minimum days, 40% funded consistency, a payout every 3 days and at most 5 payouts, no resets',
+    note: 'The old Growth plan is now Legacy Growth, for existing accounts only. Gauntlet 5-packs get bundle pricing at every size.',
+    source: 'https://intercom.help/tradeify/en/articles/19156708-meet-the-growth-gauntlet-and-miami-plan-v3',
+    firmPage: 'tradeify'
+  },
+  {
+    date: '2026-12-29', firm: 'tradeify', firmName: 'Tradeify', logo: '/logos/tradify.png',
+    category: 'feature',
+    headline: 'Tradeify replaces Inter Miami V2 with Miami Plan V3',
+    was: 'Limited Inter Miami V2 drop (10K / 25K / 50K)',
+    is: 'Miami Plan V3, a permanent plan flagged beta: 10K / 25K / 50K, micros only, static $500 / $1,000 / $1,500 drawdown, with the target, split and DLL chosen at purchase and daily payouts',
+    note: 'Default builds list at $113 / $219 / $354 with a soft DLL or $191 / $368 / $591 with none. Tradovate only; at most 5 × 10K, 3 × 25K and 2 × 50K funded Miami accounts.',
+    source: 'https://intercom.help/tradeify/en/articles/19156355-miami-plan-v3-customize-your-account',
+    firmPage: 'tradeify'
+  },
+  {
+    date: '2026-12-29', firm: 'tradeify', firmName: 'Tradeify', logo: '/logos/tradify.png',
+    category: 'rule',
+    headline: 'Tradeify Select 300K adds 30% and 50% consistency builds',
+    was: '$525 on Tradeify\'s homepage ($570 in its help center), 40% consistency only',
+    is: '$525 (40%, the default), $449 (30% build) or $629 (50% build)',
+    note: 'Tradeify\'s plan data and checkout preview agree on all three prices.',
+    source: 'https://intercom.help/tradeify/en/articles/14369021-tradeify-pricing-reference',
+    firmPage: 'tradeify'
+  },
+  {
+    date: '2026-12-29', firm: 'tradeify', firmName: 'Tradeify', logo: '/logos/tradify.png',
+    category: 'rule',
+    headline: 'Tradeify allows 5 funded accounts plus 5 Growth Gauntlets',
+    was: 'Up to 5 sim-funded accounts per household',
+    is: 'Up to 5 sim-funded accounts in any mix of Legacy Growth, Select, Lightning and Miami, plus up to 5 active Growth Gauntlets, so 10 in total',
+    note: 'Select 300K is capped at 3 and Miami at 5 / 3 / 2 by size. The earlier per-country cap no longer appears in any Tradeify source. Tradeify also added a Dual Live Program, and its payout total now reads $500M+.',
+    source: 'https://intercom.help/tradeify/en/articles/10468251-how-many-simulated-funded-accounts-can-i-have-at-once',
+    firmPage: 'tradeify'
+  },
+  {
+    date: '2026-12-29', firm: 'tradeify', firmName: 'Tradeify', logo: '/logos/tradify.png',
+    category: 'platform',
+    headline: 'Tradeify Terminal is now a selectable platform',
+    was: 'Tradovate, Rithmic and WealthCharts',
+    is: 'Adds Tradeify Terminal for Select and Lightning (its homepage also shows it for the Growth Gauntlet, whose FAQ still says Tradovate only)',
+    note: 'Tradeify\'s supported-platforms help article doesn\'t list it yet; its homepage platform picker does.',
+    source: 'https://tradeify.co/',
+    firmPage: 'tradeify'
+  },
+  {
+    date: '2026-12-29', firm: 'alpha-futures', firmName: 'Alpha Futures', logo: '/logos/alpha.png',
+    category: 'promo',
+    headline: 'Code CHAMP takes 50% off most Alpha plans and 40% off Zero',
+    was: '40% off any plan (owner checkout, Oct 27, 2026)',
+    is: '50% off Standard, Advanced, Direct and OPS 003; 40% off Zero and OPS 002 (Alpha\'s own checkout price quote, Dec 29, 2026)',
+    note: 'Add-ons are never discounted. Example: Standard 50K $149 a month becomes $74.50 with CHAMP. On Zero, Standard, Advanced and Direct, Alpha\'s own December promotion takes the same percentages through Dec 31, 2026; on OPS 002 Alpha\'s own offer took 30%, less than CHAMP\'s 40%.',
+    source: 'https://alpha-futures.com/',
+    firmPage: 'alpha-futures'
+  },
+  {
+    date: '2026-12-29', firm: 'alpha-futures', firmName: 'Alpha Futures', logo: '/logos/alpha.png',
+    category: 'rule',
+    headline: 'Alpha Standard rises to $149 / $249 / $349 a month',
+    was: '$129 / $239 / $349 a month, evaluation resets $109 / $199 / $289',
+    is: '$149 / $249 / $349 a month, evaluation resets $129 / $219 / $299 (from about Dec 18-19, 2026)',
+    note: 'Alpha\'s help center gives the 100K reset as $209, so Alpha\'s own pages disagree on that one. The optional no-consistency add-on bills monthly and isn\'t discounted by codes.',
+    source: 'https://help.alpha-futures.com/en/articles/11632512-standard-account-overview',
+    firmPage: 'alpha-futures'
+  },
+  {
+    date: '2026-12-29', firm: 'alpha-futures', firmName: 'Alpha Futures', logo: '/logos/alpha.png',
+    category: 'feature',
+    headline: 'Alpha opens two limited OPS plans, one with daily payouts',
+    was: '',
+    is: 'OPS 003 Static (5K / 10K / 15K, static drawdown) and OPS 002 Alpha Daily (50K, daily payouts), on sale while Alpha keeps them open',
+    note: 'OPS 001 is sold out. Alpha also published a payout total of $120M (was $110M) and added Tradecopia as a supported copier.',
+    source: 'https://help.alpha-futures.com/en/articles/19007898-static-account-overview',
+    firmPage: 'alpha-futures'
+  },
+  {
+    date: '2026-12-29', firm: 'alpha-futures', firmName: 'Alpha Futures', logo: '/logos/alpha.png',
+    category: 'feature',
+    headline: 'Alpha Zero adds an optional no-DLL add-on',
+    was: 'Daily Loss Guard on every Zero account',
+    is: 'Optional No-DLL add-on: +$30 / +$50 / +$70 (25K / 50K / 100K)',
+    note: 'Codes don\'t discount add-ons.',
+    source: 'https://alpha-futures.com/product/zero',
+    firmPage: 'alpha-futures'
+  },
+  {
+    date: '2026-12-29', firm: 'apex-trader', firmName: 'Apex Trader Funding', logo: '/logos/apex.png',
+    category: 'rule',
+    headline: 'Apex PA activation fee was $79 Intraday and $99 EOD from Dec 21 to 27',
+    was: '$69 at every size and type on Apex\'s site, Nov 30, 2026 (a sale price)',
+    is: '$79 (Intraday) or $99 (EOD) one-time at every size from Dec 21 to 27, 2026; No-Activation builds pay none',
+    note: 'Apex\'s activation fee moves with its sale calendar: it was higher on Dec 3-19, 2026 ($109-$155 Intraday, $149 EOD), and during its Dec 28-30, 2026 sale it was $59 / $79 / $109 / $149 (Intraday) and $79 / $139 / $159 / $189 (EOD). Coupon codes don\'t cover activation fees or resets.',
+    source: 'https://apextraderfunding.com/',
+    firmPage: 'apex-trader'
+  },
+  {
+    date: '2026-12-29', firm: 'apex-trader', firmName: 'Apex Trader Funding', logo: '/logos/apex.png',
+    category: 'rule', correction: true,
+    headline: 'We now show Apex\'s between-sales list prices',
+    was: 'Intraday Standard $167 / $249 / $790 / $1,190; No-Activation Intraday $690 / $490 / $590 / $1,890 and EOD $1,090 / $1,190 / $1,590 / $2,490 (Nov 30, 2026)',
+    is: 'Intraday Standard $197 / $249 / $990 / $1,490 ($219 / $269 / $990 / $1,490 on Tradovate); No-Activation Intraday $690 / $890 / $1,290 / $1,890 and EOD $890 / $1,090 / $1,590 / $2,590; EOD Standard unchanged at $490 / $599 / $1,190 / $2,190 (Apex\'s prices on Dec 26-27, 2026)',
+    note: 'Apex\'s prices move with its frequent site-wide sales (during its Dec 28-30 sale every Standard evaluation was $202.70), so we list its prices between sales. Legacy accounts are sold only during some promotional periods; Apex\'s Legacy page listed $197-$847 a month on Dec 17, 2026. Apex\'s payout total now reads $937M+.',
+    source: 'https://apextraderfunding.com/',
+    firmPage: 'apex-trader'
+  },
+  {
+    date: '2026-12-29', firm: 'apex-trader', firmName: 'Apex Trader Funding', logo: '/logos/apex.png',
+    category: 'feature',
+    headline: 'Apex $50K Instant Sim Funded now lists at $1,790',
+    was: '$1,970 list one-time',
+    is: '$1,790 list one-time, from about Dec 21, 2026',
+    note: 'Its rules are unchanged: $1,500 intraday trailing drawdown, a $1,000 daily loss limit that closes the account and 55% consistency.',
+    source: 'https://apextraderfunding.com/help-center/limited-time/instant-sim-funding/',
+    firmPage: 'apex-trader'
+  },
+  {
+    date: '2026-12-29', firm: 'take-profit', firmName: 'Take Profit Trader', logo: '/logos/takeprofit.png',
+    category: 'promo', correction: true,
+    headline: 'Code CHAMP takes 40% off Take Profit Trader Tests, not $40',
+    was: 'A flat $40 discount, per Take Profit Trader\'s own site banner through our link (Nov 30, 2026)',
+    is: '40% off every Test: Take Profit Trader\'s own price list, loaded through our link on Dec 29, 2026, priced every Test at 60% of list (Intraday 50K $150 to $90 a month, Classic 50K $170 to $102)',
+    note: 'TPT\'s banner still shows a flat $40 figure, but the price TPT\'s server returns is 40% off. Another partner code gets the same 40%, so it may be TPT\'s partner-wide price. We haven\'t confirmed whether it repeats on monthly renewals or whether anything comes off the $130 activation fee.',
+    source: 'https://takeprofittrader.com/',
+    firmPage: 'take-profit-trader'
+  },
+  {
+    date: '2026-12-29', firm: 'take-profit', firmName: 'Take Profit Trader', logo: '/logos/takeprofit.png',
+    category: 'rule',
+    headline: 'Take Profit Trader adds Echo Trader to its approved copiers',
+    was: 'Tradesyncer, TradeCopia, Affordable Indicators, Replikanto Compliance Edition or a platform\'s built-in copier',
+    is: 'Adds Echo Trader (Dec 8, 2026)',
+    note: 'Copiers may be used across your own accounts only. TPT\'s help center also notes that every Test reset is free at your next monthly renewal and that a missed holiday-adjusted close means liquidation.',
+    source: 'https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/34431176505245',
+    firmPage: 'take-profit-trader'
+  },
+  {
+    date: '2026-12-29', firm: 'take-profit', firmName: 'Take Profit Trader', logo: '/logos/takeprofit.png',
+    category: 'payout', correction: true,
+    headline: 'We no longer show a payout total for Take Profit Trader',
+    was: '$60M+ (an earlier report, not on TPT\'s site)',
+    is: 'Not published: no Take Profit Trader page we checked on Dec 29, 2026 gives a payout total',
+    note: 'Its plans page says only "millions of dollars in payouts". We also dropped our payout count, average and largest-payout estimates for TPT, which had no TPT source.',
+    source: 'https://takeprofittrader.com/blog/plans',
+    firmPage: 'take-profit-trader'
+  },
+  {
+    date: '2026-12-29', firm: 'top-one-futures', firmName: 'Top One Futures', logo: '/logos/topone.png',
+    category: 'account-size',
+    headline: 'Top One opens LaunchPad X-ZERO; X-HYPER is no longer sold',
+    was: 'LaunchPad LP-04 X-HYPER (50K-150K), 0 of 1,500 left on Nov 30, 2026',
+    is: 'LP-05 X-ZERO: instant funded, 25K / 50K, $623 / $997 list ($405 / $648 with an intraday drawdown), no consistency rule, hard DLL $750 / $1,500, 90% split',
+    note: '1,246 of 1,500 accounts were left on Dec 29, 2026. The cheaper intraday build trails in real time until the first approved payout. Up to 3 LaunchPad accounts, all the same size.',
+    source: 'https://help.toponefutures.com/en/articles/19013319-launchpad-x-zero-overview',
+    firmPage: 'top-one-futures'
+  },
+  {
+    date: '2026-12-29', firm: 'top-one-futures', firmName: 'Top One Futures', logo: '/logos/topone.png',
+    category: 'platform',
+    headline: 'Top One adds DeepCharts',
+    was: 'Tradovate, NinjaTrader, TradingView, BlackArrow, WealthCharts and Hyperprop',
+    is: 'Adds DeepCharts, accessed on the web (help collection dated Dec 17, 2026)',
+    note: 'Top One\'s checkout platform picker marks it as new.',
+    source: 'https://help.toponefutures.com/en/articles/19101315-getting-started-how-to-access-deepcharts-with-top-one-futures',
+    firmPage: 'top-one-futures'
+  },
+  {
+    date: '2026-12-29', firm: 'top-one-futures', firmName: 'Top One Futures', logo: '/logos/topone.png',
+    category: 'rule',
+    headline: 'Top One caps purchases at 60 per rolling 30 days',
+    was: '40 Elite Access and 10 Elite Daily evaluations per rolling 30 days; each evaluation reset at most 12 times in 30 days',
+    is: '60 purchases in total per rolling 30 days across every program, resets and free buy-one-get-one accounts included; the 40 / 10 evaluation limits count inside it',
+    note: 'The 12-resets rule is gone from every current Top One article. The checkout doesn\'t block extra purchases, but accounts over the limit may be closed and their profits forfeited.',
+    source: 'https://help.toponefutures.com/en/articles/11021584-prohibited-trading-practices',
+    firmPage: 'top-one-futures'
+  },
+  {
+    date: '2026-12-29', firm: 'top-one-futures', firmName: 'Top One Futures', logo: '/logos/topone.png',
+    category: 'rule',
+    headline: 'Top One Elite Daily evaluation resets follow the current price',
+    was: '$66 / $82 / $154 / $215 per Top One\'s help center',
+    is: 'The evaluation reset follows the current evaluation price ($93 / $115 / $214 / $297 on Top One\'s homepage, Dec 29, 2026); funded resets stay $299 / $499 / $849 / $1,250',
+    note: 'Top One\'s checkout also sold Elite Daily as a one-time fee by default on Dec 29, 2026, while its help center still describes monthly billing.',
+    source: 'https://help.toponefutures.com/en/articles/15069348-elite-daily-v2-reset-fees',
+    firmPage: 'top-one-futures'
+  },
+  {
+    date: '2026-12-29', firm: 'top-one-futures', firmName: 'Top One Futures', logo: '/logos/topone.png',
+    category: 'promo', correction: true,
+    headline: 'Top One\'s checkout shows the price with code CHAMP before you sign up',
+    was: 'We said the amount CHAMP takes off only shows after you open an account',
+    is: 'Top One\'s own checkout preview prices CHAMP without an account; on Dec 29, 2026 it priced CHAMP the same as Top One\'s holiday sale, which ends Dec 31',
+    note: 'We still show no site-wide CHAMP figure for Top One: the amount may change once the sale ends. Check the total at checkout.',
+    source: 'https://checkout.toponefutures.com/',
+    firmPage: 'top-one-futures'
+  },
+  {
+    date: '2026-12-29', firm: 'my-funded-futures', firmName: 'My Funded Futures', logo: '/logos/myfunded.png',
+    category: 'feature',
+    headline: 'MFF Rapid adds a cheaper DLL version',
+    was: 'Rapid sold only with no daily loss limit',
+    is: 'Optional DLL version at $100 / $150 / $250 / $359 (25K-150K), with a $500 / $1,000 / $1,750 / $2,500 DLL in eval and sim funded',
+    note: 'The default no-DLL Rapid still lists at $145 / $209 / $356 / $463. Rapid 25K with the DLL is now MFF\'s lowest 25K list price. MFF doesn\'t say whether the Rapid DLL is a soft pause.',
+    source: 'https://help.myfundedfutures.com/en/articles/13134709',
+    firmPage: 'my-funded-futures'
+  },
+  {
+    date: '2026-12-29', firm: 'my-funded-futures', firmName: 'My Funded Futures', logo: '/logos/myfunded.png',
+    category: 'rule',
+    headline: 'MFF caps new Rapid 50K sim-funded accounts at 4 minis',
+    was: '5 minis (50 micros)',
+    is: '4 minis (40 micros) on Rapid 50K sim-funded accounts bought from Dec 8, 2026; the evaluation stays at 5',
+    note: 'From the same date MFF\'s Rapid help allows 3 sim-funded non-DLL plans and 5 DLL plans, while its Rapid plan page still shows the older 5 / 3 rule.',
+    source: 'https://help.myfundedfutures.com/en/articles/13134709',
+    firmPage: 'my-funded-futures'
+  },
+  {
+    date: '2026-12-29', firm: 'my-funded-futures', firmName: 'My Funded Futures', logo: '/logos/myfunded.png',
+    category: 'platform',
+    headline: 'MFF Signature comes to Tradovate, with split upgrades',
+    was: 'Signature on Hyperprop only, 80/20 sim split',
+    is: 'Signature on Hyperprop ($125 / $233 / $467) or Tradovate ($140 / $248 / $482), with optional 90/10 or 95/5 sim split upgrades at checkout since Dec 17, 2026',
+    note: 'Hyperprop resets stay $75 / $140 / $280 (Tradovate $90 / $155 / $295). MFF\'s Signature help table lists the reset fees as the price.',
+    source: 'https://help.myfundedfutures.com/en/articles/18543937',
+    firmPage: 'my-funded-futures'
+  },
+  {
+    date: '2026-12-29', firm: 'my-funded-futures', firmName: 'My Funded Futures', logo: '/logos/myfunded.png',
+    category: 'rule', correction: true,
+    headline: 'MFF Pro buffer must be cleared before any payout',
+    was: 'Up to 60% of profit withdrawable before clearing the $2,100 / $3,100 / $4,600 buffer',
+    is: 'The buffer must be cleared before any payout on the current Pro plan',
+    note: 'The 60% rule belongs to Legacy Pro accounts. Pro 50K One-Day lists at $379.',
+    source: 'https://help.myfundedfutures.com/en/articles/13745661',
+    firmPage: 'my-funded-futures'
+  },
+  {
+    date: '2026-12-29', firm: 'my-funded-futures', firmName: 'My Funded Futures', logo: '/logos/myfunded.png',
+    category: 'feature',
+    headline: 'MFF adds Blue Row Desk for sim-funded traders',
+    was: '',
+    is: 'Sim-funded accounts bought on or after Dec 23, 2026 get a Blue Row Desk invitation at the 10th payout; after it every sim-funded account closes and only Eval to Live plans can be bought, permanently',
+    note: 'Accepting moves you live at Blue Row Capital (90/10, no DLL); declining pays 50% of the Reserve. Live accounts can\'t be refused. For Rapid accounts bought from Dec 14, 2026, buffer funds can\'t be withdrawn on moving live with fewer than 30 trading days.',
+    source: 'https://myfundedfutures.com/terms',
+    firmPage: 'my-funded-futures'
+  },
+  {
+    date: '2026-12-29', firm: 'my-funded-futures', firmName: 'My Funded Futures', logo: '/logos/myfunded.png',
+    category: 'rule', correction: true,
+    headline: 'No current MFF page states a 10-evaluation cap',
+    was: 'Up to 10 active evaluations; 5 sim-funded if all are 25K/50K, 3 if any is 100K/150K',
+    is: 'No evaluation cap is stated on any current MFF page; the two articles behind the old rule were removed',
+    note: 'Per-plan limits still apply: Pro 1 per size, Builder 1 (2 on 25K), Rapid EOD 3 and Signature 1. MFF also stopped accepting crypto payments on Dec 11, 2026, and sells Studio Instant (straight-to-sim-funded 5K and 10K) only to traders who have passed an MFF evaluation or held a sim-funded account (within the last 12 months, per MFF\'s plan page).',
+    source: 'https://help.myfundedfutures.com/',
+    firmPage: 'my-funded-futures'
+  },
+  {
+    date: '2026-12-29', firm: 'fundednext', firmName: 'FundedNext', logo: '/logos/fundednext.png',
+    category: 'rule',
+    headline: 'FundedNext Direct repriced',
+    was: 'List $284.99 / $584.99 / $754.99; first purchase $149.99 / $309.99 / $399.99, then $169.99 / $349.99 / $449.99',
+    is: 'List $249.99 / $516.99 / $666.99; a new user\'s first purchase $129.99 / $269.99 / $349.99, then $149.99 / $309.99 / $399.99 (from Dec 18, 2026)',
+    note: 'This also settles the earlier $149.99 vs $144.99 conflict for Direct 50K. Direct\'s rules are unchanged.',
+    source: 'https://helpfutures.fundednext.com/en/articles/17228899',
+    firmPage: 'fundednext'
+  },
+  {
+    date: '2026-12-29', firm: 'fundednext', firmName: 'FundedNext', logo: '/logos/fundednext.png',
+    category: 'promo',
+    headline: 'FundedNext\'s Flex offer price now covers only a new user\'s first purchase',
+    was: 'Flex offer prices for your first 2 purchases',
+    is: 'Flex $74.99 / $144.99 / $259.99 on a new futures user\'s first purchase, then $84.99 / $159.99 / $289.99 (from Dec 15, 2026)',
+    note: 'One offer now runs across every FundedNext futures plan. FundedNext\'s price table still labels the Flex column as the first 2 purchases, so its pages disagree.',
+    source: 'https://helpfutures.fundednext.com/en/articles/15834431',
+    firmPage: 'fundednext'
+  },
+  {
+    date: '2026-12-29', firm: 'fundednext', firmName: 'FundedNext', logo: '/logos/fundednext.png',
+    category: 'payout',
+    headline: 'FundedNext adds per-method withdrawal caps and a processing fee',
+    was: 'Methods listed with only a $1,000 bank-transfer minimum',
+    is: 'USDT or USDC $250-$1,000, RiseWorks $250 minimum, card $250-$3,000, bank transfer $1,000-$50,000, FNmarkets $250 minimum, plus a processing fee of up to 3.5% (from Dec 4, 2026)',
+    note: 'Crypto\'s $1,000 cap sits below the largest Flex and Direct withdrawals. FundedNext\'s published payout total (all programs) now reads $453.1M+.',
+    source: 'https://helpfutures.fundednext.com/en/articles/17242085',
+    firmPage: 'fundednext'
+  },
+  {
+    date: '2026-12-29', firm: 'fundednext', firmName: 'FundedNext', logo: '/logos/fundednext.png',
+    category: 'rule',
+    headline: 'FundedNext bans straddle orders',
+    was: 'News trading allowed with no straddle rule',
+    is: 'Straddle orders (buy and sell stops or limits on both sides of price) are banned from Dec 18, 2026; news trading itself is still allowed',
+    note: 'FundedNext also paused inactivity breaches for every futures account from Dec 22, 2026 to Jan 4, 2027, and its limited Labs futures account FNL:006 has expired.',
+    source: 'https://helpfutures.fundednext.com/en/articles/14298337',
+    firmPage: 'fundednext'
+  },
+  {
+    date: '2026-12-29', firm: 'vest-capital', firmName: 'Vest Capital', logo: '/logos/vest.png',
+    category: 'promo',
+    headline: 'Code CHAMP takes 10% off Vest evaluations and 5% off Instant',
+    was: '5% off (Vest\'s own page, Nov 30, 2026)',
+    is: '10% off every evaluation (1-Step cards $90 / $180 / $430 / $850 to $81 / $162 / $387 / $765) and 5% off Instant, on Vest\'s own checkout through Champ\'s link, Dec 29, 2026',
+    note: 'Champ\'s link now applies CHAMP automatically. Vest calls the doubled evaluation rate for creator codes a limited-time offer with no end date. PropChamps earns a commission when you buy through our links or with code CHAMP.',
+    source: 'https://next.vestmarkets.com/vest-capital',
+    firmPage: 'vest-capital'
+  },
+  {
+    date: '2026-12-29', firm: 'vest-capital', firmName: 'Vest Capital', logo: '/logos/vest.png',
+    category: 'payout',
+    headline: 'Vest payouts now go to a Payout Balance',
+    was: 'Claim profit any time into the Primary Account, then withdraw USDC',
+    is: 'Request Payout (from Dec 20, 2026) from an account with no open positions or orders: $1 minimum, usually paid within 24 hours into a Payout Balance, withdrawn as 1 to 150,000 USDC per request on Base or Arbitrum One',
+    note: 'Vest no longer states a $50,000 rolling 24-hour withdrawal limit. A tax profile (W-9 or W-8) is required to receive payouts.',
+    source: 'https://docs.vestmarkets.com/',
+    firmPage: 'vest-capital'
+  },
+  {
+    date: '2026-12-29', firm: 'vest-capital', firmName: 'Vest Capital', logo: '/logos/vest.png',
+    category: 'rule', correction: true,
+    headline: 'Vest caps funded accounts at $500,000 of starting capital',
+    was: 'Up to 10 Live funded accounts',
+    is: 'Up to 10 accounts in the Funded Phase (Instant included) with at most $500,000 of total starting capital, and up to 100 evaluations per profile',
+    note: 'Vest\'s Prop Terms, updated Dec 28, 2026, also add Iraq and Somalia to the prohibited countries. US and UK eligibility is still unconfirmed.',
+    source: 'https://next.vestmarkets.com/prop-terms-of-service',
+    firmPage: 'vest-capital'
+  },
+  {
     date: '2026-11-30', firm: 'lucid-trading', firmName: 'Lucid Trading', logo: '/logos/lucid.png',
     category: 'promo',
     headline: 'Code CHAMP takes 50% off every Lucid account',
@@ -34,7 +394,8 @@ window.CHANGELOG = [
     is: '50% off Pro, Flex, Daily and Direct, confirmed at checkout on Nov 30, 2026',
     note: 'We now show Lucid\'s list prices (Pro $116 / $180 / $272 / $365 with the DLL on) and CHAMP\'s 50% separately, so Pro 25K is $58 with the code. Lucid\'s resets aren\'t coupon-discounted.',
     source: 'https://lucidtrading.com/',
-    firmPage: 'lucid-trading'
+    firmPage: 'lucid-trading',
+    superseded: { date: '2026-12-29', note: "Lucid raised Pro, Flex and Daily list prices on Dec 15-16, 2026 (Pro $117.43 / $181.43 / $280.16 / $375.96 with the DLL on), so Pro 25K is $58.72 with CHAMP's 50%. The 50% itself is unchanged." }
   },
   {
     date: '2026-11-30', firm: 'lucid-trading', firmName: 'Lucid Trading', logo: '/logos/lucid.png',
@@ -54,7 +415,8 @@ window.CHANGELOG = [
     is: '30%, 40% or 50% consistency; with an EOD evaluation you can also pick an EOD funded drawdown',
     note: 'The 30% option is cheaper and only comes with an EOD evaluation and EOD funded drawdown; the 50% add-on isn\'t available with EOD funded. Daily now starts at $72 / $94 / $158 / $229 list (Intraday evaluation and funded, DLL on).',
     source: 'https://support.lucidtrading.com/en/articles/16033858-luciddaily-customization',
-    firmPage: 'lucid-trading'
+    firmPage: 'lucid-trading',
+    superseded: { date: '2026-12-29', note: "The options still stand, but LucidDaily was repriced on Dec 15-16, 2026 and now starts at $74.86 / $99.71 / $162.74 / $235.87 list." }
   },
   {
     date: '2026-11-30', firm: 'tradeify', firmName: 'Tradeify', logo: '/logos/tradify.png',
@@ -114,7 +476,8 @@ window.CHANGELOG = [
     is: '10K / 25K / 50K, micros only, static $500 / $1,000 / $1,500 drawdown, no consistency rule or minimum days',
     note: 'Payouts any time, split 80% to you, 10% to a live fund and 10% to Tradeify; $12,000 of requested payouts moves you to a Miami Live account. Tradovate only, one buyer per household, up to 3 funded Miami accounts.',
     source: 'https://help.tradeify.co/en/articles/18370624-miami-plan-v1-v2-faq',
-    firmPage: 'tradeify'
+    firmPage: 'tradeify',
+    superseded: { date: '2026-12-29', note: "Tradeify replaced Inter Miami V2 with Miami Plan V3 on Dec 20, 2026: a permanent 10K / 25K / 50K plan where you choose the target, split and DLL at purchase." }
   },
   {
     date: '2026-11-30', firm: 'tradeify', firmName: 'Tradeify', logo: '/logos/tradify.png',
@@ -144,7 +507,8 @@ window.CHANGELOG = [
     is: '$69 one-time at every size and type on Apex\'s site, Nov 30, 2026; No-Activation builds pay none',
     note: 'Apex\'s October and November pricing showed $89 / $99 / $129 / $149 (Intraday) and $109 / $129 / $139 / $159 (EOD), and its help center says discounted activation fees end with the promotion. Coupon codes don\'t cover activation fees or resets.',
     source: 'https://apextraderfunding.com/help-center/billing/coupon-codes/',
-    firmPage: 'apex-trader'
+    firmPage: 'apex-trader',
+    superseded: { date: '2026-12-29', note: "$69 was a sale price. Outside Apex's December 2026 sales the fee was $79 (Intraday) or $99 (EOD) at every size, and it changes during sales." }
   },
   {
     date: '2026-11-30', firm: 'apex-trader', firmName: 'Apex Trader Funding', logo: '/logos/apex.png',
@@ -154,7 +518,8 @@ window.CHANGELOG = [
     is: '$50K, skips the evaluation, $1,970 list one-time',
     note: '$1,500 intraday trailing drawdown, a $1,000 daily loss limit that closes the account, 55% consistency between payouts, 2 trading days minimum and a maximum of 5 accounts. Apex lists it under limited-time products.',
     source: 'https://apextraderfunding.com/help-center/limited-time/instant-sim-funding/',
-    firmPage: 'apex-trader'
+    firmPage: 'apex-trader',
+    superseded: { date: '2026-12-29', note: "Apex lowered the $50K Instant's list price to $1,790 around Dec 21, 2026; its rules are unchanged." }
   },
   {
     date: '2026-11-30', firm: 'apex-trader', firmName: 'Apex Trader Funding', logo: '/logos/apex.png',
@@ -229,12 +594,13 @@ window.CHANGELOG = [
   {
     date: '2026-11-30', firm: 'take-profit', firmName: 'Take Profit Trader', logo: '/logos/takeprofit.png',
     category: 'promo',
-    headline: 'Code CHAMP shows $40 off at Take Profit Trader',
+    headline: 'Code CHAMP showed a flat $40 discount on Take Profit Trader\'s banner',
     was: 'CHAMP amount not confirmed',
-    is: '$40 off, per Take Profit Trader\'s own site banner through our link on Nov 30, 2026',
+    is: 'A flat $40 discount, per Take Profit Trader\'s own site banner through our link on Nov 30, 2026',
     note: 'The $130 PRO activation fee is charged separately after you pass.',
     source: 'https://takeprofittrader.com/',
-    firmPage: 'take-profit-trader'
+    firmPage: 'take-profit-trader',
+    superseded: { date: '2026-12-29', note: "Take Profit Trader's own price list, loaded through our link on Dec 29, 2026, priced every Test at 40% off list with CHAMP; the banner's \"$40\" doesn't match the price TPT charges. Whether anything comes off the $130 activation fee isn't confirmed." }
   },
   {
     date: '2026-11-30', firm: 'top-one-futures', firmName: 'Top One Futures', logo: '/logos/topone.png',
@@ -242,7 +608,7 @@ window.CHANGELOG = [
     headline: 'Top One Elite Daily 150K DLL lowered to $1,750',
     was: '$1,850',
     is: '$1,750 in evaluation and funded',
-    note: 'Top One changed it around Nov 17, 2026. Its older comparison article still implies $1,850.',
+    note: 'Top One changed it around Nov 17, 2026. Its older comparison article implied $1,850 until it was updated on Dec 9, 2026.',
     source: 'https://help.toponefutures.com/en/articles/15056388',
     firmPage: 'top-one-futures'
   },
@@ -294,7 +660,8 @@ window.CHANGELOG = [
     is: 'Use code CHAMP at checkout; we couldn\'t confirm the amount without opening an account',
     note: 'That figure was never confirmed at checkout.',
     source: '',
-    firmPage: 'top-one-futures'
+    firmPage: 'top-one-futures',
+    superseded: { date: '2026-12-29', note: "Top One's checkout preview shows the price with CHAMP without an account. We still show no site-wide CHAMP figure for Top One." }
   },
   {
     date: '2026-11-30', firm: 'top-one-futures', firmName: 'Top One Futures', logo: '/logos/topone.png',
@@ -394,7 +761,8 @@ window.CHANGELOG = [
     is: '50K / 100K / 150K, list $284.99 / $584.99 / $754.99',
     note: 'First-purchase offer $149.99 / $309.99 / $399.99, then $169.99 / $349.99 / $449.99. Max loss $2,000 / $3,500 / $5,000, soft DLL $1,000 / $2,000 / $3,000, 20% perpetual consistency, withdrawals of $800-$1,200 / $1,500-$2,000 / $2,000-$2,500, no resets.',
     source: 'https://helpfutures.fundednext.com/en/articles/17430065-fundednext-futures-direct-account-all-rules',
-    firmPage: 'fundednext'
+    firmPage: 'fundednext',
+    superseded: { date: '2026-12-29', note: "The three sizes stand, but FundedNext repriced Direct on Dec 18, 2026: list $249.99 / $516.99 / $666.99, a new user's first purchase $129.99 / $269.99 / $349.99, then $149.99 / $309.99 / $399.99." }
   },
   {
     date: '2026-11-30', firm: 'fundednext', firmName: 'FundedNext', logo: '/logos/fundednext.png',
@@ -419,12 +787,13 @@ window.CHANGELOG = [
   {
     date: '2026-11-30', firm: 'vest-capital', firmName: 'Vest Capital', logo: '/logos/vest.png',
     category: 'promo',
-    headline: 'Code CHAMP takes 5% off at Vest Capital',
+    headline: 'Code CHAMP took 5% off at Vest Capital',
     was: 'Code CHAMP, PropChamps\' referral code at Vest; no discount confirmed',
     is: '5% off: Vest\'s own page applied it to CHAMP on Nov 30, 2026 ($1,000 to $950, $2,000 to $1,900)',
     note: 'PropChamps earns a commission on Vest purchases made with the code or our link.',
     source: 'https://next.vestmarkets.com/vest-capital',
-    firmPage: 'vest-capital'
+    firmPage: 'vest-capital',
+    superseded: { date: '2026-12-29', note: "On Dec 29, 2026 Vest's own checkout, opened through Champ's link, took 10% off evaluations and 5% off Instant with CHAMP." }
   },
   {
     date: '2026-11-30', firm: 'vest-capital', firmName: 'Vest Capital', logo: '/logos/vest.png',
@@ -658,7 +1027,7 @@ window.CHANGELOG = [
     note: 'Flex pays a 95% reward share with no daily loss limit; Rapid passes in one day. All use EOD drawdown and allow news trading. Platforms: NinjaTrader, Tradovate, TradingView. Code CHAMP.',
     source: '',
     firmPage: 'fundednext',
-    superseded: { date: '2026-11-30', note: "Legacy is no longer sold. FundedNext's futures lineup is Flex, Rapid and Direct." }
+    superseded: { date: '2026-11-30', note: "Legacy is no longer listed for sale. FundedNext's futures lineup is Flex, Rapid and Direct." }
   },
   {
     date: '2026-05-28', firm: 'alpha-futures', firmName: 'Alpha Futures', logo: '/logos/alpha.png',

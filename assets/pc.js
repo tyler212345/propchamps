@@ -78,9 +78,28 @@
     if ('IntersectionObserver' in window) {
       var io = new IntersectionObserver(function (en) {
         en.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } });
-      }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+      }, { threshold: 0, rootMargin: '0px 0px -40px 0px' }); // 0, not a ratio: a tall block could never meet one
       rev.forEach(function (el) { io.observe(el); });
     } else { rev.forEach(function (el) { el.classList.add('in'); }); }
+  }
+
+  /* ---- Wide tables: .is-scroll fades the right edge while more columns sit off screen (pc.css §6) ---- */
+  var wraps = doc.querySelectorAll('.table-wrap');
+  function cue(el) {
+    var more = el.scrollWidth > el.clientWidth + 4;
+    el.classList.toggle('is-scroll', more);
+    el.classList.toggle('at-end', more && el.scrollLeft + el.clientWidth >= el.scrollWidth - 4);
+  }
+  function cueAll() { wraps.forEach(cue); }
+  if (wraps.length) {
+    wraps.forEach(function (el) { el.addEventListener('scroll', function () { cue(el); }, { passive: true }); });
+    cueAll();
+    window.addEventListener('resize', cueAll);
+    window.addEventListener('load', cueAll);
+    if ('ResizeObserver' in window) {
+      var ro = new ResizeObserver(cueAll);
+      wraps.forEach(function (el) { ro.observe(el); if (el.firstElementChild) ro.observe(el.firstElementChild); });
+    }
   }
 
   window.PC = { copy: copy, toast: toast };

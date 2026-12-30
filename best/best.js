@@ -13,7 +13,7 @@
   // firms.js fields that are PropChamps estimates, never firm-published
   var ESTIMATE = {payoutMedianTime:1, payoutCount:1, payoutAvg:1, payoutLargest:1};
   // ...except where the firm itself states the figure: label it as the firm's, never "est."
-  // (each of these payoutMedianTime values is the firm's own published timing, read Nov 30, 2026)
+  // (each of these payoutMedianTime values is the firm's own published timing, read Dec 28-29, 2026)
   var STATED = {
     'vest-capital': {payoutMedianTime:'Vest-stated'},
     'alpha-futures': {payoutMedianTime:'Alpha-stated'},
@@ -25,8 +25,8 @@
     'my-funded-futures': {payoutMedianTime:'MFF-stated, manual review'},
     'top-one-futures': {payoutMedianTime:'Top One-stated average'}
   };
-  // A CHAMP figure is shown only when firms.js promo.discount carries a number ("50% off", "$40 off"), i.e. the
-  // owner has confirmed it. Otherwise (e.g. "See pricing") nothing here says "deal" or "discount": the CTA says
+  // A CHAMP figure is shown only when firms.js promo.discount carries a number ("50% off", "40–50% off"), i.e. a dated
+  // figure we publish (owner-confirmed, or read at the firm's own checkout or price list). Otherwise (e.g. "See pricing") nothing here says "deal" or "discount": the CTA says
   // "Visit <firm>" and promo cells say "Use code CHAMP". affiliatePending firms have no code at all.
   function figure(f){
     if (!f || f.affiliatePending || !f.promo || f.promo.referralOnly) return '';
@@ -136,8 +136,9 @@
   var killer = setTimeout(function(){ els.forEach(function(el){ el.classList.add('in'); }); }, 2500);
   function markVisible(){ var vh = window.innerHeight; els.forEach(function(el){ if (!el.classList.contains('in') && el.getBoundingClientRect().top < vh*0.95) el.classList.add('in'); }); }
   requestAnimationFrame(function(){ markVisible(); clearTimeout(killer); });
+  /* threshold 0, not a ratio: a ratio can never be met by a section taller than ~16 screens, which then stays blank */
   if (typeof IntersectionObserver === 'function'){
-    var io = new IntersectionObserver(function(entries){ entries.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }); }, {threshold:0.06, rootMargin:'0px 0px -30px 0px'});
+    var io = new IntersectionObserver(function(entries){ entries.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }); }, {threshold:0, rootMargin:'0px 0px -30px 0px'});
     els.forEach(function(el){ if (!el.classList.contains('in')) io.observe(el); });
   } else { els.forEach(function(el){ el.classList.add('in'); }); }
 })();
